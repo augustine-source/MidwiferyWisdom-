@@ -156,10 +156,12 @@ function renderHome() {
     html += `<div class="card stack"><h2>Welcome</h2><p>Log each clinical experience as it happens. The app shows what it counts toward and warns you about NARM rule mistakes.</p>
       <a class="btn primary" href="#log">Log your first experience</a></div>`;
   } else {
-    if (attention.length) {
+    const snoozed = (loadSettings().attentionHiddenUntil || 0) > Date.now();
+    if (attention.length && !snoozed) {
       const [first, ...rest] = attention;
-      html += `<div class="card"><h2>Needs your attention</h2>${block(first.cls, first.where, first.text)}
-        ${rest.length ? `<details><summary>${rest.length} more</summary>${rest.map(a => block(a.cls, a.where, a.text)).join("")}</details>` : ""}</div>`;
+      html += `<div class="card swipe" id="attention"><h2>Needs your attention</h2>${block(first.cls, first.where, first.text)}
+        ${rest.length ? `<details><summary>${rest.length} more</summary>${rest.map(a => block(a.cls, a.where, a.text)).join("")}</details>` : ""}
+        <p class="muted swipe-hint">‹ Swipe left to hide for 24 hours</p></div>`;
     }
     html += `<div class="card stack"><h2>Next step</h2>`;
     if (next) html += `<p><strong>${esc(next.text)}.</strong><br><span class="muted">${esc(next.req.label)}: ${next.have} of ${next.req.target}</span></p>`;
@@ -168,6 +170,34 @@ function renderHome() {
     html += `<p class="muted">${list.length} experience${list.length === 1 ? "" : "s"} logged on this phone.</p>`;
   }
   view.innerHTML = html + disclaimer();
+  const card = document.getElementById("attention");
+  if (card) enableSwipeToHide(card);
+}
+
+// Swipe the "Needs your attention" card left to hide it for 24 hours.
+const HIDE_FOR_MS = 24 * 60 * 60 * 1000;
+function enableSwipeToHide(card) {
+  let startX = null, startY = null, dx = 0, swiping = false;
+  card.addEventListener("pointerdown", e => { startX = e.clientX; startY = e.clientY; dx = 0; swiping = false; });
+  card.addEventListener("pointermove", e => {
+    if (startX === null) return;
+    dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    if (!swiping && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) { swiping = true; card.setPointerCapture(e.pointerId); }
+    if (swiping) { card.style.transition = "none"; card.style.transform = `translateX(${Math.min(0, dx)}px)`; card.style.opacity = String(1 + Math.min(0, dx) / 400); }
+  });
+  const end = () => {
+    if (startX === null) return;
+    startX = null;
+    card.style.transition = "transform .25s ease, opacity .25s ease";
+    if (swiping && dx < -card.offsetWidth * 0.3) {
+      card.style.transform = "translateX(-110%)"; card.style.opacity = "0";
+      const st = loadSettings(); st.attentionHiddenUntil = Date.now() + HIDE_FOR_MS; saveSettings(st);
+      setTimeout(() => card.remove(), 250);
+    } else { card.style.transform = ""; card.style.opacity = ""; }
+  };
+  card.addEventListener("pointerup", end);
+  card.addEventListener("pointercancel", end);
 }
 
 // ---------- LOG ----------
