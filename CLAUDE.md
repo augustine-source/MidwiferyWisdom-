@@ -1,4 +1,4 @@
-# PEP Tracker (working name) — Project Brief
+# Midwifery Wisdom App — Project Brief
 
 Read this file at the start of every session. It is the source of truth for what we are building and why.
 
@@ -23,7 +23,12 @@ Design every early decision so step 4 can be added later without restructuring d
 
 ## Non-negotiable design rules
 1. **All NARM rules live in ONE editable rules table/config file**, never scattered through the code. NARM changes rules and forms; updating should mean editing that table, not hunting through code.
-2. **Codes only, never client names.** NARM requires client codes. Never store client names, addresses, phone numbers or other identifying details. (Confirm privacy approach with a privacy professional before launch.)
+2. **Privacy approach (decided Dec 2026):**
+   - HIPAA disclaimer at the start (onboarding).
+   - The app is password protected; recommend users also password-protect their phones.
+   - No clear identifiers: never names, initials, addresses, towns, phone numbers. Client codes only.
+   - **Dates ARE stored.** Student records depend on the dates of prenatals, births and exams.
+   - Do not add further privacy restrictions or warnings beyond this without Tiney asking.
 3. **Track form versions.** NARM revised its forms in July 2025. Students mid-application may be on older versions.
 4. **Never imply NARM endorsement.** Not affiliated with NARM. Say so clearly in the app.
 5. **The app does not replace signatures.** NARM requires preceptor wet signatures (black ink, hand-signed) on Form 112g and all preceptor-related forms. Digital, typed or stamped signatures are not valid. The app prepares paperwork; it never "signs" or presents logs as verified.
@@ -48,7 +53,8 @@ Design every early decision so step 4 can be added later without restructuring d
 | 4 | Primary Under Supervision | 5 additional births. Before the exam, or submitted within 6 months of passing (one 6-month extension allowed). |
 
 ### Phase 3 birth sub-requirements (of the 20 primary births)
-- At least 15 must include the birth and at least 1 prenatal done by the student as primary before labor. Of those 15, at least 5 must be full Continuity of Care (COC). (The 5 COC births are part of the 15, not in addition to them.)
+- At least 5 with full Continuity of Care (COC)
+- At least 10 additional births with at least one prenatal done by the student as primary before labor
 - At least 10 in a community setting
 - At least 10 within the 3 years before Phase 3 submission
 
@@ -57,7 +63,6 @@ Design every early decision so step 4 can be added later without restructuring d
 - Attendance at the birth
 - A newborn exam
 - At least 2 postpartum exams
-- **Decision (confirmed by Tiney, Dec 2026):** every part (prenatals, birth, newborn exam, postpartums) must be done by the student as Primary, under the same client code. The first and last of the qualifying prenatals must be at least 12 weeks of pregnancy apart.
 
 ### Other clinical requirements
 - At least 5 home births in any qualifying role
@@ -68,16 +73,16 @@ Design every early decision so step 4 can be added later without restructuring d
 - At least 18 of 20 AUS births must be done before the first PUS birth. Preceptor may require more.
 - AUS prenatals, newborn exams and postpartums must be done before PUS experience in the SAME category can be documented.
 - PUS prenatals, newborn exams and postpartums may begin before PUS births begin.
-- **Decision (confirmed by Tiney, Dec 2026):** "before" means an earlier date. Something on the same day does not count as before.
 
 ### Counting rules
 - If the preceptor catches the baby, that birth counts as AUS, not PUS.
+- If a parent catches the baby, it can still count as PUS, as long as the student was responsible for all elements of the delivery. (Source: NARM Application Instructions, June 2025.)
+- "Who caught" (student, preceptor, parent) belongs in the quick birth log because it decides the role.
 - Twins count as ONE birth (assist or primary) but TWO newborn exams.
 - Births where the student or preceptor is the client do NOT count.
 - Newborn exam: complete exam within 12 hours of birth.
 - Postpartum visit: after 24 hours and up to 6 weeks; does NOT include the immediate postpartum exam.
 - Initial prenatal exam: intake interview, history (medical, gynecological, family) and physical exam. May be spread across more than one early visit.
-- **Decision (confirmed by Tiney, Dec 2026):** one initial prenatal exam per client per role, even when its parts are spread across several visits.
 
 ### Client codes
 - Every client gets a unique code. Each subsequent birth with the same client (including twins) gets a new code.
@@ -86,7 +91,6 @@ Design every early decision so step 4 can be added later without restructuring d
 
 ### Preceptors
 - Must be a NARM Registered Preceptor BEFORE supervising anything that will be submitted. Unregistered preceptor = invalid sign-offs.
-- **Decision (confirmed by Tiney, Dec 2026):** registration is checked against the date the preceptor became registered (not the date the student checked). Phase 1 (Observer) births need no registered preceptor, since any person present can verify.
 - Qualifications: current CPM, CNM or CM, or licensed maternity care provider; 3+ years post-credential OR 50+ additional primary/co-primary births; 10+ out-of-hospital births in the last 3 years.
 - **Decision:** use the 2026 knowledge base language above. (The June 2025 application instructions also mention 10 continuity-of-care births beyond entry level; the 2026 language does not, and the 2026 language governs this app.)
 - Preceptor must be physically present. Each preceptor signs only what they personally supervised.
@@ -239,6 +243,57 @@ Every new feature must plug into one of these five. Do not add new top-level nav
 - Build order stays students first. Preceptor, practicing midwife and founder features come later, but the data model must already allow all eight life cycles to be on at once.
 - CNM/CM pathway: certifying body is AMCB (not NARM). School programs already track clinicals (e.g. Typhon), so the tracker does not port well; open lanes are AMCB exam prep and a CNM-to-community-birth bridge.
 - Parking lot: AI study companion; UK/Australia/NZ versions; apprenticeship/job matching only if it rides existing habits; community stays in Skool, not the app.
+
+## Decided from the Keepsake Journal review (Dec 2026)
+**Decision: import the concept of MWC's Student Midwife's Keepsake Journal into the app.**
+
+- **Personal statistics are the core value ("the real gold").** Her own numbers and her own growth, including as she becomes primary. No NARM form or EHR gives this to a student. Every logged field should be designed so it can feed her personal stats (for her own knowledge and, if she chooses, for sharing on social media as aggregates).
+- **Training tracker and certification tracker: very important.** Lives in Me → Certifications, with initial training dates and recertification due dates/reminders. Items from the journal: doula training, EHR/charting systems, cultural competency/humility, CPR/BLS, NRP, HIPAA, OSHA/bloodborne pathogens, IV/phlebotomy, suturing, lactation/breastfeeding, fetal monitoring, pharmacology/meds, breech, twins, shoulder dystocia, hemorrhage, billing/coding. Before showing any "Required / Optional / Regional" labels per pathway, verify them against NARM and AMCB (the journal says "ACNM/ANCB"; the certifying body for CNM/CM is AMCB).
+- **Keep:** HIPAA guidance (onboarding), Welcome, Midwives Model of Care (the definition may be used in full with complete attribution to the Midwifery Task Force; do not use the logo), and a Resources page.
+- **Local resources directory (new):** a place for her to save local agency contacts she rarely uses (e.g. WIC office, CPS, other community numbers) so they're on her phone when needed. These are organizations, not clients.
+- **Reflection prompts:** the journal's three prompts, optional after a log entry.
+- **Location intended vs actual, and transfer: track it.**
+  - UX: student picks the intended location (home, birth center, hospital), then one button: "Gave birth where intended."
+  - Yes → done. No → pick actual location (including in transit) and transfer details (client, baby or both; returned to care; her role).
+  - Feeds the rules engine: planned hospital births vs intrapartum transports (Phase 1 hospital requirement) and community-setting counts (Phase 3).
+- **Antenatal flags: track them** (at least VBAC, twins, GBS positive, Rh negative). They support outcome tracking, and practicing midwives need outcome data for publishing statistics and board reporting. Principle: more data makes the app more robust, interesting and complete.
+- **Also track** (EHR-like detail, but valuable for outcomes and stats): labor record including rupture of membranes type and timing; placenta timing; whether she was sutured, and suturing by the student; postpartum outcomes (including at 6 weeks); all baby vital info (GA, Ballard, APGARs, weight, length, circumferences, resuscitation, newborn exam by me). No names anywhere.
+- **"Done by me" events and NARM Form 201 (decided Dec 2026):**
+  - The app mirrors every Form 201 item (skills, knowledge and abilities; 38 pages, 7 sections, Knowledge and Skill columns).
+  - The student records the date she performed or learned each item, **linked to the birth or log entry where it happened**. Logging a "done by me" event offers the matching 201 items to date.
+  - Purpose: her own record and a starting point for the conversation with her preceptor when she brings the paper Form 201. The preceptor still initials and dates the paper form herself (NARM: preceptor initials each row on the actual day of confirmation; students may not pre-fill dates). The app never prints or pre-fills dates into the paper form's preceptor columns.
+  - Show 201 progress by section; flag asterisk items (may be verified by simulation).
+  - **Column cue (Tiney's rule):** experiences logged as Observer or Assistant Under Supervision offer the **Knowledge** column; experiences logged as Primary Under Supervision offer the **Skill** column.
+    - Exception (Tiney, Dec 2026): if an Assistant performed the skill herself (NARM teaches catching during the Assistant phase), she can date the **Skill** column too. The cue sets the default column; it never blocks her.
+  - **How 201 items come up after a log (decided Dec 2026; scale problem: 645 dateable items x 2 columns):**
+    - Shrinking list: an item already dated in the right column never comes up again ("anything new today?").
+    - Skill groups: items are grouped into roughly 60–80 hands-on groups the student recognizes (e.g. Urinalysis, Fundal height and FHT, Suturing). She taps the groups she did; every item inside gets dated; she can open a group to untick items.
+    - Routine bundles: "Routine prenatal", "Routine postpartum" and "Routine newborn exam" are one tap each and date their whole bundle.
+    - Complications: NOT a group (Tiney). Each complication logged brings up only its own specific items to tap (e.g. logging a shoulder dystocia shows the individual maneuvers; she taps the ones she used).
+    - Common complaints (Tiney): each of the 21 is its own tag she logs, and also brings up its co-occurring conditions (e.g. headache → pre-eclampsia and PIH; itchiness → cholestasis). "These are the really important things to learn."
+    - Big categories hold subheadings (Tiney): one "Prenatal" group (vitals, urinalysis, FHT, Leopold's, dating, checks, education) and one "Newborn exam" group (all body systems, measurements, gestational age), because each is done in one place.
+    - Asterisk items, Section I professional issues, and study/simulation items are dated from the searchable 201 view or a study entry; the log never pushes them.
+  - **Item-to-record mapping (division approved by Tiney, Dec 7 2026):** lives in the "Form 201 Record Mapping" Sheet. Tabs: By Group (items listed under each group), Form 201 Map (form order: record types, group, routine bundle, asterisk), Groups (summary with "also brings up" links). This becomes the mapping table in the rules config.
+    - 645 dateable items (117 heading rows carry no record type). Each item belongs to exactly one: 38 skill groups, 21 common complaints, 63 complications, or "201 view only".
+    - Categories with subheadings: Initial visit (health and family history, reproductive history, psychosocial and mental health history, initial physical exam); Prenatal (10 subheadings); Newborn exam (body systems, measurements, gestational age).
+    - Merged by Tiney: early labor + labor support; breastfeeding assessment + counseling; circumcision/intact care into Baby check; blood draws + cultures + IV + injections; PROM + PPROM; trickle bleed into Postpartum hemorrhage.
+    - Routine bundles: initial prenatal, prenatal, birth, newborn exam, postpartum. Postpartum visit-timing items are auto-dated from the visit's day after birth.
+  - **Knowledge → Skill cue:** once an item's Knowledge date is recorded, the next time she opens the app, Home surfaces that same item's Skill as "ready to work on."
+  - **How the link to the experience works:**
+    - A one-time mapping table connects each "done by me" event to its Form 201 items (e.g. sutured a laceration → the suturing items under Labor, Birth and Immediate Postpartum; fundal massage → postpartum hemorrhage items).
+    - After she saves a log entry with "done by me" events, the app shows the matched 201 items for the right column; one tap dates them with the entry's date and stores a link to that entry.
+    - In the 201 view, each dated item shows its date and a link back to the experience it came from.
+    - Not every 201 item comes from a birth: links can point to any log entry (prenatal, postpartum, newborn exam), plus a "study / discussion / simulation" entry type for knowledge items and asterisk items.
+    - "Since my last preceptor meeting" view: items dated since a chosen date, for going through the paper form together.
+  - Never store any part of a Social Security number (Form 201 asks for the last four digits).
+  - Parked idea: a verified preceptor e-initialing system for Form 201 (identity-checked, timestamped, audit trail) to propose to NARM later.
+  - Source: https://narm.org/pdffiles/AppForms/Form201.pdf
+- **Notes / free text: the risky part.** Users may type names or identifying descriptions. Design to be decided with Tiney.
+
+## Ideas being explored (NOT decided; do not build yet)
+Items marked * are undecided.
+- Reflection prompts after a log entry: optional extra some users may adopt. Not the reason people open the app (the tracker is).
+- * 2-hand vs 4-hand catch: an interesting reflection detail. NARM's instructions don't address 4-hand catches. Undecided whether it belongs in the app.
 
 ## Rules engine test scenarios (DRAFT: Tiney to review before use)
 Build these as automated tests. Each must pass before any new screens are built. If a scenario and the rules table disagree, stop and ask Tiney.

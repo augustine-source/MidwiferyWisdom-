@@ -1,5 +1,5 @@
 /*
-  PEP RULES TABLE
+  PEP RULES TABLE (Midwifery Wisdom App)
   ===============
   Every NARM rule the app uses lives in this one file.
   When NARM changes a rule, edit it here. You should not need to touch app.js.
