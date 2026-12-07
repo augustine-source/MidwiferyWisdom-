@@ -53,8 +53,7 @@ Design every early decision so step 4 can be added later without restructuring d
 | 4 | Primary Under Supervision | 5 additional births. Before the exam, or submitted within 6 months of passing (one 6-month extension allowed). |
 
 ### Phase 3 birth sub-requirements (of the 20 primary births)
-- At least 5 with full Continuity of Care (COC)
-- At least 10 additional births with at least one prenatal done by the student as primary before labor
+- At least 15 must include the birth and at least 1 prenatal done by the student as primary before labor. Of those 15, at least 5 must be full Continuity of Care (COC). (The 5 COC births are part of the 15, not in addition to them.)
 - At least 10 in a community setting
 - At least 10 within the 3 years before Phase 3 submission
 
@@ -63,6 +62,7 @@ Design every early decision so step 4 can be added later without restructuring d
 - Attendance at the birth
 - A newborn exam
 - At least 2 postpartum exams
+- **Decision (confirmed by Tiney, Dec 2026):** every part (prenatals, birth, newborn exam, postpartums) must be done by the student as Primary, under the same client code. The first and last of the qualifying prenatals must be at least 12 weeks of pregnancy apart.
 
 ### Other clinical requirements
 - At least 5 home births in any qualifying role
@@ -73,6 +73,7 @@ Design every early decision so step 4 can be added later without restructuring d
 - At least 18 of 20 AUS births must be done before the first PUS birth. Preceptor may require more.
 - AUS prenatals, newborn exams and postpartums must be done before PUS experience in the SAME category can be documented.
 - PUS prenatals, newborn exams and postpartums may begin before PUS births begin.
+- **Decision (confirmed by Tiney, Dec 2026):** "before" means an earlier date. Something on the same day does not count as before.
 
 ### Counting rules
 - If the preceptor catches the baby, that birth counts as AUS, not PUS.
@@ -83,6 +84,7 @@ Design every early decision so step 4 can be added later without restructuring d
 - Newborn exam: complete exam within 12 hours of birth.
 - Postpartum visit: after 24 hours and up to 6 weeks; does NOT include the immediate postpartum exam.
 - Initial prenatal exam: intake interview, history (medical, gynecological, family) and physical exam. May be spread across more than one early visit.
+- **Decision (confirmed by Tiney, Dec 2026):** each prenatal is logged as Initial, Routine or Urgent. Only "Initial" counts as an initial prenatal exam. The app does not track an initial exam split across visits.
 
 ### Client codes
 - Every client gets a unique code. Each subsequent birth with the same client (including twins) gets a new code.
@@ -91,6 +93,7 @@ Design every early decision so step 4 can be added later without restructuring d
 
 ### Preceptors
 - Must be a NARM Registered Preceptor BEFORE supervising anything that will be submitted. Unregistered preceptor = invalid sign-offs.
+- **Decision (confirmed by Tiney, Dec 2026):** registration is checked against the date the preceptor became registered (not the date the student checked). Phase 1 (Observer) births need no registered preceptor, since any person present can verify.
 - Qualifications: current CPM, CNM or CM, or licensed maternity care provider; 3+ years post-credential OR 50+ additional primary/co-primary births; 10+ out-of-hospital births in the last 3 years.
 - **Decision:** use the 2026 knowledge base language above. (The June 2025 application instructions also mention 10 continuity-of-care births beyond entry level; the 2026 language does not, and the 2026 language governs this app.)
 - Preceptor must be physically present. Each preceptor signs only what they personally supervised.
@@ -315,7 +318,8 @@ Build these as automated tests. Each must pass before any new screens are built.
 15. **Unregistered preceptor:** experiences signed under a preceptor not confirmed as NARM-registered at the time → flagged as invalid.
 16. **Clinical span:** earliest Phase 1–3 clinical to latest spans under 2 years → flag that a written explanation is required; over 10 years → older clinicals fall outside the window.
 17. **Home birth minimum:** 4 home births across all roles → requirement unmet; 5 → met.
-18. **Split initial prenatal:** initial prenatal (intake, history, physical) spread across two early visits → counts as one initial prenatal exam.
+18. **Prenatal type:** a prenatal logged as Initial → counts as an initial prenatal exam; one logged as Routine or Urgent → counts as a prenatal but not as an initial exam. (Replaces the earlier split-initial scenario, Dec 2026.)
+19. **15 with a prenatal, 5 COC:** 20 PUS births: 5 full COC, 10 with one PUS prenatal before the birth, 5 with none → 15 count toward "births with a PUS prenatal" and 5 toward COC. A prenatal on the same day as the birth is not "before".
 
 ## Next task
 1. Read the whole file.
