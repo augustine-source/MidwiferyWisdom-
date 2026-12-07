@@ -10,6 +10,8 @@
   How a "when" condition works:
     { role: "primary" }                     -> role must be "primary"
     { setting: ["home", "birth-center"] }   -> setting must be one of these
+    { hoursAfterBirth: { over: 12 } }       -> a number above 12
+       (also: atMost, under, atLeast)
   Every condition in a "when" must be true for it to match.
 
   Status words used below:
@@ -62,8 +64,23 @@ const PEP_RULES = {
     }
   ],
 
-  // ---------- Reasons a birth does not count ----------
+  // ---------- Reasons an experience does not count ----------
   exclusions: [
+    {
+      when: { kind: "newborn-exam", hoursAfterBirth: { over: 12 } },
+      status: "no",
+      message: "A newborn exam must be a complete exam within 12 hours of birth."
+    },
+    {
+      when: { kind: "postpartum", hoursAfterBirth: { atMost: 24 } },
+      status: "no",
+      message: "A postpartum visit must be more than 24 hours after birth. The immediate postpartum exam does not count."
+    },
+    {
+      when: { kind: "postpartum", hoursAfterBirth: { over: 1008 } },   // 6 weeks = 1008 hours
+      status: "no",
+      message: "A postpartum visit must be within 6 weeks of birth."
+    },
     {
       when: { clientIsStudentOrPreceptor: true },
       status: "no",
@@ -135,8 +152,9 @@ const PEP_RULES = {
       label: "Phase 3 births within 3 years before you submit",
       target: 10,
       when: { kind: "birth", role: "primary" },
-      withinYears: 3,
-      note: "Counts only while this birth is within 3 years of the day you submit Phase 3."
+      withinYears: 3,   // measured back from the planned Phase 3 submission date (defaults to today)
+      note: "Counts only while this birth is within 3 years of the day you submit Phase 3.",
+      outsideMessage: "This birth is more than 3 years before your planned Phase 3 submission, so it no longer counts toward the 10 within 3 years. It still counts toward your 20 Primary births."
     },
     {
       id: "home-births",
@@ -163,9 +181,10 @@ const PEP_RULES = {
     id: "p3-coc",
     label: "Phase 3 births with full Continuity of Care",
     target: 5,
+    role: "primary",          // prenatals, birth, newborn exam and postpartums done as Primary, same client code
     minPrenatals: 5,
     minTrimesters: 2,
-    birthAttended: true,
+    trimesterStartWeeks: [0, 14, 28],   // weeks of pregnancy where trimesters 1, 2 and 3 begin
     minNewbornExams: 1,
     minPostpartums: 2
   },
@@ -173,44 +192,50 @@ const PEP_RULES = {
     id: "p3-prenatal-before-labor",
     label: "Phase 3 births with at least one prenatal you did as primary before labor",
     target: 10,
-    minPrimaryPrenatals: 1
+    minPrimaryPrenatals: 1,
+    additionalTo: "p3-coc"    // "10 ADDITIONAL births": births used for the 5 COC do not also count here
   },
   // Phase 4: births after the 20 Phase 3 primary births
   phase4: {
     id: "p4-births",
     label: "Phase 4 (Primary) additional births",
     target: 5,
-    afterRequirement: "p3-births",
+    afterRequirement: "p3-births",   // Primary births beyond the 20 count here
     dueMonthsAfterExam: 6,
     extensionMonths: 6
   },
 
-  // ---------- Timing rules ----------
-  timing: {
-    newbornExamMaxHoursAfterBirth: 12,
-    postpartumMinHoursAfterBirth: 24,   // must be AFTER 24 hours
-    postpartumMaxWeeksAfterBirth: 6,
-    trimesterStartWeeks: [0, 14, 28],   // weeks of pregnancy where trimesters 1, 2, 3 begin
-    initialPrenatalParts: ["intake", "history", "physical"]  // may be spread over more than one early visit
+  // ---------- Initial prenatal exam ----------
+  // All three parts are needed. They may be spread over more than one early visit
+  // with the same client; together they count as ONE initial prenatal exam.
+  initialPrenatal: {
+    parts: ["intake", "history", "physical"]
   },
 
   // ---------- Category order: Assistant work must be complete before Primary work in the same category ----------
   categorySequencing: [
-    { kind: "prenatal",     primaryRequires: ["p2-prenatals", "p2-initial-prenatals"] },
-    { kind: "newborn-exam", primaryRequires: ["p2-newborn-exams"] },
-    { kind: "postpartum",   primaryRequires: ["p2-postpartums"] }
+    { kind: "prenatal",     primaryRequires: ["p2-prenatals", "p2-initial-prenatals"],
+      message: "Not counted yet: your Assistant prenatals (25, including 3 initial exams) must be complete before Primary prenatals can be documented." },
+    { kind: "newborn-exam", primaryRequires: ["p2-newborn-exams"],
+      message: "Not counted yet: your 20 Assistant newborn exams must be complete before Primary newborn exams can be documented." },
+    { kind: "postpartum",   primaryRequires: ["p2-postpartums"],
+      message: "Not counted yet: your 10 Assistant postpartum visits must be complete before Primary postpartum exams can be documented." }
     // Primary prenatals, newborn exams and postpartums may begin before Primary births begin.
   ],
 
   // ---------- Clinical span (Phases 1 to 3) ----------
   clinicalSpan: {
     minYears: 2,   // under 2 years: a written explanation is required
-    maxYears: 10
+    maxYears: 10,
+    roles: ["observer", "assistant", "primary"],
+    shortMessage: "Your clinical training spans less than 2 years. NARM requires a written explanation.",
+    longMessage: "Your clinical training spans more than 10 years. Clinicals older than 10 years fall outside the window."
   },
 
   // ---------- Preceptors ----------
   preceptorRegistration: {
     requiredBeforeSupervising: true,
+    appliesToRoles: ["assistant", "primary"],   // Phase 1: any person present can verify
     message: "Your preceptor was not confirmed as a NARM Registered Preceptor on this date. Sign-offs from an unregistered preceptor are not valid."
   },
 
@@ -235,13 +260,14 @@ const PEP_RULES = {
     {
       when: { kind: "birth", role: "primary" },
       needBefore: { kind: "birth", role: "assistant", atLeast: 18 },
-      message: "At least 18 of your 20 Assistant births must be done before your first Primary birth. Your preceptor may require more."
+      message: "Not counted yet: at least 18 of your 20 Assistant births must be done before your first Primary birth. Your preceptor may require more."
     }
   ],
 
   // ---------- Client codes ----------
   clientCodes: {
     unique: true,
+    uniqueAmong: "birth",   // prenatals, newborn exams and postpartums share the birth's code
     duplicateMessage: "You have already used this client code. Every birth needs a new code, even with the same client (including twins)."
   },
 

@@ -152,8 +152,8 @@ scenario(14, "Code reuse: same client, second pregnancy, same code", () => {
 
 scenario(15, "Unregistered preceptor: flagged as invalid", () => {
   const opts = { preceptors: [
-    { id: "never", registeredConfirmedOn: null },
-    { id: "late", registeredConfirmedOn: "2025-09-01" }] };
+    { id: "never", registeredSince: null },
+    { id: "late", registeredSince: "2025-09-01" }] };
   const r1 = engine.evaluate(birth({ preceptorId: "never", date: "2025-06-01" }), [], opts);
   assert.ok(said(r1.blockers, "registered"), "a preceptor never confirmed as registered should be flagged");
   const r2 = engine.evaluate(birth({ preceptorId: "late", date: "2025-06-01" }), [], opts);

@@ -2,86 +2,208 @@
   RULE ENGINE
   ===========
   Reads the rules in rules.js and works out what each logged experience
-  counts toward. It holds no NARM rules of its own.
+  counts toward. It holds no NARM rules of its own: every number, condition
+  and message comes from rules.js.
+
+  It looks at ALL of a student's logs together, in date order, because many
+  NARM rules depend on what came before (for example, 18 Assistant births
+  before the first Primary birth).
+
   Used by the app (app.js) and by the automated tests (tests/).
 */
 (function (root) {
   // In the browser rules.js is loaded first; in the tests it is loaded here.
   const R = typeof PEP_RULES !== "undefined" ? PEP_RULES : require("./rules.js");
 
+  // ---------- Small helpers ----------
+  function matchesValue(wanted, actual) {
+    if (Array.isArray(wanted)) return wanted.includes(actual);
+    if (wanted && typeof wanted === "object") {
+      if (typeof actual !== "number") return false;
+      if ("over" in wanted && !(actual > wanted.over)) return false;
+      if ("atMost" in wanted && !(actual <= wanted.atMost)) return false;
+      if ("under" in wanted && !(actual < wanted.under)) return false;
+      if ("atLeast" in wanted && !(actual >= wanted.atLeast)) return false;
+      return true;
+    }
+    return actual === wanted;
+  }
   function matches(when, record) {
     if (!when) return false;
-    return Object.entries(when).every(([field, wanted]) =>
-      Array.isArray(wanted) ? wanted.includes(record[field]) : record[field] === wanted
-    );
+    return Object.entries(when).every(([field, wanted]) => matchesValue(wanted, record[field]));
+  }
+  function normalise(code) { return String(code || "").trim().toUpperCase(); }
+  function todayStr() { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
+  function yearsBetween(from, to) {
+    return (new Date(to + "T12:00:00Z") - new Date(from + "T12:00:00Z")) / (365.25 * 24 * 3600 * 1000);
+  }
+  function trimesterOf(weeks, starts) {
+    let t = 0;
+    starts.forEach((start, i) => { if (weeks >= start) t = i + 1; });
+    return t;
   }
 
-  function normalise(code) { return String(code || "").trim().toUpperCase(); }
-  function yearsAgo(dateStr) { return (Date.now() - new Date(dateStr + "T12:00:00")) / (365.25 * 24 * 3600 * 1000); }
+  // Every requirement the app tracks, including the ones worked out from several logs.
+  const ALL_REQUIREMENTS = [
+    ...R.requirements,
+    { id: R.continuityOfCare.id, label: R.continuityOfCare.label, target: R.continuityOfCare.target },
+    { id: R.prenatalBeforeLabor.id, label: R.prenatalBeforeLabor.label, target: R.prenatalBeforeLabor.target },
+    { id: R.phase4.id, label: R.phase4.label, target: R.phase4.target }
+  ];
+  const reqById = Object.fromEntries(ALL_REQUIREMENTS.map(r => [r.id, r]));
 
-  // Work out what one experience counts toward. "others" are the experiences already saved.
-  function evaluate(birth, others, options = {}) {
-    const out = { roleChange: null, blockers: [], counts: [], checks: [], warnings: [], later: [] };
+  // ---------- The main check: all logs together ----------
+  // options.plannedSubmissionDate: planned Phase 3 submission (defaults to today)
+  // options.preceptors: [{ id, registeredSince }]  (registeredSince = date she became a NARM Registered Preceptor)
+  function summarize(list, options = {}) {
+    const submission = options.plannedSubmissionDate || todayStr();
+    const preceptors = Object.fromEntries((options.preceptors || []).map(p => [p.id, p]));
 
-    // 1. Role changes (for example: preceptor caught the baby)
-    const record = { ...birth };
-    for (const rule of R.reclassify) {
-      if (matches(rule.when, record)) {
-        record.role = rule.newRole;
-        out.roleChange = rule.message;
+    // Oldest first; logs on the same day keep the order they were entered.
+    const ordered = list.map((rec, i) => ({ rec, i })).sort((a, b) =>
+      String(a.rec.date).localeCompare(String(b.rec.date)) || a.i - b.i).map(x => x.rec);
+
+    const results = new Map();     // log -> what it counts toward
+    const counted = [];            // { result } for logs that count, in date order
+    const initialCredited = new Set();
+    const initialParts = new Map();
+
+    const countedBefore = (date, test) => counted.filter(c => c.date < date && test(c)).length;
+    const progressBefore = (date, reqId) => countedBefore(date, c => c.counts.some(x => x.req.id === reqId));
+
+    for (const original of ordered) {
+      const record = { ...original };
+      const out = { record: original, roleChange: null, blockers: [], counts: [], checks: [], warnings: [], later: [] };
+
+      // 1. Role changes (for example: preceptor caught the baby)
+      for (const rule of R.reclassify) {
+        if (matches(rule.when, record)) { record.role = rule.newRole; out.roleChange = rule.message; }
       }
-    }
-    out.effectiveRole = record.role;
+      out.effectiveRole = record.role;
+      out.kind = record.kind;
+      out.date = record.date;
+      out.clientCode = normalise(record.clientCode);
 
-    // 2. Client code must be new
-    if (R.clientCodes.unique) {
-      const code = normalise(birth.clientCode);
-      if (others.some(o => normalise(o.clientCode) === code)) out.warnings.push(R.clientCodes.duplicateMessage);
-    }
+      // 2. Client code must be new (births only)
+      if (R.clientCodes.unique && record.kind === R.clientCodes.uniqueAmong) {
+        const dupes = list.filter(o => o !== original && o.kind === R.clientCodes.uniqueAmong && normalise(o.clientCode) === out.clientCode);
+        if (dupes.length) out.warnings.push(R.clientCodes.duplicateMessage);
+      }
 
-    // 3. Reasons it may not count
-    for (const ex of R.exclusions) {
-      if (matches(ex.when, record)) (ex.status === "no" ? out.blockers : out.checks).push(ex.message);
-    }
+      // 3. Reasons it does not count
+      for (const ex of R.exclusions) {
+        if (matches(ex.when, record)) (ex.status === "no" ? out.blockers : out.checks).push(ex.message);
+      }
 
-    // 4. Requirements (skipped when the experience does not count at all)
-    if (out.blockers.length === 0) {
-      for (const req of R.requirements) {
-        if (matches(req.when, record)) {
-          const note = req.note || "";
-          if (req.withinYears && yearsAgo(birth.date) > req.withinYears) {
-            out.blockers.push(`${req.label}: this birth is already more than ${req.withinYears} years ago.`);
-            continue;
+      // 4. Preceptor must be registered before supervising
+      const pr = R.preceptorRegistration;
+      if (pr.requiredBeforeSupervising && record.preceptorId && pr.appliesToRoles.includes(record.role)) {
+        const p = preceptors[record.preceptorId];
+        if (!p || !p.registeredSince || p.registeredSince > record.date) out.blockers.push(pr.message);
+      }
+
+      if (out.blockers.length === 0) {
+        // 5. Order rules: births (18 Assistant births before the first Primary birth)
+        let notYet = false;
+        for (const seq of R.sequencing) {
+          if (!matches(seq.when, record)) continue;
+          const { atLeast, ...need } = seq.needBefore;
+          const earlier = countedBefore(record.date, c => matches(need, { ...c.record, role: c.effectiveRole }));
+          if (earlier < atLeast) { out.warnings.push(`${seq.message} You have ${earlier} logged before this date.`); notYet = true; }
+        }
+        // 6. Order rules: Assistant work complete before Primary work in the same category
+        for (const cat of R.categorySequencing) {
+          if (record.kind !== cat.kind || record.role !== "primary") continue;
+          const missing = cat.primaryRequires.filter(id => progressBefore(record.date, id) < reqById[id].target);
+          if (missing.length) { out.warnings.push(cat.message); notYet = true; }
+        }
+
+        if (!notYet) {
+          // 7. Initial prenatal exam, possibly split across visits (one per client and role)
+          if (record.kind === "prenatal") {
+            const key = `${out.clientCode}|${record.role}`;
+            const parts = initialParts.get(key) || new Set();
+            (record.initial ? R.initialPrenatal.parts : (record.initialParts || [])).forEach(x => parts.add(x));
+            initialParts.set(key, parts);
+            const complete = R.initialPrenatal.parts.every(x => parts.has(x));
+            record.initial = complete && !initialCredited.has(key);
+            if (record.initial) initialCredited.add(key);
           }
-          out.counts.push({ req, note });
-        } else if (req.checkWhen && matches(req.checkWhen, record)) {
-          out.checks.push(req.checkMessage);
+
+          // 8. Requirements
+          for (const req of R.requirements) {
+            if (matches(req.when, record)) {
+              if (req.withinYears && yearsBetween(record.date, submission) > req.withinYears) {
+                if (req.outsideMessage) out.warnings.push(req.outsideMessage);
+                continue;
+              }
+              out.counts.push({ req, note: req.note || "" });
+            } else if (req.checkWhen && matches(req.checkWhen, record)) {
+              out.checks.push(req.checkMessage);
+            }
+          }
+          for (const lc of R.laterChecks) if (matches(lc.when, record)) out.later.push(lc.message);
+          counted.push(out);
         }
       }
-      for (const lc of R.laterChecks) if (matches(lc.when, record)) out.later.push(lc.message);
+      results.set(original, out);
     }
 
-    // 5. Order rules (count earlier births in the needed role)
-    for (const seq of R.sequencing) {
-      if (!matches(seq.when, record)) continue;
-      const earlier = others.filter(o => o.date < birth.date && evaluate(o, []).effectiveRole === seq.needBefore.role
-        && evaluate(o, []).blockers.length === 0).length;
-      if (earlier < seq.needBefore.atLeast) {
-        out.warnings.push(`${seq.message} You have ${earlier} logged before this date.`);
-      }
+    // 9. Births that need several logs: Continuity of Care and prenatal-before-labor
+    const coc = R.continuityOfCare, pbl = R.prenatalBeforeLabor;
+    const primaryBirths = counted.filter(c => c.kind === "birth" && c.effectiveRole === coc.role);
+    const sameClient = (code, kind) => counted.filter(c => c.clientCode === code && c.kind === kind && c.effectiveRole === coc.role);
+    let cocCount = 0;
+    const prenatalOnly = [];
+    for (const b of primaryBirths) {
+      const prenatals = sameClient(b.clientCode, "prenatal").filter(p => p.date <= b.date);
+      const trimesters = new Set(prenatals.map(p => trimesterOf(p.record.gestationalWeeks, coc.trimesterStartWeeks)).filter(Boolean));
+      const isCoc = prenatals.length >= coc.minPrenatals && trimesters.size >= coc.minTrimesters
+        && sameClient(b.clientCode, "newborn-exam").length >= coc.minNewbornExams
+        && sameClient(b.clientCode, "postpartum").length >= coc.minPostpartums;
+      if (isCoc) { cocCount++; b.counts.push({ req: reqById[coc.id], note: "" }); }
+      else if (prenatals.length >= pbl.minPrimaryPrenatals) prenatalOnly.push(b);
     }
-    return out;
+
+    // 10. Progress for every requirement
+    const progress = {};
+    for (const req of R.requirements) progress[req.id] = counted.filter(c => c.counts.some(x => x.req.id === req.id)).length;
+    progress[coc.id] = cocCount;
+    // "10 additional births": COC births beyond the 5 needed may also count here
+    progress[pbl.id] = prenatalOnly.length + Math.max(0, cocCount - coc.target);
+    prenatalOnly.forEach(b => b.counts.push({ req: reqById[pbl.id], note: "" }));
+    // Phase 4: Primary births beyond the 20 for Phase 3
+    const p3 = reqById[R.phase4.afterRequirement];
+    progress[R.phase4.id] = Math.max(0, progress[p3.id] - p3.target);
+
+    return { results, progress, requirements: ALL_REQUIREMENTS, span: clinicalSpan(list, options) };
   }
 
-  // How many saved experiences count toward a requirement (for "3 of 20")
+  // ---------- What ONE log counts toward, given the others ----------
+  function evaluate(record, others, options = {}) {
+    return summarize([...others, record], options).results.get(record);
+  }
+
+  // ---------- How many logs count toward a requirement (for "3 of 20") ----------
   function progressFor(reqId, list, options = {}) {
-    return list.filter(b => {
-      const r = evaluate(b, [], options);
-      return r.blockers.length === 0 && r.counts.some(c => c.req.id === reqId);
-    }).length;
+    return summarize(list, options).progress[reqId] || 0;
   }
 
-  const api = { matches, evaluate, progressFor, normalise };
+  // ---------- Clinical span: earliest to latest Phase 1 to 3 clinical ----------
+  function clinicalSpan(list, options = {}) {
+    const S = R.clinicalSpan;
+    const clinicals = list.filter(r => S.roles.includes(r.role) && r.date).sort((a, b) => a.date.localeCompare(b.date));
+    if (!clinicals.length) return { years: 0, needsExplanation: false, outsideWindow: [], messages: [] };
+    const earliest = clinicals[0].date, latest = clinicals[clinicals.length - 1].date;
+    const years = yearsBetween(earliest, latest);
+    const outsideWindow = clinicals.filter(r => yearsBetween(r.date, latest) > S.maxYears);
+    const messages = [];
+    if (years < S.minYears) messages.push(S.shortMessage);
+    if (outsideWindow.length) messages.push(S.longMessage);
+    return { earliest, latest, years, needsExplanation: years < S.minYears, outsideWindow, messages };
+  }
+
+  const api = { matches, summarize, evaluate, progressFor, clinicalSpan, normalise, requirements: ALL_REQUIREMENTS };
   root.PEPEngine = api;
   if (typeof module !== "undefined") module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);
