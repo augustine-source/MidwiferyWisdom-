@@ -106,9 +106,11 @@ function cocSet({ weeks = [12, 16, 20, 30, 36], postpartums = 2 } = {}) {
     ...many(postpartums, i => postpartum({ role: "primary", clientCode: c, date: day("2025-06-03", i * 7) }))];
 }
 
-scenario(8, "COC trimester rule: 5 prenatals all in one trimester is not full COC", () => {
+scenario(8, "COC trimester rule: one trimester, or under 12 weeks apart, is not full COC", () => {
   assert.equal(count("p3-coc", cocSet()), 1, "control check: a complete COC should count (so the 'no' below means something)");
   assert.equal(count("p3-coc", cocSet({ weeks: [15, 17, 19, 21, 23] })), 0, "5 prenatals all in the second trimester should NOT be full COC");
+  assert.equal(count("p3-coc", cocSet({ weeks: [12, 13, 14, 15, 16] })), 0, "prenatals in 2 trimesters but only 4 weeks apart should NOT be full COC (needs 12 weeks)");
+  assert.equal(count("p3-coc", cocSet({ weeks: [12, 15, 18, 21, 24] })), 1, "prenatals in 2 trimesters, 12 weeks apart, SHOULD be full COC");
 });
 
 scenario(9, "COC postpartum rule: only 1 postpartum is not full COC", () => {

@@ -158,7 +158,10 @@
     for (const b of primaryBirths) {
       const prenatals = sameClient(b.clientCode, "prenatal").filter(p => p.date <= b.date);
       const trimesters = new Set(prenatals.map(p => trimesterOf(p.record.gestationalWeeks, coc.trimesterStartWeeks)).filter(Boolean));
+      const weeks = prenatals.map(p => p.record.gestationalWeeks).filter(w => typeof w === "number");
+      const weeksApart = weeks.length ? Math.max(...weeks) - Math.min(...weeks) : 0;
       const isCoc = prenatals.length >= coc.minPrenatals && trimesters.size >= coc.minTrimesters
+        && weeksApart >= coc.minWeeksFirstToLast
         && sameClient(b.clientCode, "newborn-exam").length >= coc.minNewbornExams
         && sameClient(b.clientCode, "postpartum").length >= coc.minPostpartums;
       if (isCoc) { cocCount++; b.counts.push({ req: reqById[coc.id], note: "" }); }

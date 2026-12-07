@@ -185,6 +185,7 @@ const PEP_RULES = {
     minPrenatals: 5,
     minTrimesters: 2,
     trimesterStartWeeks: [0, 14, 28],   // weeks of pregnancy where trimesters 1, 2 and 3 begin
+    minWeeksFirstToLast: 12,            // first and last of these prenatals at least 12 weeks of pregnancy apart
     minNewbornExams: 1,
     minPostpartums: 2
   },
