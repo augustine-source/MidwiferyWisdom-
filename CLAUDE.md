@@ -47,10 +47,19 @@ Design every early decision so step 4 can be added later without restructuring d
 ### Roles / phases
 | Phase | Role | Requirements |
 |---|---|---|
-| 1 | Observer | 10 births, any setting, any role (observer, doula, family, friend, beginning student). At least 2 must be planned hospital births. Intrapartum transports do NOT count; a planned hospital birth after antepartum referral does. Any person present can verify. |
+| 1 | Observer | 10 births, any setting, any role (observer, doula, family, friend, beginning student). No supervision required. At least 2 must be planned hospital births. Transports and unusual locations count as Phase 1 births, but a planned home birth that transports to hospital does NOT count as a planned hospital birth; a planned hospital birth after antepartum referral does. Any person present at the birth other than the applicant can verify. |
 | 2 | Assistant Under Supervision (AUS) | 20 births, 25 prenatals (at least 3 initial prenatal exams), 20 newborn exams, 10 postpartum visits. Observation alone does not count. |
 | 3 | Primary Under Supervision (PUS) | 20 births, 75 prenatals (20 initial), 20 newborn exams, 40 postpartum exams. |
 | 4 | Primary Under Supervision | 5 additional births. Before the exam, or submitted within 6 months of passing (one 6-month extension allowed). |
+
+### Phase 1 details (NARM Form 110, June 2025; confirmed by Tiney, Dec 2026)
+- "Document attendance at ten births in any setting in any capacity." Location matters only for the 2 planned hospital births and the 5 home births (Phases 1 to 3 combined).
+- Verified by "any witness who was present at the birth"; "anyone other than the applicant present at the birth shall initial this column." This likely includes the mother, though NARM doesn't name her (a fair reading, not an explicit rule).
+- Site codes include "O = Other (car, outside, etc.)" alongside home, birth center and hospital.
+- The student's own birth can't count.
+- Births are listed in chronological order and can't appear on any other phase's form.
+- Form 110 can be submitted before or along with Phase 2 or 3.
+- Source: https://narm.org/pdffiles/AppForms/Phase1-ObservedBirths.pdf (the Candidate Information Bulletin link https://narm.org/pdffiles/CIB.pdf now redirects).
 
 ### Phase 3 birth sub-requirements (of the 20 primary births)
 - At least 15 must include the birth and at least 1 prenatal done by the student as primary before labor. Of those 15, at least 5 must be full Continuity of Care (COC). (The 5 COC births are part of the 15, not in addition to them.)
@@ -313,7 +322,7 @@ Build these as automated tests. Each must pass before any new screens are built.
 10. **Postpartum timing:** visit at 20 hours after birth → not a postpartum visit; at 25 hours → counts.
 11. **Newborn exam timing:** exam at 14 hours after birth → does not count as a newborn exam; at 10 hours → counts.
 12. **Client exclusion:** birth where the preceptor (or student) is the client → excluded with explanation.
-13. **Phase 1 hospital rule:** 10 observed births with only 1 planned hospital birth → Phase 1 incomplete. An intrapartum transport does not count toward the hospital requirement; a planned hospital birth after antepartum referral does.
+13. **Phase 1 hospital rule:** 10 observed births with only 1 planned hospital birth → Phase 1 incomplete. An intrapartum transport (or a birth in the car) still counts as a Phase 1 birth, but does not count toward the 2 planned hospital births; a planned hospital birth after antepartum referral does. (Updated Dec 2026 from NARM Form 110.)
 14. **Code reuse:** same client, second pregnancy, same code → warning; a new code is required for each subsequent birth.
 15. **Unregistered preceptor:** experiences signed under a preceptor not confirmed as NARM-registered at the time → flagged as invalid.
 16. **Clinical span:** earliest Phase 1–3 clinical to latest spans under 2 years → flag that a written explanation is required; over 10 years → older clinicals fall outside the window.

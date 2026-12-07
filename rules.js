@@ -118,7 +118,7 @@ const PEP_RULES = {
       message: "A postpartum visit must be within 6 weeks of birth."
     },
     {
-      when: { kind: "birth", outcome: "unplanned-location" },
+      when: { kind: "birth", role: ["assistant", "primary"], outcome: "unplanned-location" },
       status: "check",
       message: "Not sure: the baby was born somewhere other than planned. Check with your preceptor how this birth counts."
     },
@@ -147,15 +147,13 @@ const PEP_RULES = {
       status: "no",
       message: "All documented births must be in the US or Canada."
     },
-    {
-      when: { role: "observer", outcome: "intrapartum-transport" },
-      status: "no",
-      message: "Intrapartum transports do not count as Phase 1 (Observer) births."
-    },
+    // Phase 1 (Observer): any setting, any capacity, no supervision. Transports and
+    // unusual places count as Phase 1 births (NARM Form 110, June 2025). Location only
+    // matters for the 2 planned hospital births and the 5 home births.
     {
       when: { role: ["assistant", "primary"], outcome: "intrapartum-transport" },
       status: "check",
-      message: "Not sure: the rules table only covers transports for Phase 1. Check with your preceptor how this transport can be documented."
+      message: "Not sure: the rules table only covers transports for Phase 1 (where they count). Check with your preceptor how this transport can be documented."
     },
     {
       when: { outcome: "born-before-arrival" },
