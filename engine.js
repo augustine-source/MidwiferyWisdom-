@@ -154,9 +154,9 @@
     const primaryBirths = counted.filter(c => c.kind === "birth" && c.effectiveRole === coc.role);
     const sameClient = (code, kind) => counted.filter(c => c.clientCode === code && c.kind === kind && c.effectiveRole === coc.role);
     let cocCount = 0;
-    const prenatalOnly = [];
+    const withPrenatal = [];
     for (const b of primaryBirths) {
-      const prenatals = sameClient(b.clientCode, "prenatal").filter(p => p.date <= b.date);
+      const prenatals = sameClient(b.clientCode, "prenatal").filter(p => p.date < b.date);
       const trimesters = new Set(prenatals.map(p => trimesterOf(p.record.gestationalWeeks, coc.trimesterStartWeeks)).filter(Boolean));
       const weeks = prenatals.map(p => p.record.gestationalWeeks).filter(w => typeof w === "number");
       const weeksApart = weeks.length ? Math.max(...weeks) - Math.min(...weeks) : 0;
@@ -165,16 +165,15 @@
         && sameClient(b.clientCode, "newborn-exam").length >= coc.minNewbornExams
         && sameClient(b.clientCode, "postpartum").length >= coc.minPostpartums;
       if (isCoc) { cocCount++; b.counts.push({ req: reqById[coc.id], note: "" }); }
-      else if (prenatals.length >= pbl.minPrimaryPrenatals) prenatalOnly.push(b);
+      if (prenatals.length >= pbl.minPrimaryPrenatals) withPrenatal.push(b);   // COC births count here too
     }
 
     // 10. Progress for every requirement
     const progress = {};
     for (const req of R.requirements) progress[req.id] = counted.filter(c => c.counts.some(x => x.req.id === req.id)).length;
     progress[coc.id] = cocCount;
-    // "10 additional births": COC births beyond the 5 needed may also count here
-    progress[pbl.id] = prenatalOnly.length + Math.max(0, cocCount - coc.target);
-    prenatalOnly.forEach(b => b.counts.push({ req: reqById[pbl.id], note: "" }));
+    progress[pbl.id] = withPrenatal.length;
+    withPrenatal.forEach(b => b.counts.push({ req: reqById[pbl.id], note: "" }));
     // Phase 4: Primary births beyond the 20 for Phase 3
     const p3 = reqById[R.phase4.afterRequirement];
     progress[R.phase4.id] = Math.max(0, progress[p3.id] - p3.target);

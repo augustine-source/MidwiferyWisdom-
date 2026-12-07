@@ -192,9 +192,10 @@ const PEP_RULES = {
   prenatalBeforeLabor: {
     id: "p3-prenatal-before-labor",
     label: "Phase 3 births with at least one prenatal you did as primary before labor",
-    target: 10,
-    minPrimaryPrenatals: 1,
-    additionalTo: "p3-coc"    // "10 ADDITIONAL births": births used for the 5 COC do not also count here
+    // Of the 20 Primary births, 15 must include at least one Primary prenatal before the birth.
+    // The 5 Continuity of Care births are part of these 15 (5 COC + 10 more = 15).
+    target: 15,
+    minPrimaryPrenatals: 1
   },
   // Phase 4: births after the 20 Phase 3 primary births
   phase4: {
@@ -248,7 +249,7 @@ const PEP_RULES = {
     },
     {
       when: { kind: "birth", role: "primary" },
-      message: "Could also count toward births with at least one prenatal you did as primary before labor (10 needed)."
+      message: "Could also count toward births with at least one prenatal you did as primary before labor (15 needed, including your 5 COC births)."
     },
     {
       when: { kind: "birth", multiples: true },

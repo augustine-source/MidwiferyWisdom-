@@ -184,6 +184,28 @@ scenario(18, "Split initial prenatal over two visits counts as one", () => {
   assert.equal(count("p2-initial-prenatals", list), 1, "intake + history, then physical, should count as ONE initial prenatal exam");
 });
 
+scenario(19, "Of 20 Primary births, 15 need a Primary prenatal; the 5 COC births are part of the 15", () => {
+  const base = [...many(18, i => birth({ date: day("2023-01-01", i) })),
+    ...many(25, i => prenatal({ date: day("2023-01-01", i), initial: i < 3 })),
+    ...many(20, () => newborn({ date: "2023-06-01" })), ...many(10, () => postpartum({ date: "2023-06-03" }))];
+  const primaryBirth = (c, i) => birth({ role: "primary", caughtBy: "student", clientCode: c, date: day("2025-06-01", i) });
+  const cocClient = i => { const c = code(); return [
+    ...[12, 16, 20, 30, 36].map((w, k) => prenatal({ role: "primary", clientCode: c, gestationalWeeks: w, date: day("2025-01-01", k * 14) })),
+    primaryBirth(c, i), newborn({ role: "primary", clientCode: c, date: day("2025-06-01", i) }),
+    ...many(2, k => postpartum({ role: "primary", clientCode: c, date: day("2025-06-10", i + k) }))]; };
+  const onePrenatalClient = i => { const c = code(); return [
+    prenatal({ role: "primary", clientCode: c, gestationalWeeks: 30, date: "2025-03-01" }), primaryBirth(c, i)]; };
+  const noPrenatalClient = i => [primaryBirth(code(), i)];
+  const list = [...base, ...many(5, cocClient).flat(), ...many(10, i => onePrenatalClient(10 + i)).flat(),
+    ...many(5, i => noPrenatalClient(30 + i)).flat()];
+  assert.equal(count("p3-births", list), 20, "20 Primary births should be logged");
+  assert.equal(count("p3-coc", list), 5, "5 should be full COC");
+  assert.equal(count("p3-prenatal-before-labor", list), 15, "15 should have a Primary prenatal (the 5 COC + 10 more)");
+  const withPrenatalOnSameDay = [...base, ...(() => { const c = code(); return [
+    prenatal({ role: "primary", clientCode: c, gestationalWeeks: 39, date: "2025-06-01" }), primaryBirth(c, 0)]; })()];
+  assert.equal(count("p3-prenatal-before-labor", withPrenatalOnSameDay), 0, "a prenatal on the same day as the birth is not 'before'");
+});
+
 // ---------- Run them and report in plain language ----------
 let passed = 0;
 const failed = [];
