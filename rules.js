@@ -74,6 +74,12 @@ const PEP_RULES = {
       { value: "parent",    label: "A parent" },
       { value: "other",     label: "Someone else" }
     ],
+    credentialType: [
+      { value: "CPM",   label: "CPM" },
+      { value: "CNM",   label: "CNM" },
+      { value: "CM",    label: "CM" },
+      { value: "other", label: "Other licensed maternity care provider" }
+    ],
     prenatalType: [
       { value: "initial", label: "Initial" },
       { value: "routine", label: "Routine" },
@@ -296,7 +302,10 @@ const PEP_RULES = {
   preceptorRegistration: {
     requiredBeforeSupervising: true,
     appliesToRoles: ["assistant", "primary"],   // Phase 1: any person present can verify
-    message: "Your preceptor was not confirmed as a NARM Registered Preceptor on this date. Sign-offs from an unregistered preceptor are not valid."
+    message: "Your preceptor was not confirmed as a NARM Registered Preceptor on this date. Sign-offs from an unregistered preceptor are not valid.",
+    reminder: "A preceptor must be a NARM Registered Preceptor BEFORE supervising anything you will submit. Sign-offs from an unregistered preceptor are not valid. NARM publishes no list of registered preceptors, so ask her to confirm her registration and the date it began.",
+    credentialDirectoryUrl: "https://narm.org/verify-a-credential/",
+    credentialDirectoryNote: "NARM's public CPM directory. CPMs can choose not to be listed, so not finding her there does not mean anything."
   },
 
   // ---------- Things this birth may count toward once more is logged ----------

@@ -16,9 +16,14 @@ function loadLogs() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY))
 function saveLogs(list) { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); }
 function loadSettings() { try { return JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}; } catch { return {}; } }
 function saveSettings(s) { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); }
+const PRECEPTORS_KEY = "mwa:v1:preceptors";
+function loadPreceptors() { try { return JSON.parse(localStorage.getItem(PRECEPTORS_KEY)) || []; } catch { return []; } }
+function savePreceptors(list) { localStorage.setItem(PRECEPTORS_KEY, JSON.stringify(list)); }
 function engineOptions() {
   const s = loadSettings();
-  return { plannedSubmissionDate: s.plannedSubmissionDate || undefined, preceptors: s.preceptors || [] };
+  // Only preceptors the student confirmed as registered carry a registration date into the checks
+  const preceptors = loadPreceptors().map(p => ({ id: p.id, registeredSince: p.verifiedRegistered ? p.registeredSince : null }));
+  return { plannedSubmissionDate: s.plannedSubmissionDate || undefined, preceptors };
 }
 
 // ---------- Helpers ----------
@@ -45,6 +50,7 @@ const KINDS = {
       { name: "date", type: "date", label: "Date of birth" },
       { name: "clientCode", type: "code", label: "Client code" },
       { name: "role", type: "radio", label: "Your role", options: R.options.role },
+      { name: "preceptorId", type: "preceptor", label: "Preceptor", optional: true, show: v => v.role === "assistant" || v.role === "primary" },
       { name: "caughtBy", type: "radio", label: "Who caught the baby?", options: R.options.caughtBy, show: v => v.role === "primary" },
       { name: "intendedSetting", type: "radio", label: "Where was the birth planned?", options: R.options.intendedSetting },
       { name: "gaveBirthWhereIntended", type: "radio", row: true, label: "Gave birth where intended?", options: yesNo },
@@ -67,6 +73,7 @@ const KINDS = {
       { name: "date", type: "date", label: "Date of visit" },
       { name: "clientCode", type: "code", label: "Client code" },
       { name: "role", type: "radio", label: "Your role", options: supervisedRoles },
+      { name: "preceptorId", type: "preceptor", label: "Preceptor", optional: true, show: v => v.role === "assistant" || v.role === "primary" },
       { name: "prenatalType", type: "radio", row: true, label: "Type of visit", options: R.options.prenatalType },
       { name: "gestationalWeeks", type: "number", label: "Weeks of pregnancy", min: 1, max: 45,
         hint: "Used for Continuity of Care (prenatals across 2 trimesters)" }
@@ -78,6 +85,7 @@ const KINDS = {
       { name: "date", type: "date", label: "Date of exam" },
       { name: "clientCode", type: "code", label: "Client code" },
       { name: "role", type: "radio", label: "Your role", options: supervisedRoles },
+      { name: "preceptorId", type: "preceptor", label: "Preceptor", optional: true, show: v => v.role === "assistant" || v.role === "primary" },
       { name: "hoursAfterBirth", type: "number", label: "Hours after birth", min: 0, max: 200, hint: "A complete exam within 12 hours of birth counts" }
     ]
   },
@@ -87,6 +95,7 @@ const KINDS = {
       { name: "date", type: "date", label: "Date of visit" },
       { name: "clientCode", type: "code", label: "Client code" },
       { name: "role", type: "radio", label: "Your role", options: supervisedRoles },
+      { name: "preceptorId", type: "preceptor", label: "Preceptor", optional: true, show: v => v.role === "assistant" || v.role === "primary" },
       { name: "within24Hours", type: "radio", row: true, label: "Was this visit 24 hours or less after birth?", options: yesNo },
       { name: "daysAfterBirth", type: "number", label: "Days after birth", min: 1, max: 365,
         show: v => v.within24Hours === "no", hint: "Counts from more than 24 hours up to 6 weeks (42 days)" }
@@ -96,6 +105,7 @@ const KINDS = {
 
 // ---------- Navigation ----------
 let logState = { step: "list" };   // list | choose | form | result
+let meState = { step: "home" };    // home | preceptor
 function route() {
   const tab = (location.hash || "#home").slice(1);
   document.querySelectorAll("nav.tabs a").forEach(a => {
@@ -104,10 +114,10 @@ function route() {
   ({ home: renderHome, log: renderLog, progress: renderProgress, learn: renderLearn, me: renderMe }[tab] || renderHome)();
   window.scrollTo(0, 0);
 }
-window.addEventListener("hashchange", () => { if (location.hash === "#log") logState = { step: "list" }; route(); });
+window.addEventListener("hashchange", () => { logState = { step: "list" }; meState = { step: "home" }; route(); });
 // Tapping the tab you are already on goes back to its start
 document.querySelectorAll("nav.tabs a").forEach(a => a.addEventListener("click", e => {
-  if (a.getAttribute("href") === (location.hash || "#home")) { e.preventDefault(); logState = { step: "list" }; route(); }
+  if (a.getAttribute("href") === (location.hash || "#home")) { e.preventDefault(); logState = { step: "list" }; meState = { step: "home" }; route(); }
 }));
 
 const disclaimer = () => `<footer>${esc(R.disclaimer)} Rules last checked: ${esc(R.verifiedOn)}.</footer>`;
@@ -246,6 +256,12 @@ function fieldHtml(f) {
   if (f.type === "code") inner = `<input type="text" name="clientCode" list="codes" autocomplete="off" autocapitalize="characters">
       <datalist id="codes">${[...new Set(loadLogs().map(r => E.normalise(r.clientCode)))].map(c => `<option value="${esc(c)}">`).join("")}</datalist>`;
   if (f.type === "number") inner = `<input type="number" inputmode="numeric" name="${f.name}" min="${f.min}" max="${f.max}">`;
+  if (f.type === "preceptor") {
+    const ps = loadPreceptors();
+    inner = ps.length
+      ? `<select name="preceptorId"><option value="">Not listed yet</option>${ps.map(p => `<option value="${esc(p.id)}">${esc(p.name)}${p.credentialType ? ` (${esc(p.credentialType)})` : ""}</option>`).join("")}</select>`
+      : `<p class="muted">Add your preceptors in Me to link them to your logs.</p>`;
+  }
   if (f.type === "select") inner = `<select name="${f.name}">${f.options.map(o => `<option value="${o.value}">${esc(o.label)}</option>`).join("")}</select>`;
   if (f.type === "radio") inner = `<div class="chips${f.row ? " row" : ""}">${f.options.map(o =>
     `<label><input type="radio" name="${f.name}" value="${o.value}"><span>${opt(o)}</span></label>`).join("")}</div>`;
@@ -338,7 +354,7 @@ function buildRecord(kind, v, visible) {
   const num = name => (shown(name) && v[name] !== "" && v[name] !== undefined) ? Number(v[name]) : null;
   const yes = name => (shown(name) && v[name]) ? v[name] === "yes" : null;   // skipped = not answered
   const base = { id: newId(), kind, date: v.date, clientCode: E.normalise(v.clientCode), role: v.role,
-    preceptorId: null, rulesVersion: R.version, createdAt: new Date().toISOString() };
+    preceptorId: shown("preceptorId") ? (v.preceptorId || null) : null, rulesVersion: R.version, createdAt: new Date().toISOString() };
   if (kind === "birth") return { ...base,
     caughtBy: shown("caughtBy") ? v.caughtBy : null,
     intendedSetting: v.intendedSetting,
@@ -434,7 +450,92 @@ function renderLearn() {
   view.innerHTML = `<h1>Learn</h1><div class="card"><p>Study tied to what you log, and Bedside Tools, will live here.</p></div>` + disclaimer();
 }
 function renderMe() {
-  view.innerHTML = `<h1>Me</h1><div class="card"><p>Your preceptors, certifications, documents, deadlines and settings will live here.</p></div>` + disclaimer();
+  if (meState.step === "preceptor") return renderPreceptorForm(meState.editing);
+  const ps = loadPreceptors();
+  const logs = loadLogs();
+  let html = `<h1>Me</h1><div class="card"><h2>Preceptors</h2>`;
+  if (!ps.length) html += `<p class="muted">No preceptors added yet.</p>`;
+  html += ps.map(p => {
+    const n = logs.filter(r => r.preceptorId === p.id).length;
+    const status = p.verifiedRegistered && p.registeredSince
+      ? `<span style="color:var(--yes)">✓ Registered since ${esc(p.registeredSince)}</span>`
+      : `<span style="color:var(--check)">! Registration not confirmed</span>`;
+    return `<div class="log-item"><button class="log-open" data-preceptor="${esc(p.id)}">
+      <strong>${esc(p.name)}</strong>${p.credentialType ? ` · ${esc(labelOf("credentialType", p.credentialType))}` : ""}<br>
+      <span class="muted">${status} · ${n} log${n === 1 ? "" : "s"}</span> <span class="edit-mark">Edit ›</span></button></div>`;
+  }).join("");
+  html += `<button class="primary" id="add-preceptor" style="margin-top:12px">＋ Add a preceptor</button></div>
+    <div class="card"><p class="muted">Certifications, documents, deadlines and settings will live here too.</p></div>`;
+  view.innerHTML = html + disclaimer();
+  document.getElementById("add-preceptor").onclick = () => { meState = { step: "preceptor" }; renderMe(); };
+  view.querySelectorAll("[data-preceptor]").forEach(b => b.onclick = () => {
+    meState = { step: "preceptor", editing: loadPreceptors().find(p => p.id === b.dataset.preceptor) }; renderMe();
+  });
+}
+
+function renderPreceptorForm(editing) {
+  const P = R.preceptorRegistration;
+  const p = editing || {};
+  const radios = R.options.credentialType.map(o =>
+    `<label><input type="radio" name="credentialType" value="${o.value}" ${p.credentialType === o.value ? "checked" : ""}><span>${esc(o.label)}</span></label>`).join("");
+  view.innerHTML = `<button class="back" id="back">‹ Back</button><h1>${editing ? "Edit" : "Add a"} preceptor</h1>
+    <form class="card" id="p-form" novalidate><p class="error" id="form-error" hidden></p>
+      <fieldset><label class="q">Name</label><input type="text" name="name" autocomplete="off" value="${esc(p.name)}"></fieldset>
+      <fieldset><legend>Credential</legend><div class="chips">${radios}</div></fieldset>
+      <fieldset><label class="q">Credential number <span class="hint">Optional</span></label>
+        <input type="text" name="credentialNumber" autocomplete="off" value="${esc(p.credentialNumber)}"></fieldset>
+      <fieldset><a class="btn ghost" style="width:100%" href="${esc(P.credentialDirectoryUrl)}" target="_blank" rel="noopener">Check her CPM credential on NARM's site ↗</a>
+        <p class="muted">${esc(P.credentialDirectoryNote)}</p></fieldset>
+      <fieldset><legend>NARM Registered Preceptor</legend>
+        ${block("info", "Before you log with her", P.reminder)}
+        <label class="toggle"><input type="checkbox" name="verifiedRegistered" ${p.verifiedRegistered ? "checked" : ""}>
+          <span>I verified she is a NARM Registered Preceptor</span></label></fieldset>
+      <div id="reg-dates">
+        <fieldset><label class="q">Date her registration began</label><input type="date" name="registeredSince" max="${today()}" value="${esc(p.registeredSince)}"></fieldset>
+        <fieldset><label class="q">Date I checked</label><input type="date" name="checkedOn" max="${today()}" value="${esc(p.checkedOn || today())}"></fieldset>
+      </div>
+      <button type="submit" class="primary">Save</button>
+      ${editing ? `<button type="button" class="ghost" id="delete" style="width:100%;margin-top:10px">Delete preceptor</button>` : ""}
+    </form>`;
+  const form = document.getElementById("p-form");
+  const refresh = () => { document.getElementById("reg-dates").hidden = !form.verifiedRegistered.checked; };
+  form.addEventListener("change", refresh); refresh();
+  document.getElementById("back").onclick = () => { meState = { step: "home" }; renderMe(); };
+
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const name = form.name.value.trim();
+    const verified = form.verifiedRegistered.checked;
+    const missing = [];
+    if (!name) missing.push("her name");
+    if (verified && !form.registeredSince.value) missing.push("the date her registration began");
+    if (verified && !form.checkedOn.value) missing.push("the date you checked");
+    const err = document.getElementById("form-error");
+    if (missing.length) { err.textContent = "Please add: " + missing.join(", ") + "."; err.hidden = false; return; }
+    const record = {
+      id: p.id || newId(), name,
+      credentialType: (form.querySelector("[name=credentialType]:checked") || {}).value || null,
+      credentialNumber: form.credentialNumber.value.trim() || null,
+      verifiedRegistered: verified,
+      registeredSince: verified ? form.registeredSince.value : null,
+      checkedOn: verified ? form.checkedOn.value : null,
+      createdAt: p.createdAt || new Date().toISOString(),
+      ...(editing ? { updatedAt: new Date().toISOString() } : {})
+    };
+    const list = loadPreceptors();
+    const i = list.findIndex(x => x.id === record.id);
+    if (i >= 0) list[i] = record; else list.push(record);
+    savePreceptors(list);
+    meState = { step: "home" }; renderMe();
+  });
+
+  if (editing) document.getElementById("delete").onclick = () => {
+    const n = loadLogs().filter(r => r.preceptorId === p.id).length;
+    if (!confirm(n ? `${n} log${n === 1 ? " is" : "s are"} linked to her. They will show no preceptor. Delete her?` : "Delete this preceptor?")) return;
+    savePreceptors(loadPreceptors().filter(x => x.id !== p.id));
+    saveLogs(loadLogs().map(r => r.preceptorId === p.id ? { ...r, preceptorId: null } : r));
+    meState = { step: "home" }; renderMe();
+  };
 }
 
 route();
