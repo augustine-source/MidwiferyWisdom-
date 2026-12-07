@@ -320,6 +320,7 @@ Build these as automated tests. Each must pass before any new screens are built.
 17. **Home birth minimum:** 4 home births across all roles → requirement unmet; 5 → met.
 18. **Prenatal type:** a prenatal logged as Initial → counts as an initial prenatal exam; one logged as Routine or Urgent → counts as a prenatal but not as an initial exam. (Replaces the earlier split-initial scenario, Dec 2026.)
 19. **15 with a prenatal, 5 COC:** 20 PUS births: 5 full COC, 10 with one PUS prenatal before the birth, 5 with none → 15 count toward "births with a PUS prenatal" and 5 toward COC. A prenatal on the same day as the birth is not "before".
+20. **Parent catches:** birth logged as primary and a parent caught the baby → still counts as a PUS birth; show a note that it counts only if the student was responsible for all elements of the delivery.
 
 ## Next task
 1. Read the whole file.
