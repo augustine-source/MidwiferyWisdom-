@@ -1,162 +1,379 @@
 /*
-  APP LOGIC
-  =========
-  This file draws the screens, saves births on the phone and asks rules.js
-  what each birth counts toward. It contains no NARM rules of its own.
+  APP SCREENS
+  ===========
+  Draws the five places (Home, Log, Progress, Learn, Me), saves logs on this
+  phone, and asks engine.js what each log counts toward.
+  It contains no NARM rules of its own: those live in rules.js.
 */
 
-const STORAGE_KEY = "pep-tracker:v1:experiences";
+const STORAGE_KEY = "pep-tracker:v1:experiences";   // kept so earlier logs are not lost
+const SETTINGS_KEY = "mwa:v1:settings";
 const R = PEP_RULES;
+const E = PEPEngine;
 
 // ---------- Saving on this phone ----------
-function loadExperiences() {
-  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
-  catch { return []; }
+function loadLogs() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch { return []; } }
+function saveLogs(list) { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); }
+function loadSettings() { try { return JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}; } catch { return {}; } }
+function saveSettings(s) { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); }
+function engineOptions() {
+  const s = loadSettings();
+  return { plannedSubmissionDate: s.plannedSubmissionDate || undefined, preceptors: s.preceptors || [] };
 }
-function saveExperiences(list) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-}
-
-// ---------- Rule engine (lives in engine.js) ----------
-const { evaluate, progressFor, normalise } = PEPEngine;
 
 // ---------- Helpers ----------
-function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
-function labelOf(group, value) { return (R.options[group].find(o => o.value === value) || {}).label || value; }
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 function today() { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
-function newId() { return (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()); }
-
-// ---------- Drawing the form ----------
-document.querySelectorAll("[data-options]").forEach(box => {
-  const group = box.dataset.options;
-  box.innerHTML = R.options[group].map(o => `
-    <label><input type="radio" name="${group}" value="${o.value}" required>
-      <span>${esc(o.label)}${o.hint ? `<br><span class="hint">${esc(o.hint)}</span>` : ""}</span></label>`).join("");
-});
-document.getElementById("country").innerHTML =
-  R.options.country.map(o => `<option value="${o.value}">${esc(o.label)}</option>`).join("");
-document.getElementById("disclaimer").textContent = R.disclaimer + ` Rules last checked: ${R.verifiedOn}.`;
-
-const form = document.getElementById("birth-form");
-const dateInput = document.getElementById("date");
-dateInput.max = today();
-dateInput.value = today();
-
-// "Who caught the baby?" only matters for Primary births
-form.addEventListener("change", () => {
-  const role = form.role.value;
-  document.getElementById("caughtBy-field").hidden = role !== "primary";
-});
-
-// ---------- Saving a birth ----------
-form.addEventListener("submit", e => {
-  e.preventDefault();
-  const err = document.getElementById("form-error");
-  const missing = [];
-  if (!form.date.value) missing.push("date");
-  if (!normalise(form.clientCode.value)) missing.push("client code");
-  if (!form.role.value) missing.push("your role");
-  if (form.role.value === "primary" && !form.caughtBy.value) missing.push("who caught the baby");
-  if (!form.setting.value) missing.push("setting");
-  if (!form.outcome.value) missing.push("outcome");
-  if (form.date.value > today()) missing.push("a date that is not in the future");
-  if (missing.length) {
-    err.textContent = "Please add: " + missing.join(", ") + ".";
-    err.hidden = false; err.scrollIntoView({ behavior: "smooth", block: "center" });
-    return;
-  }
-  err.hidden = true;
-
-  const birth = {
-    id: newId(),
-    kind: "birth",              // later: "prenatal", "newborn-exam", "postpartum"
-    date: form.date.value,
-    clientCode: normalise(form.clientCode.value),
-    role: form.role.value,
-    caughtBy: form.role.value === "primary" ? form.caughtBy.value : null,
-    setting: form.setting.value,
-    outcome: form.outcome.value,
-    country: form.country.value,
-    multiples: form.multiples.checked,
-    clientIsStudentOrPreceptor: form.clientIsStudentOrPreceptor.checked,
-    preceptorId: null,          // added when preceptors are set up
-    rulesVersion: R.version,
-    createdAt: new Date().toISOString()
-  };
-
-  const list = loadExperiences();
-  const result = evaluate(birth, list);
-  list.push(birth);
-  saveExperiences(list);
-  showResult(birth, result, list);
-});
-
-// ---------- Showing the result ----------
+function addMonths(dateStr, n) { const d = new Date(dateStr + "T12:00:00Z"); d.setUTCMonth(d.getUTCMonth() + n); return d.toISOString().slice(0, 10); }
+function addYears(dateStr, n) { return addMonths(dateStr, n * 12); }
+function newId() { return crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random(); }
+function labelOf(group, value) { return ((R.options[group] || []).find(o => o.value === value) || {}).label || value || ""; }
 function block(cls, title, text) {
   return `<div class="result ${cls}"><strong>${esc(title)}</strong>${text ? `<p>${esc(text)}</p>` : ""}</div>`;
 }
+const view = document.getElementById("view");
 
-function showResult(birth, r, list) {
-  let html = `<p class="muted">${esc(birth.date)} · ${esc(birth.clientCode)} · ${esc(labelOf("role", birth.role))} · ${esc(labelOf("setting", birth.setting))}</p>`;
+// ---------- What each kind of log asks ----------
+// show(values) decides whether a question appears, based on earlier answers.
+const yesNo = [{ value: "yes", label: "Yes" }, { value: "no", label: "No" }];
+const supervisedRoles = R.options.role.filter(o => o.value !== "observer");
 
-  if (r.roleChange) html += block("info", "Counted as Assistant", r.roleChange);
-  (r.notes || []).forEach(m => html += block("info", "Note", m));
-
-  if (r.blockers.length) {
-    html += `<div class="group-title">Does not count</div>`;
-    r.blockers.forEach(m => html += block("no", "✗ Does not count", m));
+const KINDS = {
+  birth: {
+    title: "Birth", icon: "●",
+    fields: [
+      { name: "date", type: "date", label: "Date of birth" },
+      { name: "clientCode", type: "code", label: "Client code" },
+      { name: "role", type: "radio", label: "Your role", options: R.options.role },
+      { name: "caughtBy", type: "radio", label: "Who caught the baby?", options: R.options.caughtBy, show: v => v.role === "primary" },
+      { name: "intendedSetting", type: "radio", label: "Where was the birth planned?", options: R.options.intendedSetting },
+      { name: "gaveBirthWhereIntended", type: "radio", row: true, label: "Gave birth where intended?", options: yesNo },
+      { name: "actualSetting", type: "radio", label: "Where was the baby born?", options: R.options.actualSetting, show: v => v.gaveBirthWhereIntended === "no" },
+      { name: "transferWho", type: "radio", row: true, label: "Transfer", options: R.options.transferWho, show: v => v.gaveBirthWhereIntended === "no" },
+      { name: "transferReturned", type: "radio", row: true, label: "Returned to care?", options: yesNo, optional: true,
+        show: v => v.gaveBirthWhereIntended === "no" && v.transferWho && v.transferWho !== "none" },
+      { name: "transferRole", type: "radio", label: "Your role in the transfer", options: R.options.transferRole, optional: true,
+        show: v => v.gaveBirthWhereIntended === "no" && v.transferWho && v.transferWho !== "none" },
+      { name: "country", type: "select", label: "Where was the birth?", options: R.options.country },
+      { name: "extras", type: "toggles", label: "Anything else?", options: [
+        { value: "multiples", label: "Twins (or more)" },
+        { value: "bornBeforeArrival", label: "Baby was born before I arrived" },
+        { value: "clientIsStudentOrPreceptor", label: "The client is me or my preceptor" }] }
+    ]
+  },
+  prenatal: {
+    title: "Prenatal", icon: "◐",
+    fields: [
+      { name: "date", type: "date", label: "Date of visit" },
+      { name: "clientCode", type: "code", label: "Client code" },
+      { name: "role", type: "radio", label: "Your role", options: supervisedRoles },
+      { name: "prenatalType", type: "radio", row: true, label: "Type of visit", options: R.options.prenatalType },
+      { name: "gestationalWeeks", type: "number", label: "Weeks of pregnancy", min: 1, max: 45,
+        hint: "Used for Continuity of Care (prenatals across 2 trimesters)" }
+    ]
+  },
+  "newborn-exam": {
+    title: "Newborn exam", icon: "◌",
+    fields: [
+      { name: "date", type: "date", label: "Date of exam" },
+      { name: "clientCode", type: "code", label: "Client code" },
+      { name: "role", type: "radio", label: "Your role", options: supervisedRoles },
+      { name: "hoursAfterBirth", type: "number", label: "Hours after birth", min: 0, max: 200, hint: "A complete exam within 12 hours of birth counts" }
+    ]
+  },
+  postpartum: {
+    title: "Postpartum", icon: "◑",
+    fields: [
+      { name: "date", type: "date", label: "Date of visit" },
+      { name: "clientCode", type: "code", label: "Client code" },
+      { name: "role", type: "radio", label: "Your role", options: supervisedRoles },
+      { name: "within24Hours", type: "radio", row: true, label: "Was this visit 24 hours or less after birth?", options: yesNo },
+      { name: "daysAfterBirth", type: "number", label: "Days after birth", min: 1, max: 365,
+        show: v => v.within24Hours === "no", hint: "Counts from more than 24 hours up to 6 weeks (42 days)" }
+    ]
   }
+};
+
+// ---------- Navigation ----------
+let logState = { step: "list" };   // list | choose | form | result
+function route() {
+  const tab = (location.hash || "#home").slice(1);
+  document.querySelectorAll("nav.tabs a").forEach(a => {
+    if (a.getAttribute("href") === "#" + tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
+  ({ home: renderHome, log: renderLog, progress: renderProgress, learn: renderLearn, me: renderMe }[tab] || renderHome)();
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", () => { if (location.hash === "#log") logState = { step: "list" }; route(); });
+// Tapping the tab you are already on goes back to its start
+document.querySelectorAll("nav.tabs a").forEach(a => a.addEventListener("click", e => {
+  if (a.getAttribute("href") === (location.hash || "#home")) { e.preventDefault(); logState = { step: "list" }; route(); }
+}));
+
+const disclaimer = () => `<footer>${esc(R.disclaimer)} Rules last checked: ${esc(R.verifiedOn)}.</footer>`;
+
+// ---------- HOME ----------
+const PHASE_ORDER = {
+  1: ["p1-births", "p1-planned-hospital"],
+  2: ["p2-births", "p2-prenatals", "p2-initial-prenatals", "p2-newborn-exams", "p2-postpartums"],
+  3: ["p3-births", "p3-prenatals", "p3-initial-prenatals", "p3-newborn-exams", "p3-postpartums",
+      "p3-prenatal-before-labor", "p3-coc", "p3-community", "p3-recent"]
+};
+const NEXT_STEP_TEXT = {
+  "births": "Log your next birth", "planned-hospital": "Plan to attend a planned hospital birth",
+  "prenatals": "Log your next prenatal", "initial-prenatals": "Log an initial prenatal exam",
+  "newborn-exams": "Log your next newborn exam", "postpartums": "Log your next postpartum visit",
+  "prenatal-before-labor": "Do a Primary prenatal before the birth", "coc": "Follow a client with full Continuity of Care",
+  "community": "Attend a Primary birth at home or a birth center", "recent": "Keep your Primary births recent"
+};
+
+function renderHome() {
+  const list = loadLogs();
+  const s = E.summarize(list, engineOptions());
+  const reqs = Object.fromEntries(s.requirements.map(r => [r.id, r]));
+
+  // Things that need attention, newest first
+  const attention = [];
+  for (const [rec, r] of s.results) {
+    const where = `${rec.date} · ${E.normalise(rec.clientCode)} · ${KINDS[rec.kind] ? KINDS[rec.kind].title : rec.kind}`;
+    [...r.blockers, ...r.warnings].forEach(m => attention.push({ date: rec.date, cls: r.blockers.length ? "no" : "check", text: m, where }));
+    r.checks.forEach(m => attention.push({ date: rec.date, cls: "check", text: m, where }));
+  }
+  attention.sort((a, b) => b.date.localeCompare(a.date));
+  // (Clinical span messages show on Progress, not here: early on every student is "under 2 years".)
+
+  // Next step: first unmet requirement in the furthest phase she has logged
+  const phaseOf = { observer: 1, assistant: 2, primary: 3 };
+  const phase = Math.max(0, ...list.map(r => phaseOf[r.role] || 0));
+  let next = null;
+  if (phase) {
+    const id = PHASE_ORDER[phase].find(id => (s.progress[id] || 0) < reqs[id].target);
+    if (id) next = { req: reqs[id], have: s.progress[id] || 0, text: NEXT_STEP_TEXT[id.replace(/^p\d-/, "")] || "Keep logging" };
+  }
+
+  let html = `<h1>Midwifery Wisdom App</h1>`;
+  if (!list.length) {
+    html += `<div class="card stack"><h2>Welcome</h2><p>Log each clinical experience as it happens. The app shows what it counts toward and warns you about NARM rule mistakes.</p>
+      <a class="btn primary" href="#log">Log your first experience</a></div>`;
+  } else {
+    if (attention.length) {
+      const [first, ...rest] = attention;
+      html += `<div class="card"><h2>Needs your attention</h2>${block(first.cls, first.where, first.text)}
+        ${rest.length ? `<details><summary>${rest.length} more</summary>${rest.map(a => block(a.cls, a.where, a.text)).join("")}</details>` : ""}</div>`;
+    }
+    html += `<div class="card stack"><h2>Next step</h2>`;
+    if (next) html += `<p><strong>${esc(next.text)}.</strong><br><span class="muted">${esc(next.req.label)}: ${next.have} of ${next.req.target}</span></p>`;
+    else html += `<p>Everything in Phase ${phase} is complete in your logs. Check Progress for the next phase.</p>`;
+    html += `<a class="btn primary" href="#log">Log an experience</a></div>`;
+    html += `<p class="muted">${list.length} experience${list.length === 1 ? "" : "s"} logged on this phone.</p>`;
+  }
+  view.innerHTML = html + disclaimer();
+}
+
+// ---------- LOG ----------
+function renderLog() {
+  if (logState.step === "choose") return renderChoose();
+  if (logState.step === "form") return renderForm(logState.kind);
+  if (logState.step === "result") return renderResult();
+
+  const list = loadLogs().slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  let html = `<h1>Log</h1><button class="primary" id="new-log">＋ Log an experience</button>
+    <div class="card" style="margin-top:16px"><h2>Your logs</h2>`;
+  if (!list.length) html += `<p class="muted">Nothing logged yet.</p>`;
+  html += list.map(r => `
+    <div class="log-item">
+      <div><strong>${esc(KINDS[r.kind] ? KINDS[r.kind].title : r.kind)} · ${esc(r.clientCode)}</strong><br>
+        <span class="muted">${esc(r.date)} · ${esc(labelOf("role", r.role))}</span></div>
+      <button class="ghost small" data-delete="${esc(r.id)}">Delete</button>
+    </div>`).join("");
+  html += `<p class="muted">Saved only on this phone, in this browser.</p></div>`;
+  view.innerHTML = html + disclaimer();
+
+  document.getElementById("new-log").onclick = () => { logState = { step: "choose" }; renderLog(); };
+  view.querySelectorAll("[data-delete]").forEach(b => b.onclick = () => {
+    if (!confirm("Delete this log from this phone?")) return;
+    saveLogs(loadLogs().filter(r => r.id !== b.dataset.delete));
+    renderLog();
+  });
+}
+
+function renderChoose() {
+  view.innerHTML = `<button class="back" id="back">‹ Back</button><h1>What are you logging?</h1>
+    <div class="big-choice">${Object.entries(KINDS).map(([k, d]) =>
+      `<button data-kind="${k}">${d.icon}<br>${esc(d.title)}</button>`).join("")}</div>`;
+  document.getElementById("back").onclick = () => { logState = { step: "list" }; renderLog(); };
+  view.querySelectorAll("[data-kind]").forEach(b => b.onclick = () => { logState = { step: "form", kind: b.dataset.kind }; renderLog(); });
+}
+
+function fieldHtml(f) {
+  const opt = o => `${esc(o.label)}${o.hint ? `<br><span class="hint">${esc(o.hint)}</span>` : ""}`;
+  let inner = "";
+  if (f.type === "date") inner = `<input type="date" name="date" max="${today()}" value="${today()}">`;
+  if (f.type === "code") inner = `<input type="text" name="clientCode" list="codes" autocomplete="off" autocapitalize="characters">
+      <datalist id="codes">${[...new Set(loadLogs().map(r => E.normalise(r.clientCode)))].map(c => `<option value="${esc(c)}">`).join("")}</datalist>`;
+  if (f.type === "number") inner = `<input type="number" inputmode="numeric" name="${f.name}" min="${f.min}" max="${f.max}">`;
+  if (f.type === "select") inner = `<select name="${f.name}">${f.options.map(o => `<option value="${o.value}">${esc(o.label)}</option>`).join("")}</select>`;
+  if (f.type === "radio") inner = `<div class="chips${f.row ? " row" : ""}">${f.options.map(o =>
+    `<label><input type="radio" name="${f.name}" value="${o.value}"><span>${opt(o)}</span></label>`).join("")}</div>`;
+  if (f.type === "toggles") inner = f.options.map(o =>
+    `<label class="toggle"><input type="checkbox" name="${o.value}"><span>${esc(o.label)}</span></label>`).join("");
+  const hint = f.type === "code" ? "Use the code only. Never a name." : f.hint;
+  const head = ["radio", "toggles"].includes(f.type)
+    ? `<legend>${esc(f.label)}${hint ? ` <span class="hint">${esc(hint)}</span>` : ""}</legend>`
+    : `<label class="q">${esc(f.label)}${hint ? ` <span class="hint">${esc(hint)}</span>` : ""}</label>`;
+  return `<fieldset data-field="${f.name}">${head}${inner}</fieldset>`;
+}
+
+function formValues(form) {
+  const v = {};
+  new FormData(form).forEach((val, key) => { v[key] = val; });
+  form.querySelectorAll("input[type=checkbox]").forEach(c => { v[c.name] = c.checked; });
+  return v;
+}
+
+function renderForm(kind) {
+  const def = KINDS[kind];
+  view.innerHTML = `<button class="back" id="back">‹ Back</button><h1>Log a ${esc(def.title.toLowerCase())}</h1>
+    <form class="card" id="log-form" novalidate><p class="error" id="form-error" hidden></p>
+    ${def.fields.map(fieldHtml).join("")}<button type="submit" class="primary">Save</button></form>`;
+  const form = document.getElementById("log-form");
+  const refresh = () => {
+    const v = formValues(form);
+    def.fields.forEach(f => { form.querySelector(`[data-field="${f.name}"]`).hidden = f.show ? !f.show(v) : false; });
+  };
+  form.addEventListener("change", refresh);
+  refresh();
+  document.getElementById("back").onclick = () => { logState = { step: "choose" }; renderLog(); };
+
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const v = formValues(form);
+    const visible = def.fields.filter(f => !f.show || f.show(v));
+    const missing = visible.filter(f => !f.optional && f.type !== "toggles" && (v[f.name] === undefined || String(v[f.name]).trim() === ""))
+      .map(f => f.label.toLowerCase().replace(/\?$/, ""));
+    if (v.date > today()) missing.push("a date that is not in the future");
+    visible.filter(f => f.type === "number" && v[f.name] !== "" && v[f.name] !== undefined).forEach(f => {
+      const n = Number(v[f.name]);
+      if (!(n >= f.min && n <= f.max)) missing.push(`${f.label.toLowerCase()} between ${f.min} and ${f.max}`);
+    });
+    const err = document.getElementById("form-error");
+    if (missing.length) {
+      err.textContent = "Please add: " + missing.join(", ") + ".";
+      err.hidden = false; err.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    const record = buildRecord(kind, v, visible);
+    const list = loadLogs();
+    list.push(record);
+    saveLogs(list);
+    logState = { step: "result", record };
+    renderLog();
+  });
+}
+
+// Turn form answers into a saved log. Codes only, never names.
+function buildRecord(kind, v, visible) {
+  const shown = name => visible.some(f => f.name === name);
+  const num = name => (shown(name) && v[name] !== "" && v[name] !== undefined) ? Number(v[name]) : null;
+  const yes = name => shown(name) ? v[name] === "yes" : null;
+  const base = { id: newId(), kind, date: v.date, clientCode: E.normalise(v.clientCode), role: v.role,
+    preceptorId: null, rulesVersion: R.version, createdAt: new Date().toISOString() };
+  if (kind === "birth") return { ...base,
+    caughtBy: shown("caughtBy") ? v.caughtBy : null,
+    intendedSetting: v.intendedSetting,
+    gaveBirthWhereIntended: v.gaveBirthWhereIntended === "yes",
+    actualSetting: shown("actualSetting") ? v.actualSetting : v.intendedSetting,
+    transfer: shown("transferWho") ? { who: v.transferWho, returnedToCare: yes("transferReturned"), studentRole: shown("transferRole") ? (v.transferRole || null) : null } : null,
+    country: v.country, multiples: !!v.multiples, bornBeforeArrival: !!v.bornBeforeArrival,
+    clientIsStudentOrPreceptor: !!v.clientIsStudentOrPreceptor };
+  if (kind === "prenatal") return { ...base, prenatalType: v.prenatalType, gestationalWeeks: num("gestationalWeeks") };
+  if (kind === "newborn-exam") return { ...base, hoursAfterBirth: num("hoursAfterBirth") };
+  if (kind === "postpartum") return { ...base, within24Hours: v.within24Hours === "yes", daysAfterBirth: num("daysAfterBirth") };
+  return base;
+}
+
+function renderResult() {
+  const list = loadLogs();
+  const rec = list.find(r => r.id === logState.record.id) || logState.record;
+  const s = E.summarize(list, engineOptions());
+  const r = s.results.get(rec);
+  let html = `<h1>What this counts toward</h1><div class="card">
+    <p class="muted">${esc(KINDS[rec.kind].title)} · ${esc(rec.date)} · ${esc(rec.clientCode)} · ${esc(labelOf("role", rec.role))}</p>`;
+  if (r.roleChange) html += block("info", "Counted as Assistant", r.roleChange);
+  r.notes.forEach(m => html += block("info", "Note", m));
+  if (r.blockers.length) { html += `<div class="group-title">Does not count</div>`; r.blockers.forEach(m => html += block("no", "✗ Does not count", m)); }
   if (r.counts.length) {
     html += `<div class="group-title">Counts toward</div>`;
-    r.counts.forEach(({ req, note }) =>
-      html += block("yes", `✓ ${req.label}`, `${progressFor(req.id, list)} of ${req.target} logged. ${note}`.trim()));
+    r.counts.forEach(({ req, note }) => html += block("yes", `✓ ${req.label}`, `${s.progress[req.id] || 0} of ${req.target} logged. ${note}`.trim()));
   }
-  if (r.checks.length) {
-    html += `<div class="group-title">Check with your preceptor</div>`;
-    r.checks.forEach(m => html += block("check", "? Needs checking", m));
-  }
-  if (r.warnings.length) {
-    html += `<div class="group-title">Watch out</div>`;
-    r.warnings.forEach(m => html += block("check", "! Watch out", m));
-  }
-  if (r.later.length) {
-    html += `<div class="group-title">May also count later</div>`;
-    r.later.forEach(m => html += block("info", "Once more is logged", m));
-  }
-
-  document.getElementById("result-body").innerHTML = html;
-  document.getElementById("form-screen").hidden = true;
-  document.getElementById("result-screen").hidden = false;
-  renderLog();
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  if (r.checks.length) { html += `<div class="group-title">Check with your preceptor</div>`; r.checks.forEach(m => html += block("check", "? Needs checking", m)); }
+  if (r.warnings.length) { html += `<div class="group-title">Watch out</div>`; r.warnings.forEach(m => html += block("check", "! Watch out", m)); }
+  if (r.later.length) { html += `<div class="group-title">May also count later</div>`; r.later.forEach(m => html += block("info", "Once more is logged", m)); }
+  html += `<div class="stack" style="margin-top:16px"><button class="primary" id="again">Log another</button>
+    <button class="ghost" id="done" style="width:100%">Done</button></div></div>`;
+  view.innerHTML = html + disclaimer();
+  document.getElementById("again").onclick = () => { logState = { step: "choose" }; renderLog(); };
+  document.getElementById("done").onclick = () => { logState = { step: "list" }; renderLog(); };
 }
 
-document.getElementById("log-another").addEventListener("click", () => {
-  form.reset();
-  dateInput.value = today();
-  document.getElementById("caughtBy-field").hidden = true;
-  document.getElementById("result-screen").hidden = true;
-  document.getElementById("form-screen").hidden = false;
-  window.scrollTo({ top: 0, behavior: "smooth" });
-});
+// ---------- PROGRESS ----------
+const PROGRESS_GROUPS = [
+  { title: "Phase 1 · Observer", ids: [["p1-births"], ["p1-planned-hospital", "sub"]] },
+  { title: "Phase 2 · Assistant", ids: [["p2-births"], ["p2-prenatals"], ["p2-initial-prenatals", "sub"], ["p2-newborn-exams"], ["p2-postpartums"]] },
+  { title: "Phase 3 · Primary", ids: [["p3-births"], ["p3-prenatal-before-labor", "sub"], ["p3-coc", "sub"], ["p3-community", "sub"], ["p3-recent", "sub"],
+      ["p3-prenatals"], ["p3-initial-prenatals", "sub"], ["p3-newborn-exams"], ["p3-postpartums"]], phase3: true },
+  { title: "Phase 4 · Primary", ids: [["p4-births"]] },
+  { title: "Across all phases", ids: [["home-births"]], span: true }
+];
 
-// ---------- List of saved births ----------
-function renderLog() {
-  const list = loadExperiences().sort((a, b) => b.date.localeCompare(a.date));
-  const box = document.getElementById("log-list");
-  if (!list.length) { box.innerHTML = `<p class="muted">No births logged yet.</p>`; return; }
-  box.innerHTML = list.map(b => `
-    <div class="log-item">
-      <div><strong>${esc(b.clientCode)}</strong><br>
-        <span class="muted">${esc(b.date)} · ${esc(labelOf("role", b.role))} · ${esc(labelOf("setting", b.setting))}</span></div>
-      <button class="ghost small" data-delete="${esc(b.id)}">Delete</button>
-    </div>`).join("");
+function renderProgress() {
+  const settings = loadSettings();
+  const list = loadLogs();
+  const s = E.summarize(list, engineOptions());
+  const reqs = Object.fromEntries(s.requirements.map(r => [r.id, r]));
+  const bar = ([id, sub]) => {
+    const req = reqs[id], have = s.progress[id] || 0, done = have >= req.target;
+    const pct = Math.min(100, Math.round(have / req.target * 100));
+    return `<div class="bar-row${sub ? " sub" : ""}${done ? " done" : ""}">
+      <div class="bar-label"><span>${esc(req.label)}</span><span>${done ? `<span class="done-mark">✓</span> ` : ""}${have} of ${req.target}</span></div>
+      <div class="bar"><div style="width:${pct}%"></div></div></div>`;
+  };
+
+  // Primary births that will pass 3 years within the next 6 months
+  const recentReq = reqs["p3-recent"];
+  const soon = addMonths(today(), 6);
+  const expiring = [...s.results.entries()].filter(([rec, r]) =>
+    r.counts.some(c => c.req.id === "p3-recent") && addYears(rec.date, recentReq.withinYears) <= soon).length;
+
+  let html = `<h1>Progress</h1>`;
+  for (const g of PROGRESS_GROUPS) {
+    html += `<div class="card"><h2>${esc(g.title)}</h2>${g.ids.map(bar).join("")}`;
+    if (g.phase3) {
+      html += `<h3>Planned Phase 3 submission</h3>
+        <input type="date" id="submission" value="${esc(settings.plannedSubmissionDate || "")}">
+        <p class="muted">Used for "within 3 years". Leave empty to use today.</p>`;
+      if (expiring) html += block("check", "Expiring soon", `${expiring} of your recent Primary birth${expiring === 1 ? "" : "s"} will pass 3 years old within 6 months.`);
+    }
+    if (g.span) {
+      const sp = s.span;
+      html += `<h3>Clinical span (Phases 1 to 3)</h3>`;
+      html += sp.earliest ? `<p>${esc(sp.earliest)} to ${esc(sp.latest)}: ${sp.years.toFixed(1)} years. <span class="muted">Needs 2 to 10 years.</span></p>`
+        : `<p class="muted">Nothing logged yet.</p>`;
+      sp.messages.forEach(m => html += block("check", "Watch out", m));
+    }
+    html += `</div>`;
+  }
+  view.innerHTML = html + disclaimer();
+  const sub = document.getElementById("submission");
+  sub.onchange = () => { const st = loadSettings(); st.plannedSubmissionDate = sub.value || null; saveSettings(st); renderProgress(); };
 }
-document.getElementById("log-list").addEventListener("click", e => {
-  const id = e.target.dataset.delete;
-  if (!id || !confirm("Delete this birth from this phone?")) return;
-  saveExperiences(loadExperiences().filter(b => b.id !== id));
-  renderLog();
-});
 
-renderLog();
+// ---------- LEARN and ME (coming next) ----------
+function renderLearn() {
+  view.innerHTML = `<h1>Learn</h1><div class="card"><p>Study tied to what you log, and Bedside Tools, will live here.</p></div>` + disclaimer();
+}
+function renderMe() {
+  view.innerHTML = `<h1>Me</h1><div class="card"><p>Your preceptors, certifications, documents, deadlines and settings will live here.</p></div>` + disclaimer();
+}
+
+route();

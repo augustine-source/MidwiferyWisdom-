@@ -30,17 +30,43 @@ const PEP_RULES = {
       { value: "assistant", label: "Assistant", hint: "Phase 2: Assistant Under Supervision (AUS)" },
       { value: "primary",   label: "Primary",   hint: "Phase 3 or 4: Primary Under Supervision (PUS)" }
     ],
+    // Birth location: where birth was planned, then where it actually happened
+    intendedSetting: [
+      { value: "home",         label: "Home" },
+      { value: "birth-center", label: "Birth center" },
+      { value: "hospital",     label: "Hospital", hint: "Also choose this if the client was referred to hospital before labor began" }
+    ],
+    actualSetting: [
+      { value: "home",         label: "Home" },
+      { value: "birth-center", label: "Birth center" },
+      { value: "hospital",     label: "Hospital" },
+      { value: "in-transit",   label: "In transit" },
+      { value: "other",        label: "Other", hint: "For example a roadside or another unplanned place" }
+    ],
+    transferWho: [
+      { value: "client", label: "Client" },
+      { value: "baby",   label: "Baby" },
+      { value: "both",   label: "Both" },
+      { value: "none",   label: "No transfer" }
+    ],
+    transferRole: [
+      { value: "did-not-participate", label: "Did not participate" },
+      { value: "drove-self",          label: "Drove myself" },
+      { value: "rode-along",          label: "Rode along" }
+    ],
     setting: [
       { value: "home",         label: "Home" },
       { value: "birth-center", label: "Birth center" },
       { value: "hospital",     label: "Hospital" },
+      { value: "in-transit",   label: "In transit" },
       { value: "other",        label: "Other", hint: "For example a car, a roadside or an unplanned place" }
     ],
     outcome: [
       { value: "as-planned",           label: "Born where planned" },
       { value: "intrapartum-transport", label: "Intrapartum transport", hint: "Labor began out of hospital and moved to hospital" },
       { value: "antepartum-referral",  label: "Planned hospital birth after antepartum referral", hint: "Referred before labor began" },
-      { value: "born-before-arrival",  label: "Born before arrival", hint: "Baby arrived before the student or midwife got there" }
+      { value: "born-before-arrival",  label: "Born before arrival", hint: "Baby arrived before the student or midwife got there" },
+      { value: "unplanned-location",   label: "Born somewhere other than planned" }
     ],
     caughtBy: [
       { value: "student",   label: "Me" },
@@ -60,6 +86,15 @@ const PEP_RULES = {
     ]
   },
 
+  // ---------- Birth outcome, worked out from the location questions ----------
+  // The first rule that matches decides the outcome used by the rules below.
+  birthOutcome: [
+    { when: { bornBeforeArrival: true },     outcome: "born-before-arrival" },
+    { when: { gaveBirthWhereIntended: true }, outcome: "as-planned" },
+    { when: { intendedSetting: ["home", "birth-center"], actualSetting: ["hospital", "in-transit"] }, outcome: "intrapartum-transport" },
+    { when: {},                               outcome: "unplanned-location" }
+  ],
+
   // ---------- Role changes ----------
   // Applied first. The birth is then counted under the new role.
   reclassify: [
@@ -72,6 +107,21 @@ const PEP_RULES = {
 
   // ---------- Reasons an experience does not count ----------
   exclusions: [
+    {
+      when: { kind: "postpartum", within24Hours: true },
+      status: "no",
+      message: "A postpartum visit must be more than 24 hours after birth. The immediate postpartum exam does not count."
+    },
+    {
+      when: { kind: "postpartum", daysAfterBirth: { over: 42 } },   // 6 weeks = 42 days
+      status: "no",
+      message: "A postpartum visit must be within 6 weeks of birth."
+    },
+    {
+      when: { kind: "birth", outcome: "unplanned-location" },
+      status: "check",
+      message: "Not sure: the baby was born somewhere other than planned. Check with your preceptor how this birth counts."
+    },
     {
       when: { kind: "newborn-exam", hoursAfterBirth: { over: 12 } },
       status: "no",
@@ -158,8 +208,8 @@ const PEP_RULES = {
       label: "Phase 3 births in a community setting",
       target: 10,
       when: { kind: "birth", role: "primary", setting: ["home", "birth-center"] },
-      checkWhen: { kind: "birth", role: "primary", setting: "other" },
-      checkMessage: "Not sure: check with your preceptor whether a birth in an \"Other\" setting counts as a community setting."
+      checkWhen: { kind: "birth", role: "primary", setting: ["other", "in-transit"] },
+      checkMessage: "Not sure: check with your preceptor whether a birth in transit or in an \"Other\" place counts as a community setting."
     },
     {
       id: "p3-recent",

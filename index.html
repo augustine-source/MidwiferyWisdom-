@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Midwifery Wisdom App (prototype)</title>
 <style>
   :root {
@@ -14,106 +14,84 @@
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink);
     font: 17px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  main { max-width: 560px; margin: 0 auto; padding: 16px 16px 48px; }
-  h1 { font-size: 1.4rem; margin: 8px 0 4px; }
+  main { max-width: 560px; margin: 0 auto; padding: 16px 16px 110px; }
+  h1 { font-size: 1.35rem; margin: 4px 0 12px; }
   h2 { font-size: 1.1rem; margin: 0 0 12px; }
-  .sub { color: var(--muted); margin: 0 0 16px; font-size: .95rem; }
+  h3 { font-size: 1rem; margin: 18px 0 8px; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 16px; }
-  fieldset { border: 0; padding: 0; margin: 0 0 18px; }
-  legend, label.q { font-weight: 600; margin-bottom: 8px; display: block; }
+  .muted { color: var(--muted); font-size: .9rem; }
   .hint { color: var(--muted); font-size: .88rem; font-weight: 400; }
+
+  /* Bottom tabs */
+  nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid var(--line);
+    display: flex; justify-content: center; padding-bottom: env(safe-area-inset-bottom); z-index: 10; }
+  nav.tabs a { flex: 1; max-width: 112px; text-align: center; padding: 10px 4px 12px; color: var(--muted);
+    text-decoration: none; font-size: .8rem; font-weight: 600; }
+  nav.tabs a span { display: block; font-size: 1.3rem; line-height: 1.2; }
+  nav.tabs a[aria-current="page"] { color: var(--accent); }
+
+  /* Form parts */
+  fieldset { border: 0; padding: 0; margin: 0 0 18px; }
+  legend, label.q { font-weight: 600; margin-bottom: 8px; display: block; padding: 0; }
   .chips { display: flex; flex-direction: column; gap: 8px; }
+  .chips.row { flex-direction: row; flex-wrap: wrap; }
+  .chips.row label { flex: 1 1 30%; }
   .chips label { display: flex; gap: 10px; align-items: flex-start; border: 1.5px solid var(--line);
     border-radius: 10px; padding: 12px; cursor: pointer; min-height: 48px; }
   .chips input { margin-top: 4px; width: 20px; height: 20px; accent-color: var(--accent); flex: none; }
   .chips label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
-  input[type=text], input[type=date], select { width: 100%; font: inherit; padding: 12px;
+  input[type=text], input[type=date], input[type=number], select { width: 100%; font: inherit; padding: 12px;
     border: 1.5px solid var(--line); border-radius: 10px; background: #fff; min-height: 48px; }
   .toggle { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; }
   .toggle input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--accent); flex: none; }
-  button { font: inherit; font-weight: 600; border: 0; border-radius: 12px; padding: 14px 18px;
-    min-height: 52px; cursor: pointer; }
+  button, .btn { font: inherit; font-weight: 600; border: 0; border-radius: 12px; padding: 14px 18px;
+    min-height: 52px; cursor: pointer; display: inline-block; text-align: center; text-decoration: none; }
   .primary { background: var(--accent); color: #fff; width: 100%; font-size: 1.05rem; }
   .ghost { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); }
   .small { min-height: 40px; padding: 8px 12px; font-size: .9rem; }
+  .stack > * + * { margin-top: 10px; }
+  .big-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .big-choice button { background: var(--accent-soft); color: var(--accent); min-height: 88px; font-size: 1.05rem; }
   .error { color: var(--no); font-weight: 600; margin: 0 0 12px; }
+  .back { background: none; color: var(--accent); padding: 0; min-height: 0; margin-bottom: 8px; }
+
+  /* Results */
   .result { border-radius: 10px; padding: 12px; margin-bottom: 8px; }
   .result strong { display: block; }
+  .result p { margin: 4px 0 0; color: var(--ink); font-size: .95rem; }
   .yes { background: var(--yes-soft); color: var(--yes); }
   .no { background: var(--no-soft); color: var(--no); }
   .check { background: var(--check-soft); color: var(--check); }
   .info { background: var(--accent-soft); color: var(--accent); }
-  .result p { margin: 4px 0 0; color: var(--ink); font-size: .95rem; }
   .group-title { font-weight: 700; margin: 16px 0 8px; }
+
+  /* Lists and progress */
   .log-item { display: flex; justify-content: space-between; gap: 8px; align-items: center;
     border-top: 1px solid var(--line); padding: 10px 0; }
-  .log-item:first-of-type { border-top: 0; }
-  .muted { color: var(--muted); font-size: .9rem; }
+  .log-item:first-child { border-top: 0; }
+  .bar-row { margin: 10px 0 14px; }
+  .bar-row.sub { margin-left: 14px; }
+  .bar-label { display: flex; justify-content: space-between; gap: 8px; font-size: .95rem; }
+  .bar-label > span:last-child { white-space: nowrap; }
+  .bar { height: 10px; background: var(--line); border-radius: 6px; overflow: hidden; margin-top: 6px; }
+  .bar > div { height: 100%; background: var(--accent); border-radius: 6px; }
+  .bar-row.done .bar > div { background: var(--yes); }
+  .done-mark { color: var(--yes); font-weight: 700; }
+  details summary { cursor: pointer; color: var(--accent); font-weight: 600; margin-top: 8px; }
   footer { color: var(--muted); font-size: .85rem; margin-top: 24px; }
   [hidden] { display: none !important; }
 </style>
 </head>
 <body>
-<main>
-  <h1>Midwifery Wisdom App</h1>
-  <p class="sub">Prototype. Log a birth and see which PEP requirements it counts toward.</p>
+<main id="view"></main>
 
-  <!-- Step 1: the form -->
-  <section id="form-screen" class="card">
-    <h2>Log a birth</h2>
-    <form id="birth-form" novalidate>
-      <p id="form-error" class="error" hidden></p>
-
-      <fieldset>
-        <label class="q" for="date">Date of birth</label>
-        <input type="date" id="date" name="date" required>
-      </fieldset>
-
-      <fieldset>
-        <label class="q" for="clientCode">Client code
-          <span class="hint">Use the code only. Never a name.</span></label>
-        <input type="text" id="clientCode" name="clientCode" autocomplete="off" autocapitalize="characters" required>
-      </fieldset>
-
-      <fieldset><legend>Your role</legend><div class="chips" data-options="role"></div></fieldset>
-
-      <fieldset id="caughtBy-field" hidden><legend>Who caught the baby?</legend><div class="chips" data-options="caughtBy"></div></fieldset>
-
-      <fieldset><legend>Setting</legend><div class="chips" data-options="setting"></div></fieldset>
-
-      <fieldset><legend>Outcome</legend><div class="chips" data-options="outcome"></div></fieldset>
-
-      <fieldset>
-        <label class="q" for="country">Where was the birth?</label>
-        <select id="country" name="country"></select>
-      </fieldset>
-
-      <fieldset>
-        <legend>Anything else?</legend>
-        <label class="toggle"><input type="checkbox" name="multiples"> <span>Twins (or more)</span></label>
-        <label class="toggle"><input type="checkbox" name="clientIsStudentOrPreceptor"> <span>The client is me or my preceptor</span></label>
-      </fieldset>
-
-      <button type="submit" class="primary">Save birth</button>
-    </form>
-  </section>
-
-  <!-- Step 2: the result -->
-  <section id="result-screen" class="card" hidden>
-    <h2>What this birth counts toward</h2>
-    <div id="result-body"></div>
-    <button type="button" class="primary" id="log-another">Log another birth</button>
-  </section>
-
-  <!-- Saved births -->
-  <section class="card">
-    <h2>Births logged on this phone</h2>
-    <div id="log-list"></div>
-    <p class="muted">Saved only on this phone, in this browser. Nothing is sent anywhere.</p>
-  </section>
-
-  <footer id="disclaimer"></footer>
-</main>
+<nav class="tabs" aria-label="Main">
+  <a href="#home"><span>⌂</span>Home</a>
+  <a href="#log"><span>＋</span>Log</a>
+  <a href="#progress"><span>▤</span>Progress</a>
+  <a href="#learn"><span>✎</span>Learn</a>
+  <a href="#me"><span>◉</span>Me</a>
+</nav>
 
 <script src="rules.js"></script>
 <script src="engine.js"></script>

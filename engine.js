@@ -29,7 +29,7 @@
     return actual === wanted;
   }
   function matches(when, record) {
-    if (!when) return false;
+    if (!when) return false;   // an empty {} matches everything
     return Object.entries(when).every(([field, wanted]) => matchesValue(wanted, record[field]));
   }
   function normalise(code) { return String(code || "").trim().toUpperCase(); }
@@ -72,6 +72,16 @@
     for (const original of ordered) {
       const record = { ...original };
       const out = { record: original, roleChange: null, blockers: [], counts: [], checks: [], warnings: [], later: [], notes: [] };
+
+      // 0. Births logged with the location questions: work out setting and outcome
+      if (record.kind === "birth" && record.intendedSetting && !record.outcome) {
+        record.setting = record.gaveBirthWhereIntended ? record.intendedSetting : record.actualSetting;
+        record.actualSetting = record.setting;
+        const rule = R.birthOutcome.find(r => matches(r.when, record));
+        record.outcome = rule ? rule.outcome : undefined;
+      }
+      out.setting = record.setting;
+      out.outcome = record.outcome;
 
       // 1. Role changes (for example: preceptor caught the baby)
       for (const rule of R.reclassify) {

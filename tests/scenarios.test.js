@@ -121,6 +121,11 @@ scenario(9, "COC postpartum rule: only 1 postpartum is not full COC", () => {
 scenario(10, "Postpartum timing: 20 hours does not count, 25 hours does", () => {
   assert.equal(count("p2-postpartums", [postpartum({ hoursAfterBirth: 20 })]), 0, "a visit at 20 hours should NOT count");
   assert.equal(count("p2-postpartums", [postpartum({ hoursAfterBirth: 25 })]), 1, "a visit at 25 hours should count");
+  // The same rule, entered the way the app asks (days after birth, plus "24 hours or less")
+  const pp = o => postpartum({ hoursAfterBirth: undefined, ...o });
+  assert.equal(count("p2-postpartums", [pp({ within24Hours: true })]), 0, "a visit marked '24 hours or less' should NOT count");
+  assert.equal(count("p2-postpartums", [pp({ within24Hours: false, daysAfterBirth: 1 })]), 1, "a visit 1 day after birth (over 24 hours) should count");
+  assert.equal(count("p2-postpartums", [pp({ within24Hours: false, daysAfterBirth: 43 })]), 0, "a visit 43 days after birth (over 6 weeks) should NOT count");
 });
 
 scenario(11, "Newborn exam timing: 14 hours does not count, 10 hours does", () => {
@@ -143,6 +148,12 @@ scenario(13, "Phase 1 hospital rule", () => {
   assert.equal(count("p1-planned-hospital", withTransport), 1, "an intrapartum transport should NOT count toward the hospital requirement");
   const withReferral = [...list, birth({ role: "observer", setting: "hospital", outcome: "antepartum-referral" })];
   assert.equal(count("p1-planned-hospital", withReferral), 2, "a planned hospital birth after antepartum referral SHOULD count");
+  // The same rule, entered the way the app asks (intended location, then "gave birth where intended?")
+  const loc = o => birth({ role: "observer", setting: undefined, outcome: undefined, ...o });
+  assert.equal(count("p1-planned-hospital", [loc({ intendedSetting: "hospital", gaveBirthWhereIntended: true })]), 1,
+    "planned hospital, born there, should count toward the hospital requirement");
+  assert.equal(count("p1-births", [loc({ intendedSetting: "home", gaveBirthWhereIntended: false, actualSetting: "hospital" })]), 0,
+    "planned home, born in hospital (intrapartum transport), should NOT count for Phase 1");
 });
 
 scenario(14, "Code reuse: same client, second pregnancy, same code", () => {
