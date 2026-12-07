@@ -57,6 +57,7 @@ Design every early decision so step 4 can be added later without restructuring d
 - Attendance at the birth
 - A newborn exam
 - At least 2 postpartum exams
+- **Decision (confirmed by Tiney, Dec 2026):** every part (prenatals, birth, newborn exam, postpartums) must be done by the student as Primary, under the same client code. The first and last of the qualifying prenatals must be at least 12 weeks of pregnancy apart.
 
 ### Other clinical requirements
 - At least 5 home births in any qualifying role
@@ -67,6 +68,7 @@ Design every early decision so step 4 can be added later without restructuring d
 - At least 18 of 20 AUS births must be done before the first PUS birth. Preceptor may require more.
 - AUS prenatals, newborn exams and postpartums must be done before PUS experience in the SAME category can be documented.
 - PUS prenatals, newborn exams and postpartums may begin before PUS births begin.
+- **Decision (confirmed by Tiney, Dec 2026):** "before" means an earlier date. Something on the same day does not count as before.
 
 ### Counting rules
 - If the preceptor catches the baby, that birth counts as AUS, not PUS.
@@ -75,6 +77,7 @@ Design every early decision so step 4 can be added later without restructuring d
 - Newborn exam: complete exam within 12 hours of birth.
 - Postpartum visit: after 24 hours and up to 6 weeks; does NOT include the immediate postpartum exam.
 - Initial prenatal exam: intake interview, history (medical, gynecological, family) and physical exam. May be spread across more than one early visit.
+- **Decision (confirmed by Tiney, Dec 2026):** one initial prenatal exam per client per role, even when its parts are spread across several visits.
 
 ### Client codes
 - Every client gets a unique code. Each subsequent birth with the same client (including twins) gets a new code.
@@ -83,6 +86,7 @@ Design every early decision so step 4 can be added later without restructuring d
 
 ### Preceptors
 - Must be a NARM Registered Preceptor BEFORE supervising anything that will be submitted. Unregistered preceptor = invalid sign-offs.
+- **Decision (confirmed by Tiney, Dec 2026):** registration is checked against the date the preceptor became registered (not the date the student checked). Phase 1 (Observer) births need no registered preceptor, since any person present can verify.
 - Qualifications: current CPM, CNM or CM, or licensed maternity care provider; 3+ years post-credential OR 50+ additional primary/co-primary births; 10+ out-of-hospital births in the last 3 years.
 - **Decision:** use the 2026 knowledge base language above. (The June 2025 application instructions also mention 10 continuity-of-care births beyond entry level; the 2026 language does not, and the 2026 language governs this app.)
 - Preceptor must be physically present. Each preceptor signs only what they personally supervised.
