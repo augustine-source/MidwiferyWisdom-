@@ -45,7 +45,13 @@ const PEP_RULES = {
     caughtBy: [
       { value: "student",   label: "Me" },
       { value: "preceptor", label: "My preceptor" },
+      { value: "parent",    label: "A parent" },
       { value: "other",     label: "Someone else" }
+    ],
+    prenatalType: [
+      { value: "initial", label: "Initial" },
+      { value: "routine", label: "Routine" },
+      { value: "urgent",  label: "Urgent" }
     ],
     country: [
       { value: "us",        label: "United States" },
@@ -109,7 +115,15 @@ const PEP_RULES = {
     {
       when: { role: "primary", caughtBy: "other" },
       status: "check",
-      message: "Not sure: someone other than you or your preceptor caught the baby. Check with your preceptor how this birth counts."
+      message: "Not sure: someone other than you, your preceptor or a parent caught the baby. Check with your preceptor how this birth counts."
+    }
+  ],
+
+  // ---------- Notes shown with a log that still counts ----------
+  notes: [
+    {
+      when: { kind: "birth", role: "primary", caughtBy: "parent" },
+      message: "A parent caught the baby. This still counts as a Primary birth as long as you were responsible for all elements of the delivery. (NARM Application Instructions, June 2025)"
     }
   ],
 
@@ -165,13 +179,13 @@ const PEP_RULES = {
 
     // Phase 2 (Assistant) prenatals, newborn exams and postpartums
     { id: "p2-prenatals",         label: "Phase 2 (Assistant) prenatals",        target: 25, when: { kind: "prenatal", role: "assistant" } },
-    { id: "p2-initial-prenatals", label: "Phase 2 initial prenatal exams",       target: 3,  when: { kind: "prenatal", role: "assistant", initial: true } },
+    { id: "p2-initial-prenatals", label: "Phase 2 initial prenatal exams",       target: 3,  when: { kind: "prenatal", role: "assistant", prenatalType: "initial" } },
     { id: "p2-newborn-exams",     label: "Phase 2 (Assistant) newborn exams",    target: 20, when: { kind: "newborn-exam", role: "assistant" } },
     { id: "p2-postpartums",       label: "Phase 2 (Assistant) postpartum visits", target: 10, when: { kind: "postpartum", role: "assistant" } },
 
     // Phase 3 (Primary) prenatals, newborn exams and postpartums
     { id: "p3-prenatals",         label: "Phase 3 (Primary) prenatals",          target: 75, when: { kind: "prenatal", role: "primary" } },
-    { id: "p3-initial-prenatals", label: "Phase 3 initial prenatal exams",       target: 20, when: { kind: "prenatal", role: "primary", initial: true } },
+    { id: "p3-initial-prenatals", label: "Phase 3 initial prenatal exams",       target: 20, when: { kind: "prenatal", role: "primary", prenatalType: "initial" } },
     { id: "p3-newborn-exams",     label: "Phase 3 (Primary) newborn exams",      target: 20, when: { kind: "newborn-exam", role: "primary" } },
     { id: "p3-postpartums",       label: "Phase 3 (Primary) postpartum exams",   target: 40, when: { kind: "postpartum", role: "primary" } }
   ],
@@ -207,12 +221,8 @@ const PEP_RULES = {
     extensionMonths: 6
   },
 
-  // ---------- Initial prenatal exam ----------
-  // All three parts are needed. They may be spread over more than one early visit
-  // with the same client; together they count as ONE initial prenatal exam.
-  initialPrenatal: {
-    parts: ["intake", "history", "physical"]
-  },
+  // Initial prenatal exams: each prenatal is logged as Initial, Routine or Urgent.
+  // Only "Initial" counts as an initial exam. A split initial exam is not tracked.
 
   // ---------- Category order: Assistant work must be complete before Primary work in the same category ----------
   categorySequencing: [

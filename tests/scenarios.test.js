@@ -15,7 +15,7 @@ function day(start, add) { const d = new Date(start + "T12:00:00Z"); d.setUTCDat
 
 const birth = (o = {}) => ({ kind: "birth", clientCode: code(), date: "2025-06-01", role: "assistant", caughtBy: null,
   setting: "home", outcome: "as-planned", country: "us", multiples: false, clientIsStudentOrPreceptor: false, preceptorId: null, ...o });
-const prenatal   = (o = {}) => ({ kind: "prenatal", clientCode: code(), date: "2025-03-01", role: "assistant", gestationalWeeks: 20, initial: false, ...o });
+const prenatal   = (o = {}) => ({ kind: "prenatal", clientCode: code(), date: "2025-03-01", role: "assistant", gestationalWeeks: 20, prenatalType: "routine", ...o });
 const newborn    = (o = {}) => ({ kind: "newborn-exam", clientCode: code(), date: "2025-06-01", role: "assistant", hoursAfterBirth: 2, ...o });
 const postpartum = (o = {}) => ({ kind: "postpartum", clientCode: code(), date: "2025-06-03", role: "assistant", hoursAfterBirth: 48, ...o });
 const many = (count, make) => Array.from({ length: count }, (_, i) => make(i));
@@ -68,7 +68,7 @@ scenario(4, "Threshold met: 18 Assistant births, then a Primary birth", () => {
 });
 
 scenario(5, "Category order: Primary prenatal before Assistant prenatals are complete", () => {
-  const aus = many(10, i => prenatal({ date: day("2024-01-01", i), initial: i < 3 }));
+  const aus = many(10, i => prenatal({ date: day("2024-01-01", i), prenatalType: i < 3 ? "initial" : "routine" }));
   const pus = prenatal({ role: "primary", date: "2025-01-01" });
   const list = [...aus, pus];
   assert.equal(count("p3-prenatals", list), 0, "the Primary prenatal should NOT be counted yet (only 10 of 25 Assistant prenatals)");
@@ -97,7 +97,7 @@ scenario(7, "Recent-primary window uses the planned Phase 3 submission date", ()
 function cocSet({ weeks = [12, 16, 20, 30, 36], postpartums = 2 } = {}) {
   const c = code();
   const aus = [...many(18, i => birth({ date: day("2023-01-01", i) })),
-    ...many(25, i => prenatal({ date: day("2023-01-01", i), initial: i < 3 })),
+    ...many(25, i => prenatal({ date: day("2023-01-01", i), prenatalType: i < 3 ? "initial" : "routine" })),
     ...many(20, () => newborn({ date: "2023-06-01" })), ...many(10, () => postpartum({ date: "2023-06-03" }))];
   return [...aus,
     ...weeks.map((w, i) => prenatal({ role: "primary", clientCode: c, gestationalWeeks: w, date: day("2025-01-01", i * 14) })),
@@ -176,17 +176,19 @@ scenario(17, "Home birth minimum: 4 is unmet, 5 is met", () => {
   assert.equal(count("home-births", [...four, birth({ role: "observer", setting: "home" })]), 5, "5 home births should be met");
 });
 
-scenario(18, "Split initial prenatal over two visits counts as one", () => {
+scenario(18, "Prenatal type: only Initial counts as an initial exam", () => {
+  const list = [prenatal({ prenatalType: "initial" }), prenatal({ prenatalType: "routine" }), prenatal({ prenatalType: "urgent" })];
+  assert.equal(count("p2-prenatals", list), 3, "all three should count as prenatals");
+  assert.equal(count("p2-initial-prenatals", list), 1, "only the Initial one should count as an initial exam");
   const c = code();
-  const list = [
-    prenatal({ clientCode: c, date: "2025-01-01", gestationalWeeks: 8, initialParts: ["intake", "history"] }),
-    prenatal({ clientCode: c, date: "2025-01-15", gestationalWeeks: 10, initialParts: ["physical"] })];
-  assert.equal(count("p2-initial-prenatals", list), 1, "intake + history, then physical, should count as ONE initial prenatal exam");
+  const split = [prenatal({ clientCode: c, date: "2025-01-01", prenatalType: "routine" }),
+    prenatal({ clientCode: c, date: "2025-01-15", prenatalType: "routine" })];
+  assert.equal(count("p2-initial-prenatals", split), 0, "two Routine visits should not add up to an initial exam");
 });
 
 scenario(19, "Of 20 Primary births, 15 need a Primary prenatal; the 5 COC births are part of the 15", () => {
   const base = [...many(18, i => birth({ date: day("2023-01-01", i) })),
-    ...many(25, i => prenatal({ date: day("2023-01-01", i), initial: i < 3 })),
+    ...many(25, i => prenatal({ date: day("2023-01-01", i), prenatalType: i < 3 ? "initial" : "routine" })),
     ...many(20, () => newborn({ date: "2023-06-01" })), ...many(10, () => postpartum({ date: "2023-06-03" }))];
   const primaryBirth = (c, i) => birth({ role: "primary", caughtBy: "student", clientCode: c, date: day("2025-06-01", i) });
   const cocClient = i => { const c = code(); return [
@@ -204,6 +206,15 @@ scenario(19, "Of 20 Primary births, 15 need a Primary prenatal; the 5 COC births
   const withPrenatalOnSameDay = [...base, ...(() => { const c = code(); return [
     prenatal({ role: "primary", clientCode: c, gestationalWeeks: 39, date: "2025-06-01" }), primaryBirth(c, 0)]; })()];
   assert.equal(count("p3-prenatal-before-labor", withPrenatalOnSameDay), 0, "a prenatal on the same day as the birth is not 'before'");
+});
+
+scenario(20, "Parent catches: still counts as Primary, with a note", () => {
+  const aus = many(18, i => birth({ date: day("2024-01-01", i) }));
+  const pus = birth({ role: "primary", caughtBy: "parent", date: "2025-01-01" });
+  const r = engine.evaluate(pus, aus);
+  assert.ok(r.counts.some(c => c.req.id === "p3-births"), "should count toward Phase 3 (Primary) births");
+  assert.equal(r.checks.length, 0, "should not say 'check with your preceptor'");
+  assert.ok(said(r.notes, "responsible for all elements"), "should note that she must have been responsible for all elements of the delivery");
 });
 
 // ---------- Run them and report in plain language ----------

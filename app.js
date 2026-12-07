@@ -100,6 +100,7 @@ function showResult(birth, r, list) {
   let html = `<p class="muted">${esc(birth.date)} · ${esc(birth.clientCode)} · ${esc(labelOf("role", birth.role))} · ${esc(labelOf("setting", birth.setting))}</p>`;
 
   if (r.roleChange) html += block("info", "Counted as Assistant", r.roleChange);
+  (r.notes || []).forEach(m => html += block("info", "Note", m));
 
   if (r.blockers.length) {
     html += `<div class="group-title">Does not count</div>`;

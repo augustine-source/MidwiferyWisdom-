@@ -65,15 +65,13 @@
 
     const results = new Map();     // log -> what it counts toward
     const counted = [];            // { result } for logs that count, in date order
-    const initialCredited = new Set();
-    const initialParts = new Map();
 
     const countedBefore = (date, test) => counted.filter(c => c.date < date && test(c)).length;
     const progressBefore = (date, reqId) => countedBefore(date, c => c.counts.some(x => x.req.id === reqId));
 
     for (const original of ordered) {
       const record = { ...original };
-      const out = { record: original, roleChange: null, blockers: [], counts: [], checks: [], warnings: [], later: [] };
+      const out = { record: original, roleChange: null, blockers: [], counts: [], checks: [], warnings: [], later: [], notes: [] };
 
       // 1. Role changes (for example: preceptor caught the baby)
       for (const rule of R.reclassify) {
@@ -94,6 +92,9 @@
       for (const ex of R.exclusions) {
         if (matches(ex.when, record)) (ex.status === "no" ? out.blockers : out.checks).push(ex.message);
       }
+
+      // Notes that apply to this log (shown even if it does not count yet)
+      for (const nt of R.notes) if (matches(nt.when, record)) out.notes.push(nt.message);
 
       // 4. Preceptor must be registered before supervising
       const pr = R.preceptorRegistration;
@@ -119,18 +120,7 @@
         }
 
         if (!notYet) {
-          // 7. Initial prenatal exam, possibly split across visits (one per client and role)
-          if (record.kind === "prenatal") {
-            const key = `${out.clientCode}|${record.role}`;
-            const parts = initialParts.get(key) || new Set();
-            (record.initial ? R.initialPrenatal.parts : (record.initialParts || [])).forEach(x => parts.add(x));
-            initialParts.set(key, parts);
-            const complete = R.initialPrenatal.parts.every(x => parts.has(x));
-            record.initial = complete && !initialCredited.has(key);
-            if (record.initial) initialCredited.add(key);
-          }
-
-          // 8. Requirements
+          // 7. Requirements
           for (const req of R.requirements) {
             if (matches(req.when, record)) {
               if (req.withinYears && yearsBetween(record.date, submission) > req.withinYears) {
@@ -149,7 +139,7 @@
       results.set(original, out);
     }
 
-    // 9. Births that need several logs: Continuity of Care and prenatal-before-labor
+    // 8. Births that need several logs: Continuity of Care and prenatal-before-labor
     const coc = R.continuityOfCare, pbl = R.prenatalBeforeLabor;
     const primaryBirths = counted.filter(c => c.kind === "birth" && c.effectiveRole === coc.role);
     const sameClient = (code, kind) => counted.filter(c => c.clientCode === code && c.kind === kind && c.effectiveRole === coc.role);
@@ -168,7 +158,7 @@
       if (prenatals.length >= pbl.minPrimaryPrenatals) withPrenatal.push(b);   // COC births count here too
     }
 
-    // 10. Progress for every requirement
+    // 9. Progress for every requirement
     const progress = {};
     for (const req of R.requirements) progress[req.id] = counted.filter(c => c.counts.some(x => x.req.id === req.id)).length;
     progress[coc.id] = cocCount;
