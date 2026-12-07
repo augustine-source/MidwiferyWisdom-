@@ -203,7 +203,7 @@ function enableSwipeToHide(card) {
 // ---------- LOG ----------
 function renderLog() {
   if (logState.step === "choose") return renderChoose();
-  if (logState.step === "form") return renderForm(logState.kind);
+  if (logState.step === "form") return renderForm(logState.kind, logState.editing);
   if (logState.step === "result") return renderResult();
 
   const list = loadLogs().slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
@@ -212,14 +212,18 @@ function renderLog() {
   if (!list.length) html += `<p class="muted">Nothing logged yet.</p>`;
   html += list.map(r => `
     <div class="log-item">
-      <div><strong>${esc(KINDS[r.kind] ? KINDS[r.kind].title : r.kind)} · ${esc(r.clientCode)}</strong><br>
-        <span class="muted">${esc(r.date)} · ${esc(labelOf("role", r.role))}</span></div>
+      <button class="log-open" data-edit="${esc(r.id)}"><strong>${esc(KINDS[r.kind] ? KINDS[r.kind].title : r.kind)} · ${esc(r.clientCode)}</strong><br>
+        <span class="muted">${esc(r.date)} · ${esc(labelOf("role", r.role))}</span> <span class="edit-mark">Edit ›</span></button>
       <button class="ghost small" data-delete="${esc(r.id)}">Delete</button>
     </div>`).join("");
   html += `<p class="muted">Saved only on this phone, in this browser.</p></div>`;
   view.innerHTML = html + disclaimer();
 
   document.getElementById("new-log").onclick = () => { logState = { step: "choose" }; renderLog(); };
+  view.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => {
+    const rec = loadLogs().find(r => r.id === b.dataset.edit);
+    if (rec && KINDS[rec.kind]) { logState = { step: "form", kind: rec.kind, editing: rec }; renderLog(); }
+  });
   view.querySelectorAll("[data-delete]").forEach(b => b.onclick = () => {
     if (!confirm("Delete this log from this phone?")) return;
     saveLogs(loadLogs().filter(r => r.id !== b.dataset.delete));
@@ -261,9 +265,21 @@ function formValues(form) {
   return v;
 }
 
-function renderForm(kind) {
+// Turn a saved log back into form answers, so it can be edited.
+function recordToValues(rec) {
+  const yn = b => b === true ? "yes" : b === false ? "no" : undefined;
+  const v = { ...rec };
+  if (rec.kind === "birth") {
+    v.gaveBirthWhereIntended = rec.intendedSetting ? yn(rec.gaveBirthWhereIntended) : undefined;
+    if (rec.transfer) { v.transferWho = rec.transfer.who; v.transferReturned = yn(rec.transfer.returnedToCare); v.transferRole = rec.transfer.studentRole; }
+  }
+  if (rec.kind === "postpartum") v.within24Hours = yn(rec.within24Hours);
+  return v;
+}
+
+function renderForm(kind, editing) {
   const def = KINDS[kind];
-  view.innerHTML = `<button class="back" id="back">‹ Back</button><h1>Log a ${esc(def.title.toLowerCase())}</h1>
+  view.innerHTML = `<button class="back" id="back">‹ Back</button><h1>${editing ? "Edit" : "Log"} a ${esc(def.title.toLowerCase())}</h1>
     <form class="card" id="log-form" novalidate><p class="error" id="form-error" hidden></p>
     ${def.fields.map(fieldHtml).join("")}<button type="submit" class="primary">Save</button></form>`;
   const form = document.getElementById("log-form");
@@ -271,9 +287,19 @@ function renderForm(kind) {
     const v = formValues(form);
     def.fields.forEach(f => { form.querySelector(`[data-field="${f.name}"]`).hidden = f.show ? !f.show(v) : false; });
   };
+  if (editing) {
+    const v = recordToValues(editing);
+    form.querySelectorAll("input, select").forEach(el => {
+      const val = v[el.name];
+      if (val === undefined || val === null) return;
+      if (el.type === "radio") el.checked = String(val) === el.value;
+      else if (el.type === "checkbox") el.checked = !!val;
+      else el.value = val;
+    });
+  }
   form.addEventListener("change", refresh);
   refresh();
-  document.getElementById("back").onclick = () => { logState = { step: "choose" }; renderLog(); };
+  document.getElementById("back").onclick = () => { logState = { step: editing ? "list" : "choose" }; renderLog(); };
 
   form.addEventListener("submit", e => {
     e.preventDefault();
@@ -294,7 +320,12 @@ function renderForm(kind) {
     }
     const record = buildRecord(kind, v, visible);
     const list = loadLogs();
-    list.push(record);
+    if (editing) {
+      // Keep the same log (same id and created date); note when it was changed
+      Object.assign(record, { id: editing.id, createdAt: editing.createdAt, updatedAt: new Date().toISOString() });
+      const i = list.findIndex(r => r.id === editing.id);
+      if (i >= 0) list[i] = record; else list.push(record);
+    } else list.push(record);
     saveLogs(list);
     logState = { step: "result", record };
     renderLog();
@@ -305,7 +336,7 @@ function renderForm(kind) {
 function buildRecord(kind, v, visible) {
   const shown = name => visible.some(f => f.name === name);
   const num = name => (shown(name) && v[name] !== "" && v[name] !== undefined) ? Number(v[name]) : null;
-  const yes = name => shown(name) ? v[name] === "yes" : null;
+  const yes = name => (shown(name) && v[name]) ? v[name] === "yes" : null;   // skipped = not answered
   const base = { id: newId(), kind, date: v.date, clientCode: E.normalise(v.clientCode), role: v.role,
     preceptorId: null, rulesVersion: R.version, createdAt: new Date().toISOString() };
   if (kind === "birth") return { ...base,
