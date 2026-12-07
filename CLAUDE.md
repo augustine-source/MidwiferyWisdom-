@@ -48,8 +48,7 @@ Design every early decision so step 4 can be added later without restructuring d
 | 4 | Primary Under Supervision | 5 additional births. Before the exam, or submitted within 6 months of passing (one 6-month extension allowed). |
 
 ### Phase 3 birth sub-requirements (of the 20 primary births)
-- At least 5 with full Continuity of Care (COC)
-- At least 10 additional births with at least one prenatal done by the student as primary before labor
+- At least 15 must include the birth and at least 1 prenatal done by the student as primary before labor. Of those 15, at least 5 must be full Continuity of Care (COC). (The 5 COC births are part of the 15, not in addition to them.)
 - At least 10 in a community setting
 - At least 10 within the 3 years before Phase 3 submission
 
