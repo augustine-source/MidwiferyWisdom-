@@ -506,11 +506,94 @@ function renderMe() {
   }).join("");
   html += `<button class="primary" id="add-preceptor" style="margin-top:12px">＋ Add a preceptor</button></div>
     <div class="card"><p class="muted">Certifications, documents, deadlines and settings will live here too.</p></div>`;
+  html += backupCardHtml();
   view.innerHTML = html + disclaimer();
+  wireBackupCard();
   document.getElementById("add-preceptor").onclick = () => { meState = { step: "preceptorForm" }; renderMe(); };
   view.querySelectorAll("[data-preceptor]").forEach(b => b.onclick = () => {
     meState = { step: "preceptor", preceptorId: b.dataset.preceptor }; renderMe();
   });
+}
+
+// ---------- Backup and restore ----------
+// One file holding everything on this phone: logs, settings, preceptors, journal and attached files.
+const BACKUP_FORMAT = { app: "midwifery-wisdom-app", version: 1 };
+
+function backupCardHtml() {
+  const last = loadSettings().lastBackupOn;
+  return `<div class="card"><h2>Backup</h2>
+    <p class="muted">Everything you enter stays on this phone. Save a backup file somewhere safe (iCloud Drive, Google Drive, Files, or email it to yourself) so you can get it all back on a new phone.</p>
+    <p>${last ? `Last backup: <strong>${esc(last)}</strong>` : `<strong>You haven't made a backup yet.</strong>`}</p>
+    <div class="stack">
+      <button class="primary" id="backup">Back up my data</button>
+      <label class="btn ghost" style="display:block">Restore from a backup
+        <input type="file" id="restore" accept=".json,application/json" hidden></label>
+    </div>
+    <p class="muted" id="backup-msg" role="status"></p></div>`;
+}
+
+function wireBackupCard() {
+  const msg = document.getElementById("backup-msg");
+  document.getElementById("backup").onclick = async () => {
+    try { await makeBackup(); renderMe(); }
+    catch (e) { msg.textContent = "Sorry, the backup could not be made: " + e.message; }
+  };
+  document.getElementById("restore").onchange = async e => {
+    const f = e.target.files[0]; e.target.value = "";
+    if (!f) return;
+    try {
+      const data = JSON.parse(await f.text());
+      if (data.app !== BACKUP_FORMAT.app || !data.data) throw new Error("This file isn't a Midwifery Wisdom App backup.");
+      const d = data.data;
+      const n = (d.logs || []).length, np = (d.preceptors || []).length;
+      if (!confirm(`Restore the backup made on ${String(data.exportedAt || "").slice(0, 10)}?\n\nIt has ${n} log${n === 1 ? "" : "s"} and ${np} preceptor${np === 1 ? "" : "s"}.\n\nThis replaces everything in the app on this phone right now.`)) return;
+      await restoreBackup(data);
+      meState = { step: "home" }; renderMe();
+      document.getElementById("backup-msg").textContent = `Restored: ${n} log${n === 1 ? "" : "s"} and ${np} preceptor${np === 1 ? "" : "s"}.`;
+    } catch (err) {
+      msg.textContent = err instanceof SyntaxError ? "This file isn't a Midwifery Wisdom App backup." : err.message;
+    }
+  };
+}
+
+function fileToDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result); r.onerror = () => reject(r.error);
+    r.readAsDataURL(file);
+  });
+}
+
+async function makeBackup() {
+  const files = {};
+  const keys = await fileOp("readonly", st => st.getAllKeys()) || [];
+  for (const key of keys) {
+    const f = await getFile(key);
+    if (f) files[key] = { name: f.name || "file", type: f.type || "", dataUrl: await fileToDataUrl(f) };
+  }
+  const settings = loadSettings();
+  settings.lastBackupOn = today();
+  saveSettings(settings);
+  const backup = { ...BACKUP_FORMAT, exportedAt: new Date().toISOString(),
+    data: { logs: loadLogs(), settings, preceptors: loadPreceptors(), checkins: loadCheckins() }, files };
+  const blob = new Blob([JSON.stringify(backup)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `midwifery-wisdom-backup-${today()}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+async function restoreBackup(backup) {
+  const d = backup.data;
+  saveLogs(Array.isArray(d.logs) ? d.logs : []);
+  saveSettings(d.settings && typeof d.settings === "object" ? d.settings : {});
+  savePreceptors(Array.isArray(d.preceptors) ? d.preceptors : []);
+  saveCheckins(Array.isArray(d.checkins) ? d.checkins : []);
+  await fileOp("readwrite", st => st.clear());
+  for (const [key, f] of Object.entries(backup.files || {})) {
+    const blob = await (await fetch(f.dataUrl)).blob();
+    await putFile(key, new File([blob], f.name, { type: f.type || blob.type }));
+  }
 }
 
 function renderPreceptorForm(editing) {
