@@ -17,79 +17,10 @@ function saveExperiences(list) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
 }
 
-// ---------- Rule engine ----------
-function matches(when, record) {
-  if (!when) return false;
-  return Object.entries(when).every(([field, wanted]) =>
-    Array.isArray(wanted) ? wanted.includes(record[field]) : record[field] === wanted
-  );
-}
-
-// Work out what one birth counts toward. "others" are the births already saved.
-function evaluate(birth, others) {
-  const out = { roleChange: null, blockers: [], counts: [], checks: [], warnings: [], later: [] };
-
-  // 1. Role changes (for example: preceptor caught the baby)
-  const record = { ...birth };
-  for (const rule of R.reclassify) {
-    if (matches(rule.when, record)) {
-      record.role = rule.newRole;
-      out.roleChange = rule.message;
-    }
-  }
-  out.effectiveRole = record.role;
-
-  // 2. Client code must be new
-  if (R.clientCodes.unique) {
-    const code = normalise(birth.clientCode);
-    if (others.some(o => normalise(o.clientCode) === code)) out.warnings.push(R.clientCodes.duplicateMessage);
-  }
-
-  // 3. Reasons it may not count
-  for (const ex of R.exclusions) {
-    if (matches(ex.when, record)) (ex.status === "no" ? out.blockers : out.checks).push(ex.message);
-  }
-
-  // 4. Requirements (skipped when the birth does not count at all)
-  if (out.blockers.length === 0) {
-    for (const req of R.requirements) {
-      if (matches(req.when, record)) {
-        let note = req.note || "";
-        if (req.withinYears && yearsAgo(birth.date) > req.withinYears) {
-          out.blockers.push(`${req.label}: this birth is already more than ${req.withinYears} years ago.`);
-          continue;
-        }
-        out.counts.push({ req, note });
-      } else if (req.checkWhen && matches(req.checkWhen, record)) {
-        out.checks.push(req.checkMessage);
-      }
-    }
-    for (const lc of R.laterChecks) if (matches(lc.when, record)) out.later.push(lc.message);
-  }
-
-  // 5. Order rules (count earlier births in the needed role)
-  for (const seq of R.sequencing) {
-    if (!matches(seq.when, record)) continue;
-    const earlier = others.filter(o => o.date < birth.date && evaluate(o, []).effectiveRole === seq.needBefore.role
-      && evaluate(o, []).blockers.length === 0).length;
-    if (earlier < seq.needBefore.atLeast) {
-      out.warnings.push(`${seq.message} You have ${earlier} logged before this date.`);
-    }
-  }
-  return out;
-}
-
-// How many saved births count toward a requirement (for "3 of 20")
-function progressFor(reqId, list) {
-  return list.filter(b => {
-    const r = evaluate(b, []);
-    return r.blockers.length === 0 && r.counts.some(c => c.req.id === reqId);
-  }).length;
-}
+// ---------- Rule engine (lives in engine.js) ----------
+const { evaluate, progressFor, normalise } = PEPEngine;
 
 // ---------- Helpers ----------
-function normalise(code) { return String(code || "").trim().toUpperCase(); }
-function yearsAgo(dateStr) { return (Date.now() - new Date(dateStr + "T12:00:00")) / (365.25 * 24 * 3600 * 1000); }
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 function labelOf(group, value) { return (R.options[group].find(o => o.value === value) || {}).label || value; }
 function today() { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }

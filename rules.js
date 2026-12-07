@@ -56,7 +56,7 @@ const PEP_RULES = {
   // Applied first. The birth is then counted under the new role.
   reclassify: [
     {
-      when: { role: "primary", caughtBy: "preceptor" },
+      when: { kind: "birth", role: "primary", caughtBy: "preceptor" },
       newRole: "assistant",
       message: "Your preceptor caught the baby, so NARM counts this as an Assistant (AUS) birth, not a Primary birth."
     }
@@ -102,39 +102,39 @@ const PEP_RULES = {
       id: "p1-births",
       label: "Phase 1 (Observer) births",
       target: 10,
-      when: { role: "observer" }
+      when: { kind: "birth", role: "observer" }
     },
     {
       id: "p1-planned-hospital",
       label: "Phase 1 planned hospital births",
       target: 2,
-      when: { role: "observer", setting: "hospital", outcome: ["as-planned", "antepartum-referral"] }
+      when: { kind: "birth", role: "observer", setting: "hospital", outcome: ["as-planned", "antepartum-referral"] }
     },
     {
       id: "p2-births",
       label: "Phase 2 (Assistant) births",
       target: 20,
-      when: { role: "assistant" }
+      when: { kind: "birth", role: "assistant" }
     },
     {
       id: "p3-births",
       label: "Phase 3 (Primary) births",
       target: 20,
-      when: { role: "primary" }
+      when: { kind: "birth", role: "primary" }
     },
     {
       id: "p3-community",
       label: "Phase 3 births in a community setting",
       target: 10,
-      when: { role: "primary", setting: ["home", "birth-center"] },
-      checkWhen: { role: "primary", setting: "other" },
+      when: { kind: "birth", role: "primary", setting: ["home", "birth-center"] },
+      checkWhen: { kind: "birth", role: "primary", setting: "other" },
       checkMessage: "Not sure: check with your preceptor whether a birth in an \"Other\" setting counts as a community setting."
     },
     {
       id: "p3-recent",
       label: "Phase 3 births within 3 years before you submit",
       target: 10,
-      when: { role: "primary" },
+      when: { kind: "birth", role: "primary" },
       withinYears: 3,
       note: "Counts only while this birth is within 3 years of the day you submit Phase 3."
     },
@@ -142,22 +142,90 @@ const PEP_RULES = {
       id: "home-births",
       label: "Home births (any qualifying role)",
       target: 5,
-      when: { setting: "home" }
-    }
+      when: { kind: "birth", setting: "home" }
+    },
+
+    // Phase 2 (Assistant) prenatals, newborn exams and postpartums
+    { id: "p2-prenatals",         label: "Phase 2 (Assistant) prenatals",        target: 25, when: { kind: "prenatal", role: "assistant" } },
+    { id: "p2-initial-prenatals", label: "Phase 2 initial prenatal exams",       target: 3,  when: { kind: "prenatal", role: "assistant", initial: true } },
+    { id: "p2-newborn-exams",     label: "Phase 2 (Assistant) newborn exams",    target: 20, when: { kind: "newborn-exam", role: "assistant" } },
+    { id: "p2-postpartums",       label: "Phase 2 (Assistant) postpartum visits", target: 10, when: { kind: "postpartum", role: "assistant" } },
+
+    // Phase 3 (Primary) prenatals, newborn exams and postpartums
+    { id: "p3-prenatals",         label: "Phase 3 (Primary) prenatals",          target: 75, when: { kind: "prenatal", role: "primary" } },
+    { id: "p3-initial-prenatals", label: "Phase 3 initial prenatal exams",       target: 20, when: { kind: "prenatal", role: "primary", initial: true } },
+    { id: "p3-newborn-exams",     label: "Phase 3 (Primary) newborn exams",      target: 20, when: { kind: "newborn-exam", role: "primary" } },
+    { id: "p3-postpartums",       label: "Phase 3 (Primary) postpartum exams",   target: 40, when: { kind: "postpartum", role: "primary" } }
   ],
+
+  // ---------- Phase 3 birth sub-requirements that need more than one log ----------
+  continuityOfCare: {
+    id: "p3-coc",
+    label: "Phase 3 births with full Continuity of Care",
+    target: 5,
+    minPrenatals: 5,
+    minTrimesters: 2,
+    birthAttended: true,
+    minNewbornExams: 1,
+    minPostpartums: 2
+  },
+  prenatalBeforeLabor: {
+    id: "p3-prenatal-before-labor",
+    label: "Phase 3 births with at least one prenatal you did as primary before labor",
+    target: 10,
+    minPrimaryPrenatals: 1
+  },
+  // Phase 4: births after the 20 Phase 3 primary births
+  phase4: {
+    id: "p4-births",
+    label: "Phase 4 (Primary) additional births",
+    target: 5,
+    afterRequirement: "p3-births",
+    dueMonthsAfterExam: 6,
+    extensionMonths: 6
+  },
+
+  // ---------- Timing rules ----------
+  timing: {
+    newbornExamMaxHoursAfterBirth: 12,
+    postpartumMinHoursAfterBirth: 24,   // must be AFTER 24 hours
+    postpartumMaxWeeksAfterBirth: 6,
+    trimesterStartWeeks: [0, 14, 28],   // weeks of pregnancy where trimesters 1, 2, 3 begin
+    initialPrenatalParts: ["intake", "history", "physical"]  // may be spread over more than one early visit
+  },
+
+  // ---------- Category order: Assistant work must be complete before Primary work in the same category ----------
+  categorySequencing: [
+    { kind: "prenatal",     primaryRequires: ["p2-prenatals", "p2-initial-prenatals"] },
+    { kind: "newborn-exam", primaryRequires: ["p2-newborn-exams"] },
+    { kind: "postpartum",   primaryRequires: ["p2-postpartums"] }
+    // Primary prenatals, newborn exams and postpartums may begin before Primary births begin.
+  ],
+
+  // ---------- Clinical span (Phases 1 to 3) ----------
+  clinicalSpan: {
+    minYears: 2,   // under 2 years: a written explanation is required
+    maxYears: 10
+  },
+
+  // ---------- Preceptors ----------
+  preceptorRegistration: {
+    requiredBeforeSupervising: true,
+    message: "Your preceptor was not confirmed as a NARM Registered Preceptor on this date. Sign-offs from an unregistered preceptor are not valid."
+  },
 
   // ---------- Things this birth may count toward once more is logged ----------
   laterChecks: [
     {
-      when: { role: "primary" },
+      when: { kind: "birth", role: "primary" },
       message: "Could also count toward Continuity of Care (5 needed): at least 5 prenatals over 2 trimesters, this birth, a newborn exam and at least 2 postpartum exams."
     },
     {
-      when: { role: "primary" },
+      when: { kind: "birth", role: "primary" },
       message: "Could also count toward births with at least one prenatal you did as primary before labor (10 needed)."
     },
     {
-      when: { multiples: true },
+      when: { kind: "birth", multiples: true },
       message: "Twins count as ONE birth but TWO newborn exams. If you did the newborn exams, log two."
     }
   ],
@@ -165,8 +233,8 @@ const PEP_RULES = {
   // ---------- Order rules ----------
   sequencing: [
     {
-      when: { role: "primary" },
-      needBefore: { role: "assistant", atLeast: 18 },
+      when: { kind: "birth", role: "primary" },
+      needBefore: { kind: "birth", role: "assistant", atLeast: 18 },
       message: "At least 18 of your 20 Assistant births must be done before your first Primary birth. Your preceptor may require more."
     }
   ],
@@ -180,3 +248,6 @@ const PEP_RULES = {
   // ---------- Shown on every screen ----------
   disclaimer: "This app is a study and tracking companion. It is not affiliated with or endorsed by NARM, and it is not a midwifery education program. It does not sign or verify anything. Your preceptor must still wet-sign NARM's forms in black ink."
 };
+
+// Lets the automated tests read this file too.
+if (typeof module !== "undefined") module.exports = PEP_RULES;
