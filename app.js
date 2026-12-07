@@ -19,6 +19,32 @@ function saveSettings(s) { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s))
 const PRECEPTORS_KEY = "mwa:v1:preceptors";
 function loadPreceptors() { try { return JSON.parse(localStorage.getItem(PRECEPTORS_KEY)) || []; } catch { return []; } }
 function savePreceptors(list) { localStorage.setItem(PRECEPTORS_KEY, JSON.stringify(list)); }
+const CHECKINS_KEY = "mwa:v1:checkins";
+function loadCheckins() { try { return JSON.parse(localStorage.getItem(CHECKINS_KEY)) || []; } catch { return []; } }
+function saveCheckins(list) { localStorage.setItem(CHECKINS_KEY, JSON.stringify(list)); }
+
+// Attached files (work agreements) are kept in the phone's browser database, not sent anywhere.
+function filesDb() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open("mwa-files", 1);
+    req.onupgradeneeded = () => req.result.createObjectStore("files");
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function fileOp(mode, fn) {
+  const db = await filesDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("files", mode);
+    const req = fn(tx.objectStore("files"));
+    tx.oncomplete = () => resolve(req && req.result);
+    tx.onerror = () => reject(tx.error);
+  });
+}
+const putFile = (key, value) => fileOp("readwrite", st => st.put(value, key));
+const getFile = key => fileOp("readonly", st => st.get(key));
+const deleteFile = key => fileOp("readwrite", st => st.delete(key));
+
 function engineOptions() {
   const s = loadSettings();
   // Only preceptors the student confirmed as registered carry a registration date into the checks
@@ -105,7 +131,7 @@ const KINDS = {
 
 // ---------- Navigation ----------
 let logState = { step: "list" };   // list | choose | form | result
-let meState = { step: "home" };    // home | preceptor
+let meState = { step: "home" };    // home | preceptor (detail) | preceptorForm | checkin
 function route() {
   const tab = (location.hash || "#home").slice(1);
   document.querySelectorAll("nav.tabs a").forEach(a => {
@@ -114,7 +140,11 @@ function route() {
   ({ home: renderHome, log: renderLog, progress: renderProgress, learn: renderLearn, me: renderMe }[tab] || renderHome)();
   window.scrollTo(0, 0);
 }
-window.addEventListener("hashchange", () => { logState = { step: "list" }; meState = { step: "home" }; route(); });
+window.addEventListener("hashchange", () => {
+  logState = { step: "list" };
+  if (!(location.hash === "#me" && meState.step === "checkin")) meState = { step: "home" };
+  route();
+});
 // Tapping the tab you are already on goes back to its start
 document.querySelectorAll("nav.tabs a").forEach(a => a.addEventListener("click", e => {
   if (a.getAttribute("href") === (location.hash || "#home")) { e.preventDefault(); logState = { step: "list" }; meState = { step: "home" }; route(); }
@@ -386,9 +416,17 @@ function renderResult() {
   if (r.checks.length) { html += `<div class="group-title">Check with your preceptor</div>`; r.checks.forEach(m => html += block("check", "? Needs checking", m)); }
   if (r.warnings.length) { html += `<div class="group-title">Watch out</div>`; r.warnings.forEach(m => html += block("check", "! Watch out", m)); }
   if (r.later.length) { html += `<div class="group-title">May also count later</div>`; r.later.forEach(m => html += block("info", "Once more is logged", m)); }
-  html += `<div class="stack" style="margin-top:16px"><button class="primary" id="again">Log another</button>
+  const preceptor = rec.preceptorId && loadPreceptors().find(p => p.id === rec.preceptorId);
+  const alreadyChecked = preceptor && loadCheckins().some(c => c.logId === rec.id);
+  html += `<div class="stack" style="margin-top:16px">
+    ${preceptor && !alreadyChecked ? `<button class="ghost" id="checkin" style="width:100%">Quick private check-in about ${esc(preceptor.name)}</button>` : ""}
+    <button class="primary" id="again">Log another</button>
     <button class="ghost" id="done" style="width:100%">Done</button></div></div>`;
   view.innerHTML = html + disclaimer();
+  if (preceptor && !alreadyChecked) document.getElementById("checkin").onclick = () => {
+    meState = { step: "checkin", preceptorId: preceptor.id, type: "experience", logId: rec.id, date: rec.date, returnTo: "log" };
+    location.hash = "#me";
+  };
   document.getElementById("again").onclick = () => { logState = { step: "choose" }; renderLog(); };
   document.getElementById("done").onclick = () => { logState = { step: "list" }; renderLog(); };
 }
@@ -450,7 +488,9 @@ function renderLearn() {
   view.innerHTML = `<h1>Learn</h1><div class="card"><p>Study tied to what you log, and Bedside Tools, will live here.</p></div>` + disclaimer();
 }
 function renderMe() {
-  if (meState.step === "preceptor") return renderPreceptorForm(meState.editing);
+  if (meState.step === "preceptor") return renderPreceptorPage(meState.preceptorId);
+  if (meState.step === "preceptorForm") return renderPreceptorForm(meState.editing);
+  if (meState.step === "checkin") return renderCheckinForm();
   const ps = loadPreceptors();
   const logs = loadLogs();
   let html = `<h1>Me</h1><div class="card"><h2>Preceptors</h2>`;
@@ -462,14 +502,14 @@ function renderMe() {
       : `<span style="color:var(--check)">! Registration not confirmed</span>`;
     return `<div class="log-item"><button class="log-open" data-preceptor="${esc(p.id)}">
       <strong>${esc(p.name)}</strong>${p.credentialType ? ` · ${esc(labelOf("credentialType", p.credentialType))}` : ""}<br>
-      <span class="muted">${status} · ${n} log${n === 1 ? "" : "s"}</span> <span class="edit-mark">Edit ›</span></button></div>`;
+      <span class="muted">${status} · ${n} log${n === 1 ? "" : "s"}${p.endedOn ? " · Ended" : ""}</span> <span class="edit-mark">Open ›</span></button></div>`;
   }).join("");
   html += `<button class="primary" id="add-preceptor" style="margin-top:12px">＋ Add a preceptor</button></div>
     <div class="card"><p class="muted">Certifications, documents, deadlines and settings will live here too.</p></div>`;
   view.innerHTML = html + disclaimer();
-  document.getElementById("add-preceptor").onclick = () => { meState = { step: "preceptor" }; renderMe(); };
+  document.getElementById("add-preceptor").onclick = () => { meState = { step: "preceptorForm" }; renderMe(); };
   view.querySelectorAll("[data-preceptor]").forEach(b => b.onclick = () => {
-    meState = { step: "preceptor", editing: loadPreceptors().find(p => p.id === b.dataset.preceptor) }; renderMe();
+    meState = { step: "preceptor", preceptorId: b.dataset.preceptor }; renderMe();
   });
 }
 
@@ -500,7 +540,7 @@ function renderPreceptorForm(editing) {
   const form = document.getElementById("p-form");
   const refresh = () => { document.getElementById("reg-dates").hidden = !form.verifiedRegistered.checked; };
   form.addEventListener("change", refresh); refresh();
-  document.getElementById("back").onclick = () => { meState = { step: "home" }; renderMe(); };
+  document.getElementById("back").onclick = () => { meState = editing ? { step: "preceptor", preceptorId: p.id } : { step: "home" }; renderMe(); };
 
   form.addEventListener("submit", e => {
     e.preventDefault();
@@ -513,6 +553,7 @@ function renderPreceptorForm(editing) {
     const err = document.getElementById("form-error");
     if (missing.length) { err.textContent = "Please add: " + missing.join(", ") + "."; err.hidden = false; return; }
     const record = {
+      ...p,   // keeps her agreement and end date when editing
       id: p.id || newId(), name,
       credentialType: (form.querySelector("[name=credentialType]:checked") || {}).value || null,
       credentialNumber: form.credentialNumber.value.trim() || null,
@@ -526,16 +567,205 @@ function renderPreceptorForm(editing) {
     const i = list.findIndex(x => x.id === record.id);
     if (i >= 0) list[i] = record; else list.push(record);
     savePreceptors(list);
-    meState = { step: "home" }; renderMe();
+    meState = editing ? { step: "preceptor", preceptorId: record.id } : { step: "home" }; renderMe();
   });
 
   if (editing) document.getElementById("delete").onclick = () => {
     const n = loadLogs().filter(r => r.preceptorId === p.id).length;
-    if (!confirm(n ? `${n} log${n === 1 ? " is" : "s are"} linked to her. They will show no preceptor. Delete her?` : "Delete this preceptor?")) return;
+    if (!confirm((n ? `${n} log${n === 1 ? " is" : "s are"} linked to her. They will show no preceptor. ` : "") + "Her private journal and agreement will also be deleted. Delete her?")) return;
     savePreceptors(loadPreceptors().filter(x => x.id !== p.id));
     saveLogs(loadLogs().map(r => r.preceptorId === p.id ? { ...r, preceptorId: null } : r));
+    saveCheckins(loadCheckins().filter(c => c.preceptorId !== p.id));
+    deleteFile("agreement:" + p.id).catch(() => {});
     meState = { step: "home" }; renderMe();
   };
+}
+
+// ---------- PRIVATE PRECEPTOR JOURNAL ----------
+// Structured answers only (no free notes), so nothing identifying is typed and answers can be tallied.
+const JOURNAL = {
+  answers: [{ value: "yes", label: "Yes" }, { value: "partly", label: "Partly" }, { value: "no", label: "No" }],
+  questions: [
+    { id: "present",     text: "Was she physically present for everything she'll sign for?", on: ["experience", "quarterly"] },
+    { id: "signedAtTime", text: "Did she sign or initial my paperwork at the time?",          on: ["experience", "quarterly"] },
+    { id: "respect",     text: "Was I treated with respect?",                                 on: ["experience", "quarterly"] },
+    { id: "teaching",    text: "Did I get teaching or feedback?",                             on: ["experience", "quarterly"] },
+    { id: "agreement",   text: "Is she keeping the terms of our work agreement?",             on: ["quarterly"] },
+    { id: "experiences", text: "Am I getting the experiences we agreed (enough births and the right roles)?", on: ["quarterly"] },
+    { id: "timeline",    text: "Am I moving forward toward my next phase on the timeline we discussed?", on: ["quarterly"] },
+    { id: "safe",        text: "Do I feel safe raising concerns with her?",                   on: ["quarterly"] },
+    { id: "fairEval",    text: "Is she giving me fair evaluations that match what I actually did?", on: ["quarterly"] }
+  ],
+  quarterDays: 91,
+  sampleAgreementUrl: "#",   // PLACEHOLDER: Midwifery Wisdom Collective's sample agreement link goes here
+  policyUrl: "https://narm.org/wp-content/uploads/2026/01/Preceptor-student-Accountability-Policy-Updated-12626.pdf"
+};
+const typeLabel = t => t === "quarterly" ? "Quarterly check-in" : "After an experience";
+const tally = c => {
+  const t = { yes: 0, partly: 0, no: 0 };
+  Object.values(c.answers || {}).forEach(a => { if (a in t) t[a]++; });
+  return t;
+};
+
+function renderPreceptorPage(id) {
+  const p = loadPreceptors().find(x => x.id === id);
+  if (!p) { meState = { step: "home" }; return renderMe(); }
+  const checkins = loadCheckins().filter(c => c.preceptorId === id).sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
+  const logs = loadLogs().filter(r => r.preceptorId === id);
+  const ag = p.agreement || {};
+  const status = p.verifiedRegistered && p.registeredSince
+    ? `<span style="color:var(--yes)">✓ NARM Registered Preceptor since ${esc(p.registeredSince)}</span>`
+    : `<span style="color:var(--check)">! Registration not confirmed</span>`;
+
+  let html = `<button class="back" id="back">‹ Back</button><h1>${esc(p.name)}</h1>
+    <div class="card stack"><p>${p.credentialType ? esc(labelOf("credentialType", p.credentialType)) : ""}${p.credentialNumber ? ` · ${esc(p.credentialNumber)}` : ""}<br>${status}<br>
+      <span class="muted">${logs.length} log${logs.length === 1 ? "" : "s"} with her</span></p>
+      <button class="ghost" id="edit-details" style="width:100%">Edit her details</button></div>
+
+    <div class="card"><h2>Work agreement</h2>
+      <fieldset><label class="q">Date signed</label><input type="date" id="ag-signed" max="${today()}" value="${esc(ag.signedOn || "")}"></fieldset>
+      <fieldset><legend>Signed copy <span class="hint">Photo or PDF. Saved only on this phone.</span></legend>
+        ${ag.fileName ? `<p>📎 ${esc(ag.fileName)}</p><div class="stack"><button class="ghost" id="ag-open" style="width:100%">Open agreement</button>
+          <button class="ghost small" id="ag-remove">Remove file</button></div>`
+        : `<input type="file" id="ag-file" accept="image/*,application/pdf">`}</fieldset>
+      <p class="muted">No agreement yet? <a href="${esc(JOURNAL.sampleAgreementUrl)}" target="_blank" rel="noopener">See Midwifery Wisdom's sample agreement</a> (link coming soon).</p>
+    </div>
+
+    <div class="card"><h2>My private journal</h2>
+      <p class="muted">Only you can see this. It stays on this phone.</p>
+      <button class="primary" id="quarterly">Quarterly check-in</button>`;
+  const lastQ = checkins.find(c => c.type === "quarterly");
+  if (!p.endedOn && (!lastQ || (Date.now() - new Date(lastQ.date + "T12:00:00")) / 864e5 >= JOURNAL.quarterDays))
+    html += block("info", "Quarterly check-in due", lastQ ? `Your last one was on ${lastQ.date}.` : "You haven't done one yet.");
+  if (!checkins.length) html += `<p class="muted">No check-ins yet. After you log an experience with her, you'll be offered a quick check-in.</p>`;
+  html += checkins.map(c => {
+    const t = tally(c);
+    return `<div class="log-item"><button class="log-open" data-checkin="${esc(c.id)}"><strong>${esc(typeLabel(c.type))}</strong><br>
+      <span class="muted">${esc(c.date)} · ${t.yes} yes · ${t.partly} partly · ${t.no} no</span> <span class="edit-mark">Edit ›</span></button></div>`;
+  }).join("");
+  html += `</div>
+
+    <div class="card stack"><h2>Our preceptorship</h2>`;
+  html += p.endedOn
+    ? `<p>Ended on <strong>${esc(p.endedOn)}</strong>.</p><button class="ghost small" id="reopen">Undo: we're still working together</button>`
+    : `<fieldset><label class="q">Our preceptorship has ended <span class="hint">Add the date when it actually ends</span></label>
+        <input type="date" id="ended-on" max="${today()}"></fieldset><button class="ghost" id="mark-ended" style="width:100%">Save end date</button>`;
+  html += `<p class="muted">NARM has a process for students to raise concerns about a preceptor.
+      <a href="${esc(JOURNAL.policyUrl)}" target="_blank" rel="noopener">Read NARM's Preceptor-Student Accountability Policy ↗</a></p>
+      <button class="ghost" id="export" style="width:100%">Export her full record</button></div>`;
+  view.innerHTML = html + disclaimer();
+
+  const update = changes => { savePreceptors(loadPreceptors().map(x => x.id === id ? { ...x, ...changes, updatedAt: new Date().toISOString() } : x)); renderPreceptorPage(id); };
+  document.getElementById("back").onclick = () => { meState = { step: "home" }; renderMe(); };
+  document.getElementById("edit-details").onclick = () => { meState = { step: "preceptorForm", editing: p }; renderMe(); };
+  document.getElementById("ag-signed").onchange = e => update({ agreement: { ...ag, signedOn: e.target.value || null } });
+  const fileInput = document.getElementById("ag-file");
+  if (fileInput) fileInput.onchange = async () => {
+    const f = fileInput.files[0]; if (!f) return;
+    await putFile("agreement:" + id, f);
+    update({ agreement: { ...ag, fileName: f.name, fileType: f.type, fileAddedOn: today() } });
+  };
+  const openBtn = document.getElementById("ag-open");
+  if (openBtn) openBtn.onclick = async () => {
+    const f = await getFile("agreement:" + id);
+    if (!f) return alert("The file isn't on this phone any more. Please attach it again.");
+    window.open(URL.createObjectURL(f), "_blank");
+  };
+  const removeBtn = document.getElementById("ag-remove");
+  if (removeBtn) removeBtn.onclick = async () => {
+    if (!confirm("Remove the attached agreement from this phone?")) return;
+    await deleteFile("agreement:" + id);
+    update({ agreement: { ...ag, fileName: null, fileType: null, fileAddedOn: null } });
+  };
+  document.getElementById("quarterly").onclick = () => {
+    meState = { step: "checkin", preceptorId: id, type: "quarterly", date: today(), returnTo: "preceptor" }; renderMe();
+  };
+  view.querySelectorAll("[data-checkin]").forEach(b => b.onclick = () => {
+    const c = loadCheckins().find(x => x.id === b.dataset.checkin);
+    meState = { step: "checkin", preceptorId: id, type: c.type, logId: c.logId, date: c.date, editing: c, returnTo: "preceptor" }; renderMe();
+  });
+  const endBtn = document.getElementById("mark-ended");
+  if (endBtn) endBtn.onclick = () => {
+    const d = document.getElementById("ended-on").value;
+    if (!d) return alert("Please add the date your preceptorship ended.");
+    update({ endedOn: d });
+  };
+  const reopen = document.getElementById("reopen");
+  if (reopen) reopen.onclick = () => update({ endedOn: null });
+  document.getElementById("export").onclick = () => exportPreceptorRecord(id);
+}
+
+function renderCheckinForm() {
+  const st = meState;
+  const p = loadPreceptors().find(x => x.id === st.preceptorId);
+  const qs = JOURNAL.questions.filter(q => q.on.includes(st.type));
+  const prev = (st.editing && st.editing.answers) || {};
+  view.innerHTML = `<button class="back" id="back">‹ Back</button><h1>${esc(typeLabel(st.type))}</h1>
+    <p class="muted">${esc(p ? p.name : "")} · Private: only you can see this.</p>
+    <form class="card" id="c-form" novalidate><p class="error" id="form-error" hidden></p>
+      <fieldset><label class="q">Date</label><input type="date" name="date" max="${today()}" value="${esc(st.date || today())}"></fieldset>
+      ${qs.map(q => `<fieldset><legend>${esc(q.text)}</legend><div class="chips row">${JOURNAL.answers.map(a =>
+        `<label><input type="radio" name="${q.id}" value="${a.value}" ${prev[q.id] === a.value ? "checked" : ""}><span>${a.label}</span></label>`).join("")}</div></fieldset>`).join("")}
+      <button type="submit" class="primary">Save check-in</button>
+      ${st.editing ? `<button type="button" class="ghost" id="delete" style="width:100%;margin-top:10px">Delete check-in</button>` : ""}
+    </form>`;
+  const goBack = () => {
+    if (st.returnTo === "log") { meState = { step: "home" }; logState = { step: "list" }; location.hash = "#log"; return; }
+    meState = { step: "preceptor", preceptorId: st.preceptorId }; renderMe();
+  };
+  document.getElementById("back").onclick = goBack;
+  const form = document.getElementById("c-form");
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const answers = {};
+    qs.forEach(q => { const c = form.querySelector(`[name="${q.id}"]:checked`); if (c) answers[q.id] = c.value; });
+    const err = document.getElementById("form-error");
+    if (Object.keys(answers).length < qs.length || !form.date.value) {
+      err.textContent = "Please answer every question."; err.hidden = false; err.scrollIntoView({ behavior: "smooth", block: "center" }); return;
+    }
+    const list = loadCheckins();
+    const rec = { id: st.editing ? st.editing.id : newId(), preceptorId: st.preceptorId, type: st.type, logId: st.logId || null,
+      date: form.date.value, answers, createdAt: st.editing ? st.editing.createdAt : new Date().toISOString(),
+      ...(st.editing ? { updatedAt: new Date().toISOString() } : {}) };
+    const i = list.findIndex(c => c.id === rec.id);
+    if (i >= 0) list[i] = rec; else list.push(rec);
+    saveCheckins(list);
+    goBack();
+  });
+  if (st.editing) document.getElementById("delete").onclick = () => {
+    if (!confirm("Delete this check-in?")) return;
+    saveCheckins(loadCheckins().filter(c => c.id !== st.editing.id));
+    goBack();
+  };
+}
+
+// One file with everything about this preceptor: details, agreement dates, every check-in, and linked logs (codes only).
+function exportPreceptorRecord(id) {
+  const p = loadPreceptors().find(x => x.id === id);
+  const checkins = loadCheckins().filter(c => c.preceptorId === id).sort((a, b) => a.date.localeCompare(b.date));
+  const logs = loadLogs().filter(r => r.preceptorId === id).sort((a, b) => a.date.localeCompare(b.date));
+  const ag = p.agreement || {};
+  const lines = [
+    `Preceptor record: ${p.name}`, `Exported ${new Date().toISOString()} from the Midwifery Wisdom App`, "",
+    `Credential: ${p.credentialType || "not recorded"}${p.credentialNumber ? ` ${p.credentialNumber}` : ""}`,
+    `NARM Registered Preceptor: ${p.verifiedRegistered ? `yes, since ${p.registeredSince} (checked ${p.checkedOn})` : "not confirmed"}`,
+    `Work agreement signed: ${ag.signedOn || "not recorded"}${ag.fileName ? ` (copy attached in the app: ${ag.fileName})` : ""}`,
+    `Preceptorship ended: ${p.endedOn || "still working together"}`, "",
+    `CHECK-INS (${checkins.length})`
+  ];
+  checkins.forEach(c => {
+    const t = tally(c);
+    lines.push("", `${c.date} · ${typeLabel(c.type)} · ${t.yes} yes, ${t.partly} partly, ${t.no} no (recorded ${c.createdAt}${c.updatedAt ? `, changed ${c.updatedAt}` : ""})`);
+    JOURNAL.questions.filter(q => c.answers[q.id]).forEach(q => lines.push(`  ${q.text} ${c.answers[q.id].toUpperCase()}`));
+  });
+  lines.push("", `LOGS WITH HER (${logs.length}, client codes only)`);
+  logs.forEach(r => lines.push(`  ${r.date} · ${KINDS[r.kind] ? KINDS[r.kind].title : r.kind} · ${r.clientCode} · ${labelOf("role", r.role)}`));
+  lines.push("", R.disclaimer);
+  const blob = new Blob([lines.join("\n")], { type: "text/plain" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `preceptor-record-${p.name.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}-${today()}.txt`;
+  document.body.appendChild(a); a.click(); a.remove();
 }
 
 route();
