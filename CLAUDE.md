@@ -28,7 +28,13 @@ Design every early decision so step 4 can be added later without restructuring d
 4. **Never imply NARM endorsement.** Not affiliated with NARM. Say so clearly in the app.
 5. **The app does not replace signatures.** NARM requires preceptor wet signatures (black ink, hand-signed) on Form 112g and all preceptor-related forms. Digital, typed or stamped signatures are not valid. The app prepares paperwork; it never "signs" or presents logs as verified.
 6. **Not a school.** Present it as a study and tracking companion, not a midwifery education program. (State education rules not yet verified.)
-7. **Phone-first, neurodivergent-friendly.** Few taps, clear next step, no clutter. Installable from the browser (PWA) before any App Store version.
+7. **Phone-first, neurodivergent-friendly.** Few taps, clear next step, no clutter. Installable from the browser to the home screen (PWA). **No App Store / Google Play versions planned.** Customers reach it through MWC's own links.
+
+## Hosting decisions (Dec 2026)
+- Code lives in a GitHub repository.
+- Host on Cloudflare Pages (free tier, commercial use allowed), auto-deploying from GitHub.
+- The app lives on Tiney's existing domain as a subdomain (planned: app.midwiferywisdom.com). No new domain purchase. Her site is believed to be on Wix; the subdomain is pointed to Cloudflare via DNS records in Wix (or at her domain host if the domain is only pointed to Wix).
+- Walk Tiney through hosting setup step by step, in plain language, when Phase 1 is ready to test on her phone. Do not assume technical knowledge.
 8. **Get the data model right early.** Changing data structure after real users exist is the hardest kind of revision.
 
 ## NARM PEP rules (verified Dec 2026 from narm.org and info.narm.org)
@@ -126,5 +132,134 @@ Design every early decision so step 4 can be added later without restructuring d
 
 Re-check these sources before each major release; NARM updates them often.
 
-## First task
-Build a prototype where I can log one birth on my phone and see which PEP requirements it counts toward, using the rules table above. Students only. No accounts yet. Keep it simple and explain each step.
+## Product plan (decided Dec 2026)
+
+### First offer
+- A **free NARM log tracker with the rules built in**, for students. Logging, back-entry, progress and core rule warnings are free and stay free. Paywalling the checks would feel like a trap and kill the logging habit.
+- Preceptors are always free.
+
+### Goal
+Universal adoption by US midwives (and eventually beyond). Anyone, at any point in their midwifery life, should have a reason to download the app AND a reason to stay.
+
+### Three avatars
+1. Students
+2. Practicing midwives (including preceptors)
+3. Founders (birth centers and practices; some founders are not midwives)
+
+### Life cycles (independent and concurrent)
+Exploring · Apprenticing · Applying · Testing · Credentialing · Practicing · Precepting · Founding
+
+Credentialing covers: Phase 4 completion, CPM issued by NARM, and state licensure only where a state has it.
+
+- Each life cycle is **independent**. A user can be in any combination at the same time, and can enter at any one of them.
+- They are NOT a required sequence. Do not build anything that assumes a user passed through earlier life cycles.
+- Examples the data model must support:
+  - A student who is Apprenticing and also Practicing (with her own clients, where state law doesn't prevent it).
+  - A student who is Apprenticing and also Founding a birth center.
+  - A user who starts in Testing and never back-enters any clinical data.
+  - A practicing midwife who never precepts.
+  - A founder who is not a midwife at all (Founding only).
+- Constraint: a student cannot be Precepting (NARM Registered Preceptors must hold a credential and meet experience requirements).
+- **Back-entry is optional.** Every screen must work with partial or no history.
+- Users choose which life cycles they're in, and can add or leave them anytime.
+
+### Content organized by role
+Education, Bedside Tools and other tools are filtered by the life cycles a user has turned on. A user only sees what's relevant to the roles she's in.
+
+### What each screen holds, by life cycle (approved Dec 2026)
+- **Exploring.** Log: births observed as doula/friend/family (can later count as Phase 1). Progress: getting-started checklist (state legality, pathway choice, finding a preceptor). Learn: what midwives do, pathways to the CPM, finding and evaluating a preceptor, real costs. Me: state, preceptors she's considering.
+- **Apprenticing.** Log: births, prenatals, newborn exams, postpartums by role; skills practiced. Progress: Phase 1–3 counts, sequencing, COC, expiring primaries, clinical span. Learn: study linked to logs, skills guides, student-level Bedside Tools. Me: preceptors, client codes, CPR/NRP cards.
+- **Applying.** Log: forms completed, signatures obtained, submissions, corrections received. Progress: packet checklist per phase; correction and reactivation deadlines. Learn: completing each form, audit prep. Me: document vault (ID, certification cards, cultural awareness certificate).
+- **Testing.** Log: exam date, practice exam scores, study sessions. Progress: scheduling deadline, countdown, readiness by domain, retake window. Learn: exam content outline, practice questions, test-taking strategy. Me: exam dates and attempts.
+- **Credentialing.** Log: Phase 4 births. Progress: Phase 4 count and 6-month deadline, CPM issuance checklist, state licensure steps where they apply. Learn: state licensure guide, what changes once credentialed. Me: credential number and dates, license if any.
+- **Practicing.** Log: **due date tracker (one of the most useful functions): due date and current gestational age for every client in her practice, by client code only, no names**; births attended (counts), CEUs, peer review hours. Progress: recertification (30 contact hours in 3 years, 5 peer review hours, CPR/NRP expiry); progress toward preceptor eligibility. Learn: full Bedside Tools, clinical updates, CEU content. Me: credentials, licenses, renewal dates.
+- **Precepting.** Log: students supervised, quarterly evaluations. Progress: NARM preceptor registration renewal; each student's progress (with the student's permission). Learn: NARM preceptor rules, teaching and evaluation skills. Me: registration status, current students, work agreements.
+- **Founding.** Log: business milestones (entity, licenses, accreditation steps), staff. Progress: founding roadmap. Learn: business fundamentals, birth center regulations by state. Me: business profile, license and staff credential renewal dates.
+
+### How multiple life cycles appear
+- One unified app, no mode switching.
+- Home merges everything: the single most urgent item across all her life cycles, then the next few, each tagged with its life cycle.
+- Role chips at the top of Log, Progress and Learn: "All my roles" by default; tap a chip to narrow to one.
+- Log's big button only offers entry types for life cycles she has on (a non-midwife founder never sees "log a birth").
+- Each life cycle has its own color and icon, used consistently on every screen.
+- Me holds the switches to turn life cycles on or off anytime. Precepting is unavailable while Apprenticing is on.
+
+### UX skeleton (five places only)
+- **Home:** where you are, what's next, one clear next step, warnings.
+- **Log:** one big button; a few taps to record an experience.
+- **Progress:** each phase as a fill-up view; what's missing and what's expiring.
+- **Learn:** study tied to what's been logged and where she's weak; also Bedside Tools.
+- **Me:** preceptors, certifications, documents, deadlines, settings.
+Every new feature must plug into one of these five. Do not add new top-level navigation.
+
+### Phase map
+1. **Spine (now):** logging by role; client codes with duplicate/twin handling; rules engine from the rules table; time warnings (3-year window on recent primaries, 2 to 10 year span); **back-entry of past experiences** (optional); export and backup.
+   - **Preceptor lookup:**
+     - Search the public NPPES NPI registry (taxonomies: 176B00000X Midwife, 175M00000X Midwife Lay, 367A00000X Advanced Practice Midwife). NPI does not prove licensure or credentials, and many community midwives have no NPI.
+     - Link out to NARM's public CPM directory (https://narm.org/verify-a-credential/) so the student can check credential status herself. Do NOT pull or scrape NARM's directory into the app without NARM's written permission. CPMs can opt out of that directory, so absence means nothing.
+     - "Can't find her? Add her": manual entry with name, credential type (CPM, CNM, CM, other licensed), credential number.
+     - Student attestation: "I verified she is a NARM Registered Preceptor" + date checked. Remind that sign-offs from an unregistered preceptor are invalid. NARM publishes no registered-preceptor list.
+     - One shared record per preceptor: when multiple students choose the same preceptor, they link to the same record (dedupe), so shared client codes and Phase 4 profile claiming work later.
+   - **Private preceptor evaluation journal** (lives in Me → Preceptors, under each preceptor):
+     - Short structured check-ins after experiences and each quarter (e.g. supervision present, sign-offs done at the time, treated with respect, agreement terms kept) plus free notes.
+     - Timestamped. Visible ONLY to the student. No client identifiers.
+     - Store a copy of her written preceptor-student work agreement alongside (NARM considers breaches of written work agreements).
+     - One-tap export of the full record.
+     - Guide to NARM's complaint process, including the 2-year deadline after the agreement ends. Source: https://narm.org/wp-content/uploads/2026/01/Preceptor-student-Accountability-Policy-Updated-12626.pdf
+2. **Applying:** accounts and sync; form generation (typed text overlaid onto NARM's non-fillable PDFs); per-preceptor signing checklist; signed page capture with count checks; application packet checklist for Certemy; post-submission deadline tracker; certification tracker (CPR/NRP expiry, cultural awareness within 3 years).
+3. **Learning layers:** study prompts triggered by logged experiences; skills map mirroring Form 201; practice exams with results by domain; readiness view; daily question and flashcards; practice documents builder.
+4. **Preceptor mode (Precepting life cycle):** invite-only; preceptor claims her profile (verified by email + credential number); shared client codes across her students; quarterly evaluation and work agreement templates; attended-versus-initialed view (NARM's quarterly evaluation compares clinicals attended with clinicals initialed on NARM forms).
+   - **Shared preceptor ratings** (built on the private journal):
+     - Structured questions only, no open reviews.
+     - Anonymous; displayed only after a preceptor reaches a minimum number of evaluations.
+     - Collected only after the student's time with that preceptor has ended (prevents identification and retaliation).
+     - Moderated before display.
+     - Legal review (defamation risk) required before launch.
+   - Explore a data partnership with NARM for live Registered Preceptor status.
+5. **After certification:** state licensure navigator; recertification tracker (30 contact hours / 3 years by category, 5 peer review hours); CEU and peer review logging; handoff to practicing-midwife tools.
+
+### Monetization (proposal, not final)
+- Free: tracker, back-entry, progress, core rule warnings, Bedside Tools.
+- Student Pro subscription (~$15/month): learning layers, readiness, deadline and certification tracking, sync.
+- One-time purchases: application packet builder per phase submission; practice exams ($69 each); practice documents suite.
+- Open decision for Phase 2: whether Skool Standard membership includes Student Pro.
+
+### Bedside Tools (reference only)
+- Lives inside Learn. Free. Acquisition hook.
+- **No patient identifiers of any kind, not even client codes. Nothing is saved.** Calculate on screen, optionally copy chart-ready text, then clear. Works offline.
+- Guide first ("how to assess this"), score second, chart-ready text third. Community-birth framing (what the result means at home or in a birth center, when it points to consult or transfer).
+- Candidate tools: due date / gestational age, fundal height vs GA, BMI and weight gain, BP/preeclampsia reference, lab reference ranges, Rh immune globulin timing, Bishop score, Edinburgh (EPDS), contraction timer, intermittent auscultation guide, labor progress reference, blood loss estimation, drill timers (shoulder dystocia, PPH, newborn resuscitation timing; link out to AAP NRP, do not reproduce it), APGAR, Ballard, Silverman-Andersen, newborn exam checklist, weight loss %, jaundice guidance (AAP 2022; link out or license), CCHD screening walkthrough, LATCH, postpartum assessment guide.
+- Every formula, cutoff and scale must be verified against its source before building. Check licensing per tool. Check FDA clinical decision support guidance before public launch.
+- Not connected to the tracker for now.
+
+### Later avatars (parked)
+- Build order stays students first. Preceptor, practicing midwife and founder features come later, but the data model must already allow all eight life cycles to be on at once.
+- CNM/CM pathway: certifying body is AMCB (not NARM). School programs already track clinicals (e.g. Typhon), so the tracker does not port well; open lanes are AMCB exam prep and a CNM-to-community-birth bridge.
+- Parking lot: AI study companion; UK/Australia/NZ versions; apprenticeship/job matching only if it rides existing habits; community stays in Skool, not the app.
+
+## Rules engine test scenarios (DRAFT: Tiney to review before use)
+Build these as automated tests. Each must pass before any new screens are built. If a scenario and the rules table disagree, stop and ask Tiney.
+
+1. **Twins, student primary:** one PUS birth with twins, student does both newborn exams as primary → +1 PUS birth, +2 PUS newborn exams.
+2. **Preceptor catches:** birth logged as primary but preceptor caught the baby → counts as an AUS birth, not PUS; show a note explaining why.
+3. **Too early for primary:** 17 AUS births logged, then a PUS birth → warning; PUS birth not counted until 18 AUS births exist.
+4. **Threshold met:** 18 AUS births, then a PUS birth → counts; Phase 2 still shows incomplete until 20 AUS births.
+5. **Category sequencing:** a PUS prenatal logged before the AUS prenatal requirement (25, including 3 initial) is complete → not counted as PUS yet; explain why.
+6. **Primary exams before primary births:** AUS newborn exams complete (20), then a PUS newborn exam with no PUS births yet → counts.
+7. **Recent-primary window:** a PUS birth dated more than 3 years before the planned Phase 3 submission date → still counts toward the 20 PUS births, but not toward "10 within 3 years." Planned submission date defaults to today and is editable.
+8. **COC trimester rule:** 5 prenatals all in one trimester + birth + newborn exam + 2 postpartums → not full COC.
+9. **COC postpartum rule:** 5 prenatals across 2 trimesters + birth + newborn exam + 1 postpartum → not full COC (needs 2).
+10. **Postpartum timing:** visit at 20 hours after birth → not a postpartum visit; at 25 hours → counts.
+11. **Newborn exam timing:** exam at 14 hours after birth → does not count as a newborn exam; at 10 hours → counts.
+12. **Client exclusion:** birth where the preceptor (or student) is the client → excluded with explanation.
+13. **Phase 1 hospital rule:** 10 observed births with only 1 planned hospital birth → Phase 1 incomplete. An intrapartum transport does not count toward the hospital requirement; a planned hospital birth after antepartum referral does.
+14. **Code reuse:** same client, second pregnancy, same code → warning; a new code is required for each subsequent birth.
+15. **Unregistered preceptor:** experiences signed under a preceptor not confirmed as NARM-registered at the time → flagged as invalid.
+16. **Clinical span:** earliest Phase 1–3 clinical to latest spans under 2 years → flag that a written explanation is required; over 10 years → older clinicals fall outside the window.
+17. **Home birth minimum:** 4 home births across all roles → requirement unmet; 5 → met.
+18. **Split initial prenatal:** initial prenatal (intake, history, physical) spread across two early visits → counts as one initial prenatal exam.
+
+## Next task
+1. Read the whole file.
+2. Turn the rules table into a single rules config if it isn't one already.
+3. Build the test scenarios above as automated tests and run them. Show me which pass and which fail, in plain language, before fixing anything.
