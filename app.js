@@ -277,7 +277,6 @@ const NEXT_STEP_TEXT = {
 // ---------- Quarterly evaluation meeting (Tiney, Dec 8 2026) ----------
 // Due 3 months after she added the preceptor, then 3 months after each meeting. "We met" on Home and
 // "We went over these today" (Form 201 review on Progress) both count as the meeting (settings.f201Meetings).
-function addMonths(d, n) { const x = new Date(d + "T12:00:00Z"); x.setUTCMonth(x.getUTCMonth() + n); return x.toISOString().slice(0, 10); }
 function quarterlyInfo(p) {
   const met = (loadSettings().f201Meetings || {})[p.id];
   const since = met || (p.createdAt || "").slice(0, 10) || today();
@@ -700,6 +699,14 @@ function renderProgress() {
     }
     html += `</details>`;
   }
+  const allForms = "All NARM forms";
+  html += `<details class="domain" data-group="${allForms}" ${phasesOpen.has(allForms) ? "open" : ""}><summary>${allForms}</summary>
+    <p class="muted">Blank forms to print. The forms the app fills in are inside each phase above.</p>
+    <ul class="plain">${R.blankForms.map(f => `<li><a href="${esc(f.file)}" target="_blank" rel="noopener">${esc(f.title)}: ${esc(f.name)} ›</a></li>`).join("")}</ul>
+    <button class="primary" id="print-all" style="width:100%;margin-top:12px">Print every form (one PDF)</button>
+    <p class="error" id="print-all-error" hidden></p>
+    <p class="muted">Every NARM form in one file: ${R.printAllOrder.map(id => (R.forms[id] || R.blankForms.find(f => f.id === id)).title.replace("Form ", "")).join(", ")}. The forms the app fills in use what you picked on each form's screen (or the first ones in date order if you haven't picked).</p>
+  </details>`;
   html += `</div>` + f201CardHtml();
   view.innerHTML = html + disclaimer();
   view.querySelectorAll("#phases > details").forEach(d => d.ontoggle = () => {
@@ -708,6 +715,34 @@ function renderProgress() {
   wireF201(document.getElementById("f201"));
   document.getElementById("f201-review").onclick = () => { progState = { step: "review" }; renderProgress(); window.scrollTo(0, 0); };
   view.querySelectorAll("[data-form]").forEach(b => b.onclick = () => { progState = { step: "form", formId: b.dataset.form }; renderProgress(); window.scrollTo(0, 0); });
+  document.getElementById("print-all").onclick = async e => {
+    const btn = e.currentTarget, err = document.getElementById("print-all-error");
+    btn.disabled = true; btn.textContent = "Making your forms…"; err.hidden = true;
+    try { downloadPdf(await allFormsPdf(), `NARM-forms-${today()}.pdf`); }
+    catch (ex) { err.textContent = "Sorry, the forms couldn't be made. Please try again."; err.hidden = false; }
+    btn.disabled = false; btn.textContent = "Print every form (one PDF)";
+  };
+}
+
+// Every NARM form in one PDF: filled forms with her picks, then the blank ones.
+async function allFormsPdf() {
+  const { PDFDocument } = await loadPdfLib();
+  const out = await PDFDocument.create();
+  for (const id of R.printAllOrder) {
+    let bytes;
+    if (R.forms[id]) { const P = formPicks(id); bytes = await fillForm(id, P.rows, P.detailRecs); }
+    else bytes = await (await fetch(R.blankForms.find(f => f.id === id).file)).arrayBuffer();
+    const doc = await PDFDocument.load(bytes, { ignoreEncryption: true });
+    (await out.copyPages(doc, doc.getPageIndices())).forEach(pg => out.addPage(pg));
+  }
+  return out.save();
+}
+function downloadPdf(bytes, name) {
+  const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+  const a = document.createElement("a");
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 
 // ---------- FORM GENERATION: NARM forms filled from her logs ----------
@@ -860,15 +895,36 @@ function pickerLine(formId, t, rec) {
   return bits.join(" · ");
 }
 
-function renderFormPicker(formId) {
-  const F = R.forms[formId];
-  if (!progState.picked) progState.picked = {};
+// What goes on a form: her saved picks (settings.formPicks), or the first eligible ones in date order.
+// Saved so "Print every form" uses the same picks she made on each form's screen.
+function formPicks(formId) {
+  const F = R.forms[formId], saved = (loadSettings().formPicks || {})[formId] || {};
   const tables = F.tables.map(t => {
     let items = formCandidates(t.from, t.exclude);
     if (t.after) items = items.filter(b => !b.outside).slice(t.after);   // e.g. Phase 4: Primary births after the first 20
-    if (!progState.picked[t.key]) progState.picked[t.key] = new Set(items.filter(b => !b.outside).slice(0, t.rows).map(b => b.rec.id));
-    return { t, items, picked: progState.picked[t.key] };
+    const ok = items.filter(b => !b.outside).map(b => b.rec.id);
+    const picked = new Set(saved[t.key] ? saved[t.key].filter(id => ok.includes(id)).slice(0, t.rows) : ok.slice(0, t.rows));
+    return { t, items, picked };
   });
+  const rows = Object.fromEntries(tables.map(({ t, items, picked }) => [t.key, items.filter(b => picked.has(b.rec.id) && !b.outside)]));
+  let onPage1 = [], detail = new Set(), detailRecs = [];
+  if (F.details) {
+    onPage1 = rows[tables[0].t.key].map(b => b.rec);
+    const ids = onPage1.map(r => r.id);
+    detail = new Set(saved._detail ? saved._detail.filter(id => ids.includes(id)).slice(0, F.details.count) : ids.slice(0, F.details.count));
+    detailRecs = onPage1.filter(r => detail.has(r.id));
+  }
+  return { tables, rows, onPage1, detail, detailRecs };
+}
+function saveFormPicks(formId, tables, detail) {
+  const st = loadSettings();
+  st.formPicks = { ...(st.formPicks || {}), [formId]: { ...Object.fromEntries(tables.map(x => [x.t.key, [...x.picked]])), ...(detail ? { _detail: [...detail] } : {}) } };
+  saveSettings(st);
+}
+
+function renderFormPicker(formId) {
+  const F = R.forms[formId];
+  const P = formPicks(formId), tables = P.tables;
   let html = `<button class="back" id="back">‹ Back</button><h1>Fill ${esc(F.title)}</h1>
     <div class="card"><p>NARM's ${esc(F.name)} form (${esc(F.version)}). ${F.summary ? "Every birth you've logged, in any role, is counted." : "Pick what goes on it; everything is listed in date order."}</p></div>`;
   if (F.summary) {
@@ -900,13 +956,8 @@ function renderFormPicker(formId) {
     }
     html += `</div>`;
   }
-  let detailRecs = [];
   if (F.details) {
-    const D = F.details, onPage1 = tables[0].items.filter(b => tables[0].picked.has(b.rec.id) && !b.outside).map(b => b.rec);
-    if (!progState.detail) progState.detail = new Set(onPage1.slice(0, D.count).map(r => r.id));
-    const det = progState.detail;
-    [...det].forEach(id => { if (!onPage1.some(r => r.id === id)) det.delete(id); });
-    detailRecs = onPage1.filter(r => det.has(r.id));
+    const D = F.details, onPage1 = P.onPage1, det = P.detail;
     const full = det.size >= D.count;
     html += `<div class="card"><h2>${esc(D.label)}</h2><p class="muted">Pick ${D.count} of the births above for the chart details. ${det.size} picked.</p>`;
     if (!onPage1.length) html += `<p class="muted">Pick births above first.</p>`;
@@ -921,25 +972,21 @@ function renderFormPicker(formId) {
   view.innerHTML = html + disclaimer();
   document.getElementById("back").onclick = () => { progState = { step: "home" }; renderProgress(); };
   view.querySelectorAll("[data-pick]").forEach(c => c.onchange = () => {
-    const set = progState.picked[c.dataset.table];
+    const set = tables.find(x => x.t.key === c.dataset.table).picked;
     if (c.checked) set.add(c.dataset.pick); else set.delete(c.dataset.pick);
+    saveFormPicks(formId, tables, F.details && P.detail);
     const y = window.scrollY; renderFormPicker(formId); window.scrollTo(0, y);
   });
   view.querySelectorAll("[data-detail]").forEach(c => c.onchange = () => {
-    if (c.checked) progState.detail.add(c.dataset.detail); else progState.detail.delete(c.dataset.detail);
+    if (c.checked) P.detail.add(c.dataset.detail); else P.detail.delete(c.dataset.detail);
+    saveFormPicks(formId, tables, P.detail);
     const y = window.scrollY; renderFormPicker(formId); window.scrollTo(0, y);
   });
   document.getElementById("make-form").onclick = async e => {
     const btn = e.currentTarget, err = document.getElementById("form-error");
     btn.disabled = true; btn.textContent = "Making your form…"; err.hidden = true;
     try {
-      const rows = Object.fromEntries(tables.map(({ t, items, picked }) => [t.key, items.filter(b => picked.has(b.rec.id) && !b.outside)]));
-      const bytes = await fillForm(formId, rows, detailRecs);
-      const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
-      const a = document.createElement("a");
-      a.href = url; a.download = `Form${formId}-filled-${today()}.pdf`;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      downloadPdf(await fillForm(formId, P.rows, P.detailRecs), `Form${formId}-filled-${today()}.pdf`);
     } catch (ex) {
       err.textContent = "Sorry, the form couldn't be made. Please try again.";
       err.hidden = false;
