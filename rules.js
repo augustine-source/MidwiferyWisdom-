@@ -80,6 +80,15 @@ const PEP_RULES = {
       { value: "CM",    label: "CM" },
       { value: "other", label: "Other licensed maternity care provider" }
     ],
+    // Phase 1 births: what she was there as. Fills "Brief description of observer's role" on NARM Form 110 (Tiney, Dec 8 2026)
+    observerCapacity: [
+      { value: "observer",          label: "Observer" },
+      { value: "doula",             label: "Doula" },
+      { value: "family",            label: "Family member" },
+      { value: "friend",            label: "Friend" },
+      { value: "beginning-student", label: "Beginning student" },
+      { value: "other",             label: "Other" }
+    ],
     // Study or simulation entries date Form 201 items only; they never count toward NARM's birth or visit numbers
     studyType: [
       { value: "study",      label: "Study / discussion" },

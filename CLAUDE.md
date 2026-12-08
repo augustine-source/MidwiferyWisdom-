@@ -63,6 +63,7 @@ Design every early decision so step 4 can be added later without restructuring d
 - The student's own birth can't count.
 - Births are listed in chronological order and can't appear on any other phase's form.
 - Form 110 can be submitted before or along with Phase 2 or 3.
+- Phase 1 birth log asks "You were there as": Observer, Doula, Family member, Friend, Beginning student, or Other (a few typed words). Fills Form 110's "Brief description of observer's role" (Tiney, Dec 8 2026). Logs saved before this have no answer.
 - Source: https://narm.org/pdffiles/AppForms/Phase1-ObservedBirths.pdf (the Candidate Information Bulletin link https://narm.org/pdffiles/CIB.pdf now redirects).
 
 ### Phase 3 birth sub-requirements (of the 20 primary births)

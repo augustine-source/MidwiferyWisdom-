@@ -136,6 +136,9 @@ const KINDS = {
       { name: "date", type: "date", label: "Date of birth" },
       { name: "clientCode", type: "code", label: "Client code" },
       { name: "role", type: "radio", label: "Your role", options: R.options.role },
+      { name: "observerCapacity", type: "radio", label: "You were there as", options: R.options.observerCapacity, show: v => v.role === "observer" },
+      { name: "observerOther", type: "text", label: "Describe your role", hint: "A few words", maxlength: 40,
+        show: v => v.role === "observer" && v.observerCapacity === "other" },
       { name: "preceptorId", type: "preceptor", label: "Preceptor", optional: true, show: v => v.role === "assistant" || v.role === "primary" },
       { name: "caughtBy", type: "radio", label: "Who caught the baby?", options: R.options.caughtBy, show: v => v.role === "primary" },
       { name: "intendedSetting", type: "radio", label: "Where was the birth planned?", options: R.options.intendedSetting },
@@ -389,6 +392,7 @@ function fieldHtml(f) {
   if (f.type === "date") inner = `<input type="date" name="date" max="${today()}" value="${today()}">`;
   if (f.type === "code") inner = `<input type="text" name="clientCode" list="codes" autocomplete="off" autocapitalize="characters">
       <datalist id="codes">${[...new Set(clinicalLogs().map(r => E.normalise(r.clientCode)))].map(c => `<option value="${esc(c)}">`).join("")}</datalist>`;
+  if (f.type === "text") inner = `<input type="text" name="${f.name}" maxlength="${f.maxlength || 60}" autocomplete="off">`;
   if (f.type === "number") inner = `<input type="number" inputmode="numeric" name="${f.name}" min="${f.min}" max="${f.max}">`;
   if (f.type === "preceptor") {
     const ps = loadPreceptors();
@@ -490,6 +494,8 @@ function buildRecord(kind, v, visible) {
   const base = { id: newId(), kind, date: v.date, clientCode: E.normalise(v.clientCode), role: v.role,
     preceptorId: shown("preceptorId") ? (v.preceptorId || null) : null, rulesVersion: R.version, createdAt: new Date().toISOString() };
   if (kind === "birth") return { ...base,
+    observerCapacity: shown("observerCapacity") ? v.observerCapacity : null,
+    observerOther: shown("observerOther") ? String(v.observerOther).trim() : null,
     caughtBy: shown("caughtBy") ? v.caughtBy : null,
     intendedSetting: v.intendedSetting,
     gaveBirthWhereIntended: v.gaveBirthWhereIntended === "yes",
