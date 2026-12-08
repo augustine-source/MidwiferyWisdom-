@@ -550,9 +550,12 @@ function renderProgress() {
 
   let html = `<h1>Progress</h1><div class="card" id="phases">`;
   for (const g of PROGRESS_GROUPS) {
-    const doneN = g.ids.filter(([id]) => (s.progress[id] || 0) >= reqs[id].target).length;
+    // The clinical span counts as one more item to complete: done when it sits within NARM's 2 to 10 years
+    const spanOk = g.span && s.span.earliest && s.span.years >= R.clinicalSpan.minYears && s.span.years <= R.clinicalSpan.maxYears;
+    const doneN = g.ids.filter(([id]) => (s.progress[id] || 0) >= reqs[id].target).length + (spanOk ? 1 : 0);
+    const totalN = g.ids.length + (g.span ? 1 : 0);
     html += `<details class="domain" data-group="${esc(g.title)}" ${phasesOpen.has(g.title) ? "open" : ""}>
-      <summary>${esc(g.title)}<span class="f-count">${doneN} of ${g.ids.length} complete</span></summary>${g.ids.map(bar).join("")}`;
+      <summary>${esc(g.title)}<span class="f-count">${doneN} of ${totalN} complete</span></summary>${g.ids.map(bar).join("")}`;
     if (g.phase3) {
       // The planned Phase 3 submission date is set in the Applying stage (not built yet); until then "within 3 years" uses today.
       if (expiring) html += block("check", "Expiring soon", `${expiring} of your recent Primary birth${expiring === 1 ? "" : "s"} will pass 3 years old within 6 months.`);
