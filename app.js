@@ -19,6 +19,41 @@ function saveSettings(s) { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s))
 const PRECEPTORS_KEY = "mwa:v1:preceptors";
 function loadPreceptors() { try { return JSON.parse(localStorage.getItem(PRECEPTORS_KEY)) || []; } catch { return []; } }
 function savePreceptors(list) { localStorage.setItem(PRECEPTORS_KEY, JSON.stringify(list)); }
+const CERTS_KEY = "mwa:v1:certifications";   // [{ id, label (own items only), custom, trainedOn, expiresOn, photo }]
+function loadCerts() { try { return JSON.parse(localStorage.getItem(CERTS_KEY)) || []; } catch { return []; } }
+function saveCerts(list) { localStorage.setItem(CERTS_KEY, JSON.stringify(list)); }
+// The 17 starting items plus her own, with whatever she has saved for each
+function allCerts() {
+  const saved = loadCerts();
+  const byId = Object.fromEntries(saved.map(c => [c.id, c]));
+  return [
+    ...R.certifications.items.map(it => ({ ...it, ...(byId[it.id] || {}), label: it.label, note: it.note, custom: false })),
+    ...saved.filter(c => c.custom)
+  ];
+}
+function addDays(date, n) { const d = new Date(date + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+function certStatus(c) {
+  if (!c.expiresOn) return null;
+  if (c.expiresOn < today()) return { cls: "no", text: R.certifications.expiredMessage };
+  if (c.expiresOn <= addDays(today(), R.certifications.reminderDays)) return { cls: "check", text: R.certifications.expiringMessage };
+  return null;
+}
+function certAttention() {
+  const out = [];
+  const certs = allCerts();
+  certs.forEach(c => {
+    const st = certStatus(c);
+    if (st) out.push({ cls: st.cls, where: `${c.label} · ${st.cls === "no" ? "expired" : "expires"} ${c.expiresOn}`, text: st.text });
+  });
+  out.sort((a, b) => (a.cls === "no" ? 0 : 1) - (b.cls === "no" ? 0 : 1));   // expired first
+  const submission = loadSettings().plannedSubmissionDate || today();
+  R.certifications.withinYears.forEach(w => {
+    const c = certs.find(x => x.id === w.id);
+    if (c && c.trainedOn && addDays(c.trainedOn, Math.round(w.years * 365.25)) < submission)
+      out.push({ cls: "check", where: `${c.label} · trained ${c.trainedOn}`, text: w.message });
+  });
+  return out;
+}
 const CHECKINS_KEY = "mwa:v1:checkins";
 function loadCheckins() { try { return JSON.parse(localStorage.getItem(CHECKINS_KEY)) || []; } catch { return []; } }
 function saveCheckins(list) { localStorage.setItem(CHECKINS_KEY, JSON.stringify(list)); }
@@ -131,7 +166,7 @@ const KINDS = {
 
 // ---------- Navigation ----------
 let logState = { step: "list" };   // list | choose | form | result
-let meState = { step: "home" };    // home | preceptor (detail) | preceptorForm | checkin
+let meState = { step: "home" };    // home | preceptor (detail) | preceptorForm | checkin | cert
 function route() {
   const tab = (location.hash || "#home").slice(1);
   document.querySelectorAll("nav.tabs a").forEach(a => {
@@ -180,6 +215,7 @@ function renderHome() {
     r.checks.forEach(m => attention.push({ date: rec.date, cls: "check", text: m, where }));
   }
   attention.sort((a, b) => b.date.localeCompare(a.date));
+  attention.unshift(...certAttention());
   // (Clinical span messages show on Progress, not here: early on every student is "under 2 years".)
 
   // Next step: first unmet requirement in the furthest phase she has logged
@@ -192,17 +228,17 @@ function renderHome() {
   }
 
   let html = `<h1>Midwifery Wisdom App</h1>`;
+  const snoozed = (loadSettings().attentionHiddenUntil || 0) > Date.now();
+  if (attention.length && !snoozed) {
+    const [first, ...rest] = attention;
+    html += `<div class="card swipe" id="attention"><h2>Needs your attention</h2>${block(first.cls, first.where, first.text)}
+      ${rest.length ? `<details><summary>${rest.length} more</summary>${rest.map(a => block(a.cls, a.where, a.text)).join("")}</details>` : ""}
+      <p class="muted swipe-hint">‹ Swipe left to hide for 24 hours</p></div>`;
+  }
   if (!list.length) {
     html += `<div class="card stack"><h2>Welcome</h2><p>Log each clinical experience as it happens. The app shows what it counts toward and warns you about NARM rule mistakes.</p>
       <a class="btn primary" href="#log">Log your first experience</a></div>`;
   } else {
-    const snoozed = (loadSettings().attentionHiddenUntil || 0) > Date.now();
-    if (attention.length && !snoozed) {
-      const [first, ...rest] = attention;
-      html += `<div class="card swipe" id="attention"><h2>Needs your attention</h2>${block(first.cls, first.where, first.text)}
-        ${rest.length ? `<details><summary>${rest.length} more</summary>${rest.map(a => block(a.cls, a.where, a.text)).join("")}</details>` : ""}
-        <p class="muted swipe-hint">‹ Swipe left to hide for 24 hours</p></div>`;
-    }
     html += `<div class="card stack"><h2>Next step</h2>`;
     if (next) html += `<p><strong>${esc(next.text)}.</strong><br><span class="muted">${esc(next.req.label)}: ${next.have} of ${next.req.target}</span></p>`;
     else html += `<p>Everything in Phase ${phase} is complete in your logs. Check Progress for the next phase.</p>`;
@@ -491,6 +527,7 @@ function renderMe() {
   if (meState.step === "preceptor") return renderPreceptorPage(meState.preceptorId);
   if (meState.step === "preceptorForm") return renderPreceptorForm(meState.editing);
   if (meState.step === "checkin") return renderCheckinForm();
+  if (meState.step === "cert") return renderCertForm(meState.certId);
   const ps = loadPreceptors();
   const logs = loadLogs();
   let html = `<h1>Me</h1><div class="card"><h2>Preceptors</h2>`;
@@ -505,14 +542,119 @@ function renderMe() {
       <span class="muted">${status} · ${n} log${n === 1 ? "" : "s"}${p.endedOn ? " · Ended" : ""}</span> <span class="edit-mark">Open ›</span></button></div>`;
   }).join("");
   html += `<button class="primary" id="add-preceptor" style="margin-top:12px">＋ Add a preceptor</button></div>
-    <div class="card"><p class="muted">Certifications, documents, deadlines and settings will live here too.</p></div>`;
+    ${certsCardHtml()}
+    <div class="card"><p class="muted">Documents, deadlines and settings will live here too.</p></div>`;
   html += backupCardHtml();
   view.innerHTML = html + disclaimer();
   wireBackupCard();
+  view.querySelectorAll("[data-cert]").forEach(b => b.onclick = () => { meState = { step: "cert", certId: b.dataset.cert }; renderMe(); });
+  document.getElementById("add-cert").onclick = () => { meState = { step: "cert", certId: null }; renderMe(); };
   document.getElementById("add-preceptor").onclick = () => { meState = { step: "preceptorForm" }; renderMe(); };
   view.querySelectorAll("[data-preceptor]").forEach(b => b.onclick = () => {
     meState = { step: "preceptor", preceptorId: b.dataset.preceptor }; renderMe();
   });
+}
+
+// ---------- Trainings and certifications ----------
+function certsCardHtml() {
+  const rows = allCerts().map(c => {
+    const st = certStatus(c);
+    const bits = [];
+    if (c.trainedOn) bits.push(`Trained ${esc(c.trainedOn)}`);
+    if (c.expiresOn) bits.push(st ? `<span style="color:var(--${st.cls === "no" ? "no" : "check"})">${st.cls === "no" ? "Expired" : "Expires"} ${esc(c.expiresOn)}</span>` : `Expires ${esc(c.expiresOn)}`);
+    if (c.photo) bits.push("📎");
+    return `<div class="log-item"><button class="log-open" data-cert="${esc(c.id)}">
+      <strong>${esc(c.label)}</strong><br><span class="muted">${bits.length ? bits.join(" · ") : "Not added yet"}</span>
+      <span class="edit-mark">Open ›</span></button></div>`;
+  }).join("");
+  return `<div class="card"><h2>Trainings and certifications</h2>
+    <p class="muted">Type the dates from your card or certificate. Home reminds you ${R.certifications.reminderDays} days before anything expires.</p>
+    ${rows}<button class="ghost" id="add-cert" style="width:100%;margin-top:12px">＋ Add your own</button></div>`;
+}
+
+function renderCertForm(id) {
+  const c = id ? allCerts().find(x => x.id === id) : { custom: true };
+  if (!c) { meState = { step: "home" }; return renderMe(); }
+  const goBack = () => { meState = { step: "home" }; renderMe(); };
+  view.innerHTML = `<button class="back" id="back">‹ Back</button>
+    <h1>${c.custom && !id ? "Add a training" : esc(c.label)}</h1>
+    ${c.note ? `<p class="hint">${esc(c.note)}</p>` : ""}
+    <form id="cert-form" class="card" novalidate>
+      <p class="error" id="form-error" hidden></p>
+      ${c.custom ? `<fieldset><label class="q" for="label">Name</label><input type="text" id="label" name="label" value="${esc(c.label || "")}" autocomplete="off"></fieldset>` : ""}
+      <fieldset><label class="q" for="trainedOn">Date trained <span class="hint">(optional)</span></label>
+        <input type="date" id="trainedOn" name="trainedOn" value="${esc(c.trainedOn || "")}"></fieldset>
+      <fieldset><label class="q" for="expiresOn">Expires on <span class="hint">(from your card; leave blank if it doesn't expire)</span></label>
+        <input type="date" id="expiresOn" name="expiresOn" value="${esc(c.expiresOn || "")}"></fieldset>
+      <fieldset><span class="q">Photo of card or certificate <span class="hint">(saved only on this phone)</span></span>
+        <div id="photo-area"></div></fieldset>
+      <button class="primary" type="submit">Save</button>
+      ${id ? `<button type="button" class="ghost" id="clear-cert" style="width:100%;margin-top:10px">${c.custom ? "Remove from my list" : "Clear dates and photo"}</button>` : ""}
+    </form>` + disclaimer();
+  document.getElementById("back").onclick = goBack;
+
+  // A new item gets its id now so a photo can be attached before saving
+  const certId = id || "own-" + crypto.randomUUID();
+  let pendingPhoto = c.photo || null;
+  const area = document.getElementById("photo-area");
+  const drawPhoto = () => {
+    area.innerHTML = pendingPhoto
+      ? `<p>📎 ${esc(pendingPhoto.fileName)} <span class="muted">(added ${esc(pendingPhoto.fileAddedOn)})</span></p>
+         <div class="chips row"><button type="button" class="ghost small" id="photo-open">Open</button><button type="button" class="ghost small" id="photo-remove">Remove</button></div>`
+      : `<label class="btn ghost" style="display:block">Attach a photo<input type="file" id="photo-file" accept="image/*,application/pdf" hidden></label>`;
+    const inp = document.getElementById("photo-file");
+    if (inp) inp.onchange = async e => {
+      const f = e.target.files[0]; if (!f) return;
+      await putFile("cert:" + certId, f);
+      pendingPhoto = { fileName: f.name, fileType: f.type, fileAddedOn: today() };
+      if (id) storeCert({ ...stripCert(c), photo: pendingPhoto });
+      drawPhoto();
+    };
+    const op = document.getElementById("photo-open");
+    if (op) op.onclick = async () => { const f = await getFile("cert:" + certId); if (f) window.open(URL.createObjectURL(f), "_blank"); };
+    const rm = document.getElementById("photo-remove");
+    if (rm) rm.onclick = async () => {
+      if (!confirm("Remove this photo from the app?")) return;
+      await deleteFile("cert:" + certId); pendingPhoto = null;
+      if (id) storeCert({ ...stripCert(c), photo: null });
+      drawPhoto();
+    };
+  };
+  drawPhoto();
+
+  document.getElementById("cert-form").onsubmit = e => {
+    e.preventDefault();
+    const err = document.getElementById("form-error");
+    const label = c.custom ? document.getElementById("label").value.trim() : undefined;
+    const trainedOn = document.getElementById("trainedOn").value || null;
+    const expiresOn = document.getElementById("expiresOn").value || null;
+    if (c.custom && !label) { err.textContent = "Please give this training a name."; err.hidden = false; return; }
+    if (trainedOn && expiresOn && expiresOn < trainedOn) { err.textContent = "The expiry date is before the training date. Please check your card."; err.hidden = false; return; }
+    storeCert({ id: certId, custom: !!c.custom, ...(c.custom ? { label } : {}), trainedOn, expiresOn, photo: pendingPhoto });
+    goBack();
+  };
+  const clr = document.getElementById("clear-cert");
+  if (clr) clr.onclick = async () => {
+    if (!confirm(c.custom ? `Remove "${c.label}" from your list, with its dates and photo?` : `Clear the dates and photo for ${c.label}?`)) return;
+    await deleteFile("cert:" + certId);
+    saveCerts(loadCerts().filter(x => x.id !== certId));
+    goBack();
+  };
+  // Leaving a new item without saving: drop any photo attached to it
+  if (!id) document.getElementById("back").onclick = async () => { await deleteFile("cert:" + certId); goBack(); };
+}
+function stripCert(c) {   // only what is stored, not the built-in label and note
+  const { note, ...rest } = c;
+  if (!c.custom) delete rest.label;
+  return rest;
+}
+function storeCert(rec) {
+  const list = loadCerts();
+  const i = list.findIndex(x => x.id === rec.id);
+  const now = new Date().toISOString();
+  if (i >= 0) list[i] = { ...list[i], ...rec, updatedAt: now };
+  else list.push({ ...rec, createdAt: now });
+  saveCerts(list);
 }
 
 // ---------- Backup and restore ----------
@@ -575,7 +717,7 @@ async function makeBackup() {
   settings.lastBackupOn = today();
   saveSettings(settings);
   const backup = { ...BACKUP_FORMAT, exportedAt: new Date().toISOString(),
-    data: { logs: loadLogs(), settings, preceptors: loadPreceptors(), checkins: loadCheckins() }, files };
+    data: { logs: loadLogs(), settings, preceptors: loadPreceptors(), checkins: loadCheckins(), certifications: loadCerts() }, files };
   const blob = new Blob([JSON.stringify(backup)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
@@ -589,6 +731,7 @@ async function restoreBackup(backup) {
   saveSettings(d.settings && typeof d.settings === "object" ? d.settings : {});
   savePreceptors(Array.isArray(d.preceptors) ? d.preceptors : []);
   saveCheckins(Array.isArray(d.checkins) ? d.checkins : []);
+  saveCerts(Array.isArray(d.certifications) ? d.certifications : []);
   await fileOp("readwrite", st => st.clear());
   for (const [key, f] of Object.entries(backup.files || {})) {
     const blob = await (await fetch(f.dataUrl)).blob();

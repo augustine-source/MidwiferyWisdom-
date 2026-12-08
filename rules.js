@@ -341,6 +341,40 @@ const PEP_RULES = {
   },
 
   // ---------- Shown on every screen ----------
+  // ---------- Trainings and certifications (Me → Certifications) ----------
+  // The student types dates from her own card or certificate; the app never works out an expiry.
+  certifications: {
+    reminderDays: 60,   // Home warns this many days before a card expires
+    items: [
+      { id: "doula", label: "Doula training" },
+      { id: "ehr", label: "EHR / charting systems" },
+      { id: "cultural", label: "Cultural competency / humility",
+        note: "NARM: a cultural awareness course or module is required within the last 3 years." },
+      { id: "cpr", label: "CPR / BLS",
+        note: "NARM: adult CPR must be current and include a hands-on part. Online-only does not count." },
+      { id: "nrp", label: "NRP (neonatal resuscitation)",
+        note: "NARM: neonatal resuscitation must be current and include a hands-on part. Online-only does not count." },
+      { id: "hipaa", label: "HIPAA" },
+      { id: "osha", label: "OSHA / bloodborne pathogens" },
+      { id: "iv", label: "IV / phlebotomy" },
+      { id: "suturing", label: "Suturing" },
+      { id: "lactation", label: "Lactation / breastfeeding" },
+      { id: "fetal-monitoring", label: "Fetal monitoring" },
+      { id: "pharmacology", label: "Pharmacology / meds" },
+      { id: "breech", label: "Breech" },
+      { id: "twins", label: "Twins" },
+      { id: "shoulder-dystocia", label: "Shoulder dystocia" },
+      { id: "hemorrhage", label: "Hemorrhage" },
+      { id: "billing", label: "Billing / coding" }
+    ],
+    expiringMessage: "Expires soon. Book a renewal class.",
+    expiredMessage: "Expired. Renew it before it's needed.",
+    withinYears: [
+      { id: "cultural", years: 3,
+        message: "Your cultural awareness course will be more than 3 years old by your planned submission date. NARM requires one within the last 3 years." }
+    ]
+  },
+
   disclaimer: "This app is a study and tracking companion. It is not affiliated with or endorsed by NARM, and it is not a midwifery education program. It does not sign or verify anything. Your preceptor must still wet-sign NARM's forms in black ink."
 };
 
