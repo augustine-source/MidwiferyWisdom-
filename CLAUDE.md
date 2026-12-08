@@ -261,8 +261,6 @@ Every new feature must plug into one of these five. Do not add new top-level nav
 
 - **Personal statistics are the core value ("the real gold").** Her own numbers and her own growth, including as she becomes primary. No NARM form or EHR gives this to a student. Every logged field should be designed so it can feed her personal stats (for her own knowledge and, if she chooses, for sharing on social media as aggregates).
 - **Training tracker and certification tracker: very important.** Lives in Me → Certifications, with initial training dates and recertification due dates/reminders. Items from the journal: doula training, EHR/charting systems, cultural competency/humility, CPR/BLS, NRP, HIPAA, OSHA/bloodborne pathogens, IV/phlebotomy, suturing, lactation/breastfeeding, fetal monitoring, pharmacology/meds, breech, twins, shoulder dystocia, hemorrhage, billing/coding. Before showing any "Required / Optional / Regional" labels per pathway, verify them against NARM and AMCB (the journal says "ACNM/ANCB"; the certifying body for CNM/CM is AMCB).
-  - **Decided (Tiney, Dec 2026):** starts with these 17 plus "Add your own". The student types the expiry date from her card (the app never works out an expiry). Home's "Needs your attention" warns 60 days before a card expires, and when it has expired. NARM notes appear in small text under CPR/BLS, NRP and cultural competency; Home warns if the cultural awareness course will be over 3 years old on her planned submission date. She can attach a photo of each card or certificate, stored only on her phone and included in her backup. No "Required / Optional / Regional" labels yet.
-  - **Changed (Tiney, Dec 2026):** the card is called "Trainings and continuing education" and sits first in Me (then Preceptors, then Backup). Each topic holds any number of trainings (e.g. two Breech trainings), each with one "Course, teacher or organization" box, date trained, expiry date and photo. Home only warns about a topic when her newest card in it is expiring or expired.
 - **Keep:** HIPAA guidance (onboarding), Welcome, Midwives Model of Care (the definition may be used in full with complete attribution to the Midwifery Task Force; do not use the logo), and a Resources page.
 - **Local resources directory (new):** a place for her to save local agency contacts she rarely uses (e.g. WIC office, CPS, other community numbers) so they're on her phone when needed. These are organizations, not clients.
 - **Reflection prompts:** the journal's three prompts, optional after a log entry.
@@ -303,6 +301,25 @@ Every new feature must plug into one of these five. Do not add new top-level nav
   - Parked idea: a verified preceptor e-initialing system for Form 201 (identity-checked, timestamped, audit trail) to propose to NARM later.
   - Source: https://narm.org/pdffiles/AppForms/Form201.pdf
 - **Notes / free text: the risky part.** Users may type names or identifying descriptions. Design to be decided with Tiney.
+
+## Me tab: Trainings & Continuing Ed (decided Dec 8 2026)
+- Logging is neutral: any training from any provider is logged the same way. What she learned (domain/topic) is kept separate from what it counts toward (optional credential tags: NARM Bridge Cat 1/2/3, CPM recert, state license, AMCB, IBCLC, etc.). Credential views are filtered views of those tags; credential rules live in the editable config table.
+- Layout: "Required certification" first: two fixed rows only, CPR/BLS (incl. maternal resuscitation) and NRP (Tiney: the only two universally required to practice). No add button there. Each row stores completion date and expiry date, with renewal reminders on Home, plus a photo upload for the card (front and back; camera or photo library). Photos are her own records: store them with her account (Supabase storage), not only on the phone, so they survive a cleared browser or new device. Then 12 tappable, expandable domains. Each domain shows its topics in parentheses, then the MWC courses for that domain, then an "Add a course" button (always last; shown directly under the heading when a domain has no MWC courses).
+- MWC course titles drop prefixes ("Core Midwifery:", "AP Midwifery:", "Birth Biz:") and subtitles. Labs are NOT listed (no CEUs). Placement:
+  1. Emergency skills: Preventing & Treating Hemorrhage; Emergency Breech Birth
+  2. Clinical skills: Suturing After Birth; FHT Monitoring
+  3. Pregnancy and prenatal care: Solving Iron Deficiency in Yourself and Your Clients
+  4. Labor and birth: Fetal Positioning; Physiological Induction & Augmentation; Midwives Say What?
+  5. Postpartum and newborn: The First 48 Hours; Advanced Evaluation of Breastfeeding & Oral Functioning
+  6. Perinatal mental health: none
+  7. Equity and justice: none
+  8. Nutrition, herbs and holistic care: Plant Medicine Midwife
+  9. Pharmacology: Pharmacology for Midwives
+  10. Reproductive and lifespan health: none
+  11. Professional practice: Defensive Charting Seminar; Defensive Charting Updates for 2025; Boundaries for Birth Workers; Midwife and the Machine; Policies, Procedures, Protocols and Guidelines for Midwives
+  12. Business and leadership: Start Right; Marketing for Midwives; Birth Business Club; Birth Center Incubator; How Midwives Make Money
+- Every course entry (MWC or added) has an upload for the completion certificate (photo or PDF), stored with her account like the card photos. This is her proof of CEU hours if a credentialing body audits her.
+- MWC courses: typing a course name suggests MWC courses first and pre-fills hours, domain and MEAC CEU status. Credential gaps can suggest matching courses (MWC listed first, labeled). Upsell is the Skool membership, never during birth logging. MEAC CEU eligibility for each credential is tagged "check with credentialing body" until confirmed.
 
 ## Ideas being explored (NOT decided; do not build yet)
 Items marked * are undecided.
