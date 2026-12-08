@@ -308,7 +308,8 @@ Every new feature must plug into one of these five. Do not add new top-level nav
     - "Anything new today?" after a log: items appear outside the drop-downs, so each shows the full heading chain in small text above, e.g. "Prenatal care › Baby's growth and wellbeing › Feels the baby for:" then "IV.D.8.a Baby's estimated weight".
   - **"Anything new today?" entry point (Tiney, Dec 8 2026):** a button on the "What this counts toward" screen after saving a log (not opened automatically), so the rule check is seen first.
   - **Built Dec 8 2026:** routine visit button, skill groups (tick a group to tick all its items; "See items" to untick), "Anything unusual?" with Complications and Common complaints (each shows only its own items, unticked; complaints also show "Also check" items), column switch (default from role), only undated items shown, saved dates link back to the log ("From your prenatal log" on Progress). Postpartum timing items are pre-ticked from days after birth: within 24 hours or days 1–2 → VI.B.1, 3–4 → VI.B.2, 5–14 → VI.B.3, 15–28 → VI.B.4, 29–42 → VI.B.5 (day ranges confirmed by Tiney, Dec 8 2026).
-  - Not built yet: reopening "Anything new today?" from an old log entry; the Knowledge → Skill cue on Home; the "since my last preceptor meeting" view; a study / simulation entry type.
+  - Reopening from an old log (Tiney, Dec 8 2026): a "Form 201 ›" link on each log in "Your logs" opens "Anything new today?" for that visit.
+  - Not built yet: the Knowledge → Skill cue on Home; the "since my last preceptor meeting" view; a study / simulation entry type.
   - Never store any part of a Social Security number (Form 201 asks for the last four digits).
   - Parked idea: a verified preceptor e-initialing system for Form 201 (identity-checked, timestamped, audit trail) to propose to NARM later.
   - Source: https://narm.org/pdffiles/AppForms/Form201.pdf

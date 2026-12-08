@@ -307,13 +307,15 @@ function renderLog() {
   if (logState.step === "f201") return renderF201Today();
 
   const list = loadLogs().slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
-  let html = `<h1>Log</h1><button class="primary" id="new-log">＋ Log an experience</button>
+  const note = logState.note; logState.note = null;
+  let html = `<h1>Log</h1>${note ? block("yes", "✓ Form 201", note) : ""}<button class="primary" id="new-log">＋ Log an experience</button>
     <div class="card" style="margin-top:16px"><h2>Your logs</h2>`;
   if (!list.length) html += `<p class="muted">Nothing logged yet.</p>`;
   html += list.map(r => `
     <div class="log-item">
-      <button class="log-open" data-edit="${esc(r.id)}"><strong>${esc(KINDS[r.kind] ? KINDS[r.kind].title : r.kind)} · ${esc(r.clientCode)}</strong><br>
+      <div class="log-main"><button class="log-open" data-edit="${esc(r.id)}"><strong>${esc(KINDS[r.kind] ? KINDS[r.kind].title : r.kind)} · ${esc(r.clientCode)}</strong><br>
         <span class="muted">${esc(r.date)} · ${esc(labelOf("role", r.role))}</span> <span class="edit-mark">Edit ›</span></button>
+        ${KINDS[r.kind] ? `<button class="link-btn" data-f201="${esc(r.id)}">Form 201 ›</button>` : ""}</div>
       <button class="ghost small" data-delete="${esc(r.id)}">Delete</button>
     </div>`).join("");
   html += `<p class="muted">Saved only on this phone, in this browser.</p></div>`;
@@ -323,6 +325,10 @@ function renderLog() {
   view.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => {
     const rec = loadLogs().find(r => r.id === b.dataset.edit);
     if (rec && KINDS[rec.kind]) { logState = { step: "form", kind: rec.kind, editing: rec }; renderLog(); }
+  });
+  view.querySelectorAll("[data-f201]").forEach(b => b.onclick = () => {
+    const rec = loadLogs().find(r => r.id === b.dataset.f201);
+    if (rec) { logState = { step: "f201", record: rec, col: f201DefaultCol(rec), from: "list" }; renderLog(); window.scrollTo(0, 0); }
   });
   view.querySelectorAll("[data-delete]").forEach(b => b.onclick = () => {
     if (!confirm("Delete this log from this phone?")) return;
@@ -491,7 +497,7 @@ function renderResult() {
     location.hash = "#me";
   };
   document.getElementById("f201-today").onclick = () => {
-    logState = { step: "f201", record: rec, col: R.form201Log.columnByRole[r.roleChange ? "assistant" : rec.role] || "k" };
+    logState = { step: "f201", record: rec, col: f201DefaultCol(rec) };
     renderLog();
   };
   document.getElementById("again").onclick = () => { logState = { step: "choose" }; renderLog(); };
@@ -562,6 +568,13 @@ function f201VisitTypes(rec) {
   return [rec.kind];
 }
 function f201BundleKey(rec) { return rec.kind === "prenatal" && rec.prenatalType === "initial" ? "initial" : rec.kind; }
+// Knowledge for Observer and Assistant, Skill for Primary (a birth the preceptor caught counts as Assistant)
+function f201DefaultCol(rec) {
+  const list = loadLogs(), mine = list.find(x => x.id === rec.id);
+  const r = mine && E.summarize(list, engineOptions()).results.get(mine);
+  const role = r && r.roleChange ? "assistant" : rec.role;
+  return R.form201Log.columnByRole[role] || "k";
+}
 function f201ByDayItem(rec) {
   if (rec.kind !== "postpartum") return null;
   const day = rec.within24Hours === "yes" ? 1 : Number(rec.daysAfterBirth);
@@ -635,7 +648,11 @@ function renderF201Today() {
   view.innerHTML = html + disclaimer();
 
   const keepScroll = () => { const y = window.scrollY; renderF201Today(); window.scrollTo(0, y); };
-  const backToResult = saved => { logState = { step: "result", record: rec, f201Saved: saved || logState.f201Saved }; renderLog(); window.scrollTo(0, 0); };
+  const backToResult = saved => {
+    if (st.from === "list") logState = { step: "list", note: saved ? `${saved} item${saved === 1 ? "" : "s"} dated from your ${KINDS[rec.kind].title.toLowerCase()} log of ${rec.date}.` : null };
+    else logState = { step: "result", record: rec, f201Saved: saved || logState.f201Saved };
+    renderLog(); window.scrollTo(0, 0);
+  };
   document.getElementById("back").onclick = () => backToResult();
   document.getElementById("f201-skip").onclick = () => backToResult();
   view.querySelectorAll('input[name="f201col"]').forEach(r => r.onchange = () => { st.col = r.value; st.sel = null; keepScroll(); });
