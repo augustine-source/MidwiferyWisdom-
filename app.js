@@ -304,6 +304,7 @@ function renderLog() {
   if (logState.step === "choose") return renderChoose();
   if (logState.step === "form") return renderForm(logState.kind, logState.editing);
   if (logState.step === "result") return renderResult();
+  if (logState.step === "f201") return renderF201Today();
 
   const list = loadLogs().slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
   let html = `<h1>Log</h1><button class="primary" id="new-log">＋ Log an experience</button>
@@ -477,14 +478,21 @@ function renderResult() {
   if (r.later.length) { html += `<div class="group-title">May also count later</div>`; r.later.forEach(m => html += block("info", "Once more is logged", m)); }
   const preceptor = rec.preceptorId && loadPreceptors().find(p => p.id === rec.preceptorId);
   const alreadyChecked = preceptor && loadCheckins().some(c => c.logId === rec.id);
+  const dated = logState.f201Saved;
   html += `<div class="stack" style="margin-top:16px">
+    ${dated ? block("yes", "✓ Form 201", `${dated} item${dated === 1 ? "" : "s"} dated from this visit.`) : ""}
+    <button class="primary" id="f201-today">${dated ? "Date more Form 201 skills" : "Anything new today? Date your Form 201 skills"}</button>
     ${preceptor && !alreadyChecked ? `<button class="ghost" id="checkin" style="width:100%">Quick private check-in about ${esc(preceptor.name)}</button>` : ""}
-    <button class="primary" id="again">Log another</button>
+    <button class="ghost" id="again" style="width:100%">Log another</button>
     <button class="ghost" id="done" style="width:100%">Done</button></div></div>`;
   view.innerHTML = html + disclaimer();
   if (preceptor && !alreadyChecked) document.getElementById("checkin").onclick = () => {
     meState = { step: "checkin", preceptorId: preceptor.id, type: "experience", logId: rec.id, date: rec.date, returnTo: "log" };
     location.hash = "#me";
+  };
+  document.getElementById("f201-today").onclick = () => {
+    logState = { step: "f201", record: rec, col: R.form201Log.columnByRole[r.roleChange ? "assistant" : rec.role] || "k" };
+    renderLog();
   };
   document.getElementById("again").onclick = () => { logState = { step: "choose" }; renderLog(); };
   document.getElementById("done").onclick = () => { logState = { step: "list" }; renderLog(); };
@@ -545,6 +553,110 @@ function renderProgress() {
 }
 const phasesOpen = new Set();   // keeps phases open when she comes back to Progress
 
+// ---------- FORM 201: "Anything new today?" (after a log) ----------
+// Offers the Form 201 items that fit this visit and are not dated yet in the chosen column.
+// Ticked items get the visit's date and a link back to the log entry.
+const F201L = R.form201Log;
+function f201VisitTypes(rec) {
+  if (rec.kind === "prenatal") return rec.prenatalType === "initial" ? ["initial", "prenatal"] : ["prenatal"];
+  return [rec.kind];
+}
+function f201BundleKey(rec) { return rec.kind === "prenatal" && rec.prenatalType === "initial" ? "initial" : rec.kind; }
+function f201ByDayItem(rec) {
+  if (rec.kind !== "postpartum") return null;
+  const day = rec.within24Hours === "yes" ? 1 : Number(rec.daysAfterBirth);
+  const hit = F201L.postpartumDays.find(([a, b]) => day >= a && day <= b);
+  return hit ? hit[2] : null;
+}
+function f201Chain(id) {
+  const parts = [];
+  for (let p = F201.byId[id].parent; p; p = p.parent) parts.unshift(p.label);
+  return parts.join(" › ");
+}
+function renderF201Today() {
+  const st = logState, rec = st.record, col = st.col;
+  const colLabel = c => R.form201.columns.find(x => x.id === c).label;
+  const data = loadF201();
+  const isNew = id => !(data[id] && data[id][col]);
+  const types = f201VisitTypes(rec), bundle = f201BundleKey(rec);
+  const fits = F201L.groups.filter(g => g.types.some(t => types.includes(t)));
+  const dayItem = f201ByDayItem(rec);
+  if (!st.sel) { st.sel = new Set(dayItem && isNew(dayItem) ? [dayItem] : []); st.open = new Set(); st.picked = new Set(); }
+  const sel = st.sel;
+  const fresh = ids => ids.filter(isNew);
+  const skill = fits.filter(g => g.kind === "group" && fresh(g.items).length);
+  const unusual = fits.filter(g => (g.kind === "complication" || g.kind === "complaint") && fresh([...g.items, ...(g.also || []).flat()]).length);
+  const bundleGroups = skill.filter(g => (g.bundles || []).includes(bundle));
+  const bundleIds = [...new Set(bundleGroups.flatMap(g => fresh(g.items)))];
+  const allIn = ids => ids.length && ids.every(i => sel.has(i));
+
+  const itemRow = id => `<label class="f-pick"><input type="checkbox" data-item="${esc(id)}" ${sel.has(id) ? "checked" : ""}>
+    <span><span class="f-chain">${esc(f201Chain(id))}</span><span class="f-num">${esc(id)}${F201.byId[id].sim ? "*" : ""}</span> ${esc(F201.byId[id].label)}</span></label>`;
+  const itemsHtml = g => g.subs
+    ? g.subs.map(([name, ids]) => fresh(ids).length ? `<div class="f-sub">${esc(name)}</div>${fresh(ids).map(itemRow).join("")}` : "").join("")
+    : fresh(g.items).map(itemRow).join("");
+  const key = g => g.kind + ":" + g.name;
+
+  let html = `<button class="back" id="back">‹ Back</button><h1>Anything new today?</h1>
+    <div class="card"><p class="muted">${esc(KINDS[rec.kind].title)} · ${esc(rec.date)} · ${esc(rec.clientCode)} · ${esc(labelOf("role", rec.role))}</p>
+    <span class="q">Date these in the column</span>
+    <div class="chips row">${R.form201.columns.map(c => `<label><input type="radio" name="f201col" value="${c.id}" ${c.id === col ? "checked" : ""}><span>${esc(c.label)}</span></label>`).join("")}</div>
+    <p class="hint">Observer and Assistant visits usually go in Knowledge; Primary visits in Skill. Only items not yet dated in ${esc(colLabel(col))} are shown.</p></div>`;
+
+  if (dayItem && isNew(dayItem)) html += `<div class="card"><h2>Visit timing</h2>${itemRow(dayItem)}</div>`;
+  if (bundleIds.length) html += `<div class="card"><button class="${allIn(bundleIds) ? "primary" : "ghost"}" id="bundle" style="width:100%">
+      ${allIn(bundleIds) ? "✓ " : ""}${esc(F201L.bundles[bundle])} <span class="hint">(${bundleIds.length} items)</span></button>
+      <p class="hint" style="margin-top:8px">One tap ticks every routine group below. Open a group to untick items.</p></div>`;
+  if (skill.length) html += `<div class="card"><h2>What did you do?</h2>${skill.map((g, i) => {
+    const ids = fresh(g.items);
+    return `<div class="f-group"><label class="toggle"><input type="checkbox" data-group="${i}" ${allIn(ids) ? "checked" : ""}>
+      <span><strong>${esc(g.name)}</strong> <span class="hint">${ids.filter(x => sel.has(x)).length} of ${ids.length}</span></span></label>
+      <details data-key="${esc(key(g))}" ${st.open.has(key(g)) ? "open" : ""}><summary>See items</summary>${itemsHtml(g)}</details></div>`;
+  }).join("")}</div>`;
+  if (unusual.length) {
+    const part = (kind, title) => {
+      const list = unusual.filter(g => g.kind === kind);
+      if (!list.length) return "";
+      return `<details class="domain" data-key="${kind}s" ${st.open.has(kind + "s") ? "open" : ""}><summary>${title}<span class="f-count">${list.length} to choose from</span></summary>
+        ${list.map(g => {
+          const on = st.picked.has(key(g));
+          const also = [...new Set((g.also || []).flat())].filter(isNew).filter(x => !g.items.includes(x));
+          return `<div class="f-group"><label class="toggle"><input type="checkbox" data-pick="${esc(key(g))}" ${on ? "checked" : ""}><span>${esc(g.name)}</span></label>
+            ${on ? `<div class="f-picked">${fresh(g.items).map(itemRow).join("")}${also.length ? `<div class="f-sub">Also check</div>${also.map(itemRow).join("")}` : ""}</div>` : ""}</div>`;
+        }).join("")}</details>`;
+    };
+    html += `<div class="card"><h2>Anything unusual?</h2><p class="hint">Tick what came up, then tick the items you did.</p>
+      ${part("complication", "Complications")}${part("complaint", "Common complaints")}</div>`;
+  }
+  if (!dayItem && !bundleIds.length && !skill.length && !unusual.length)
+    html += `<div class="card"><p>Everything for this kind of visit is already dated in ${esc(colLabel(col))}.</p></div>`;
+  html += `<div class="stack"><button class="primary" id="f201-save" ${sel.size ? "" : "disabled"}>Save ${sel.size} date${sel.size === 1 ? "" : "s"}</button>
+    <button class="ghost" id="f201-skip" style="width:100%">Not now</button></div>`;
+  view.innerHTML = html + disclaimer();
+
+  const keepScroll = () => { const y = window.scrollY; renderF201Today(); window.scrollTo(0, y); };
+  const backToResult = saved => { logState = { step: "result", record: rec, f201Saved: saved || logState.f201Saved }; renderLog(); window.scrollTo(0, 0); };
+  document.getElementById("back").onclick = () => backToResult();
+  document.getElementById("f201-skip").onclick = () => backToResult();
+  view.querySelectorAll('input[name="f201col"]').forEach(r => r.onchange = () => { st.col = r.value; st.sel = null; keepScroll(); });
+  view.querySelectorAll("details[data-key]").forEach(d => d.ontoggle = () => { if (d.open) st.open.add(d.dataset.key); else st.open.delete(d.dataset.key); });
+  view.querySelectorAll("input[data-item]").forEach(b => b.onchange = () => { if (b.checked) sel.add(b.dataset.item); else sel.delete(b.dataset.item); keepScroll(); });
+  view.querySelectorAll("input[data-group]").forEach(b => b.onchange = () => {
+    const ids = fresh(skill[+b.dataset.group].items); ids.forEach(i => b.checked ? sel.add(i) : sel.delete(i)); keepScroll();
+  });
+  view.querySelectorAll("input[data-pick]").forEach(b => b.onchange = () => {
+    if (b.checked) st.picked.add(b.dataset.pick); else st.picked.delete(b.dataset.pick); keepScroll();
+  });
+  const bb = document.getElementById("bundle");
+  if (bb) bb.onclick = () => { const on = allIn(bundleIds); bundleIds.forEach(i => on ? sel.delete(i) : sel.add(i)); keepScroll(); };
+  document.getElementById("f201-save").onclick = () => {
+    const d = loadF201();
+    sel.forEach(id => { const e = d[id] || {}; e[col] = rec.date; e[col + "Log"] = rec.id; d[id] = e; });
+    saveF201(d);
+    backToResult(sel.size);
+  };
+}
+
 // ---------- FORM 201 (on Progress) ----------
 // Her own dates for each Form 201 item, in two columns: Knowledge and Skill.
 // Saved as { "IV.D.8.a": { k: "2026-12-08", s: "2027-01-15" } }.
@@ -578,7 +690,7 @@ function f201NodeHtml(n, data) {
     return `<div class="f-item" data-item="${esc(n.id)}">
       <div class="f-label"><span class="f-num">${esc(n.id)}${n.sim ? "*" : ""}</span> ${esc(n.label)}</div>
       <div class="f-dates">${R.form201.columns.map(c =>
-        `<label><span>${esc(c.label)}</span><input type="date" data-col="${c.id}" value="${esc(d[c.id] || "")}"></label>`).join("")}</div>
+        `<label><span>${esc(c.label)}</span><input type="date" data-col="${c.id}" value="${esc(d[c.id] || "")}">${f201From(d[c.id + "Log"])}</label>`).join("")}</div>
     </div>`;
   }
   const open = f201Open.has(n.id);
@@ -586,6 +698,12 @@ function f201NodeHtml(n, data) {
     <summary><span class="f-num">${esc(n.id)}</span> ${esc(n.label)}<span class="f-count" data-count="${esc(n.id)}">${f201Count(n, data)}</span></summary>
     <div class="f-kids">${open ? n.kids.map(k => f201NodeHtml(k, data)).join("") : ""}</div>
   </details>`;
+}
+// "From your Prenatal log", when the date came from "Anything new today?"
+function f201From(logId) {
+  if (!logId) return "";
+  const r = loadLogs().find(x => x.id === logId);
+  return r ? `<span class="f-from">From your ${esc(KINDS[r.kind].title.toLowerCase())} log</span>` : "";
 }
 function f201CardHtml() {
   const data = loadF201();
@@ -615,6 +733,8 @@ function wireF201(root) {
       const data = loadF201();
       const rec = data[id] || {};
       if (inp.value) rec[col] = inp.value; else delete rec[col];
+      delete rec[col + "Log"];   // typed by hand: no longer tied to a logged visit
+      const from = inp.closest("label").querySelector(".f-from"); if (from) from.remove();
       if (rec.k || rec.s) data[id] = rec; else delete data[id];
       saveF201(data);
       for (let p = F201.byId[id].parent; p; p = p.parent) {

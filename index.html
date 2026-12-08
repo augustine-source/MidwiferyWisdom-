@@ -98,6 +98,16 @@
   .f-dates { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8px; }
   .f-dates label > span { display: block; font-size: .8rem; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
   .f-dates input[type=date] { padding: 8px 6px; min-height: 44px; min-width: 0; width: 100%; box-sizing: border-box; font-size: .95rem; }
+  .f-pick { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--line); cursor: pointer; }
+  .f-pick input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--accent); flex: none; }
+  .f-chain { display: block; color: var(--muted); font-size: .8rem; margin-bottom: 2px; }
+  .f-sub { font-weight: 700; font-size: .9rem; margin: 14px 0 4px; }
+  .f-group { border-top: 1px solid var(--line); padding: 6px 0; }
+  .f-group:first-of-type { border-top: 0; }
+  .f-group details summary { font-size: .9rem; margin: 0 0 6px 32px; }
+  .f-picked { margin-left: 32px; }
+  .f-from { display: block; font-size: .75rem; color: var(--muted); margin-top: 4px; }
+  button[disabled] { opacity: .45; cursor: default; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -113,10 +123,10 @@
 </nav>
 
 <!-- VERSION: stamp-version.sh changes this on every save, so phones fetch the new files instead of old saved copies -->
-<script>window.APP_VERSION = "20261208044418";</script>
-<script src="rules.js?v=20261208044418"></script>
-<script src="engine.js?v=20261208044418"></script>
-<script src="app.js?v=20261208044418"></script>
+<script>window.APP_VERSION = "20261208050041";</script>
+<script src="rules.js?v=20261208050041"></script>
+<script src="engine.js?v=20261208050041"></script>
+<script src="app.js?v=20261208050041"></script>
 <script>
   // If this page is an old saved copy, load the newest version once.
   fetch("version.json?t=" + Date.now(), { cache: "no-store" })
