@@ -100,8 +100,23 @@
   <a href="#me"><span>◉</span>Me</a>
 </nav>
 
-<script src="rules.js"></script>
-<script src="engine.js"></script>
-<script src="app.js"></script>
+<!-- VERSION: stamp-version.sh changes this on every save, so phones fetch the new files instead of old saved copies -->
+<script>window.APP_VERSION = "20261208031417";</script>
+<script src="rules.js?v=20261208031417"></script>
+<script src="engine.js?v=20261208031417"></script>
+<script src="app.js?v=20261208031417"></script>
+<script>
+  // If this page is an old saved copy, load the newest version once.
+  fetch("version.json?t=" + Date.now(), { cache: "no-store" })
+    .then(r => r.json())
+    .then(j => {
+      if (!j.version || j.version === window.APP_VERSION) return;
+      const flag = "mwa-reloaded-" + j.version;
+      if (sessionStorage.getItem(flag)) return;   // never loop
+      sessionStorage.setItem(flag, "1");
+      location.replace(location.pathname + "?v=" + encodeURIComponent(j.version) + location.hash);
+    })
+    .catch(() => {});   // offline or opened from a file: keep going
+</script>
 </body>
 </html>

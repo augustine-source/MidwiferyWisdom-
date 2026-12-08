@@ -39,6 +39,7 @@ Design every early decision so step 4 can be added later without restructuring d
 - Code lives in a GitHub repository.
 - Host on Cloudflare Pages (free tier, commercial use allowed), auto-deploying from GitHub.
 - The app lives on Tiney's existing domain as a subdomain (planned: app.midwiferywisdom.com). No new domain purchase. Her site is believed to be on Wix; the subdomain is pointed to Cloudflare via DNS records in Wix (or at her domain host if the domain is only pointed to Wix).
+- **Before every commit, run `./stamp-version.sh`** (Dec 2026). It gives the version a new number in index.html and version.json so phones load the new files instead of old saved copies (GitHub Pages lets phones keep copies for up to 10 minutes). The page also checks version.json and reloads once if it is an old copy.
 - Walk Tiney through hosting setup step by step, in plain language, when Phase 1 is ready to test on her phone. Do not assume technical knowledge.
 8. **Get the data model right early.** Changing data structure after real users exist is the hardest kind of revision.
 
