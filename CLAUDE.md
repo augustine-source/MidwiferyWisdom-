@@ -408,4 +408,5 @@ Build these as automated tests. Each must pass before any new screens are built.
 - **Done:** all the NARM rules live in one file (rules.js), and the 23 test scenarios are built and passing. Run `node tests/scenarios.test.js` after any rule change.
 - **On hold (Tiney, Dec 8 2026):** password protection, pre-filling hours for MWC courses, the design for free-text notes, and checking the app's wording about NARM's complaint deadline against NARM's policy.
 - **Small item:** turn on the link to download the sample agreement once MWC's website page exists.
-- **Next big piece:** build order step 2, form generation. It hasn't started; Tiney decides when.
+- **Form generation (step 2):** Forms 110, 111, 112, 113, 102 and 200 are built. Still to come in step 2: photographing the signed pages back in and checking the counts match.
+- **Preceptor-side forms on hold until the Precepting life cycle is built (Tiney, Dec 8 2026):** Forms 202, 205a, 205b, the Quarterly Evaluation and 700. A logged-in preceptor should get these fully filled out, so they wait for that side of the app.
