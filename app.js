@@ -174,11 +174,13 @@ const KINDS = {
     title: "Newborn exam", icon: "◌",
     fields: [
       { name: "date", type: "date", label: "Date of exam" },
+      { name: "examTime", type: "time", label: "Time of exam" },
       { name: "clientCode", type: "code", label: "Client code" },
       { name: "role", type: "radio", label: "Your role", options: supervisedRoles },
       { name: "preceptorId", type: "preceptor", label: "Preceptor", optional: true, show: v => v.role === "assistant" || v.role === "primary" },
       { name: "assistTasks", type: "toggles", label: "What did you help with?", hint: "Tick any", options: R.options.assistTasks["newborn-exam"], show: v => v.role === "assistant" },
-      { name: "hoursAfterBirth", type: "number", label: "Hours after birth", min: 0, max: 200, hint: "A complete exam within 12 hours of birth counts" }
+      { name: "birthDate", type: "date", label: "Baby's birth date" },
+      { name: "birthTime", type: "time", label: "Baby's birth time", hint: "A complete exam within 12 hours of birth counts" }
     ]
   },
   postpartum: {
@@ -393,7 +395,8 @@ function renderChoose() {
 function fieldHtml(f) {
   const opt = o => `${esc(o.label)}${o.hint ? `<br><span class="hint">${esc(o.hint)}</span>` : ""}`;
   let inner = "";
-  if (f.type === "date") inner = `<input type="date" name="date" max="${today()}" value="${today()}">`;
+  if (f.type === "date") inner = `<input type="date" name="${f.name}" max="${today()}" value="${today()}">`;
+  if (f.type === "time") inner = `<input type="time" name="${f.name}">`;
   if (f.type === "code") inner = `<input type="text" name="clientCode" list="codes" autocomplete="off" autocapitalize="characters">
       <datalist id="codes">${[...new Set(clinicalLogs().map(r => E.normalise(r.clientCode)))].map(c => `<option value="${esc(c)}">`).join("")}</datalist>`;
   if (f.type === "text") inner = `<input type="text" name="${f.name}" maxlength="${f.maxlength || 60}" autocomplete="off">`;
@@ -467,6 +470,8 @@ function renderForm(kind, editing) {
     const missing = visible.filter(f => !f.optional && f.type !== "toggles" && (v[f.name] === undefined || String(v[f.name]).trim() === ""))
       .map(f => f.label.toLowerCase().replace(/\?$/, ""));
     if (v.date > today()) missing.push("a date that is not in the future");
+    if (kind === "newborn-exam" && v.birthDate && v.birthTime && v.examTime && hoursBetween(v.birthDate, v.birthTime, v.date, v.examTime) < 0)
+      missing.push("an exam date and time after the baby's birth");
     visible.filter(f => f.type === "number" && v[f.name] !== "" && v[f.name] !== undefined).forEach(f => {
       const n = Number(v[f.name]);
       if (!(n >= f.min && n <= f.max)) missing.push(`${f.label.toLowerCase()} between ${f.min} and ${f.max}`);
@@ -491,6 +496,12 @@ function renderForm(kind, editing) {
   });
 }
 
+// Hours from one date and time to another (newborn exams: birth to exam)
+function hoursBetween(d1, t1, d2, t2) {
+  if (!d1 || !t1 || !d2 || !t2) return null;
+  return Math.round((new Date(`${d2}T${t2}:00Z`) - new Date(`${d1}T${t1}:00Z`)) / 36e5 * 10) / 10;
+}
+
 // Turn form answers into a saved log. Codes only, never names.
 function buildRecord(kind, v, visible) {
   const shown = name => visible.some(f => f.name === name);
@@ -511,7 +522,8 @@ function buildRecord(kind, v, visible) {
     country: v.country, multiples: !!v.multiples, bornBeforeArrival: !!v.bornBeforeArrival,
     clientIsStudentOrPreceptor: !!v.clientIsStudentOrPreceptor };
   if (kind === "prenatal") return { ...base, prenatalType: v.prenatalType, gestationalWeeks: num("gestationalWeeks") };
-  if (kind === "newborn-exam") return { ...base, hoursAfterBirth: num("hoursAfterBirth") };
+  if (kind === "newborn-exam") return { ...base, examTime: v.examTime, birthDate: v.birthDate, birthTime: v.birthTime,
+    hoursAfterBirth: hoursBetween(v.birthDate, v.birthTime, v.date, v.examTime) };
   if (kind === "postpartum") return { ...base, within24Hours: v.within24Hours === "yes", daysAfterBirth: num("daysAfterBirth") };
   if (kind === "study") return { id: base.id, kind, date: v.date, studyType: v.studyType, preceptorId: v.preceptorId || null,
     rulesVersion: R.version, createdAt: base.createdAt };
