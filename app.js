@@ -216,6 +216,7 @@ const KINDS = {
 // ---------- Navigation ----------
 let logState = { step: "list" };   // list | choose | form | result
 let meState = { step: "home" };    // home | preceptor (detail) | preceptorForm | checkin | required | course
+let nextProgState = null;          // set before going to #progress to open a screen there
 function route() {
   if (!loadSettings().welcomedOn) return renderWelcome();
   const tab = (location.hash || "#home").slice(1);
@@ -227,7 +228,7 @@ function route() {
 }
 window.addEventListener("hashchange", () => {
   logState = { step: "list" };
-  progState = { step: "home" };
+  progState = nextProgState || { step: "home" }; nextProgState = null;
   if (!(location.hash === "#me" && meState.step === "checkin")) meState = { step: "home" };
   route();
 });
@@ -273,6 +274,49 @@ const NEXT_STEP_TEXT = {
   "community": "Attend a Primary birth at home or a birth center", "recent": "Keep your Primary births recent"
 };
 
+// ---------- Quarterly evaluation meeting (Tiney, Dec 8 2026) ----------
+// Due 3 months after she added the preceptor, then 3 months after each meeting. "We met" on Home and
+// "We went over these today" (Form 201 review on Progress) both count as the meeting (settings.f201Meetings).
+function addMonths(d, n) { const x = new Date(d + "T12:00:00Z"); x.setUTCMonth(x.getUTCMonth() + n); return x.toISOString().slice(0, 10); }
+function quarterlyInfo(p) {
+  const met = (loadSettings().f201Meetings || {})[p.id];
+  const since = met || (p.createdAt || "").slice(0, 10) || today();
+  return { met, since, due: addMonths(since, JOURNAL.quarterMonths) };
+}
+function quarterlyDue() {
+  return loadPreceptors().filter(p => !p.endedOn).map(p => ({ p, ...quarterlyInfo(p) })).filter(x => x.due <= today());
+}
+function markMet(preceptorId) {
+  const s2 = loadSettings(); s2.f201Meetings = { ...(s2.f201Meetings || {}), [preceptorId]: today() }; saveSettings(s2);
+}
+function startQuarterlyCheckin(preceptorId) {
+  meState = { step: "checkin", preceptorId, type: "quarterly", date: today(), returnTo: "preceptor" };
+  if (location.hash === "#me") renderMe(); else location.hash = "#me";
+}
+// After a meeting: offer her private quarterly check-in.
+const checkinOfferHtml = p => block("yes", "Meeting saved", `Your next quarterly evaluation with ${esc(p.name)} is due on ${esc(addMonths(today(), JOURNAL.quarterMonths))}.
+  Would you like to do your private quarterly check-in now?`) + `<div class="stack"><button class="primary" data-q-checkin="${esc(p.id)}">Start my check-in</button>
+  <button class="ghost" data-q-later style="width:100%">Not now</button></div>`;
+let homeCheckinOffer = null;   // preceptor id just marked "We met" on Home
+function quarterlyHtml() {
+  const due = quarterlyDue();
+  const offer = homeCheckinOffer && loadPreceptors().find(p => p.id === homeCheckinOffer);
+  if (!due.length && !offer) return "";
+  let html = `<div class="card stack"><h2>Quarterly evaluation</h2>`;
+  if (offer) html += checkinOfferHtml(offer);
+  html += due.map(({ p, met, since }) => `<div class="stack"><p><strong>Time for your quarterly evaluation with ${esc(p.name)}.</strong><br>
+      <span class="muted">Look over the skills you've done since ${met ? `your last meeting on ${esc(since)}` : `you added her on ${esc(since)}`}, then schedule a meeting with her.</span></p>
+      <button class="ghost" data-q-skills="${esc(p.id)}" style="width:100%">See skills to go over ›</button>
+      <button class="primary" data-q-met="${esc(p.id)}">We met</button></div>`).join("");
+  return html + `</div>`;
+}
+function wireQuarterly(rerender) {
+  view.querySelectorAll("[data-q-skills]").forEach(b => b.onclick = () => { nextProgState = { step: "review", who: b.dataset.qSkills }; location.hash = "#progress"; });
+  view.querySelectorAll("[data-q-met]").forEach(b => b.onclick = () => { markMet(b.dataset.qMet); homeCheckinOffer = b.dataset.qMet; rerender(); });
+  view.querySelectorAll("[data-q-checkin]").forEach(b => b.onclick = () => { homeCheckinOffer = null; startQuarterlyCheckin(b.dataset.qCheckin); });
+  view.querySelectorAll("[data-q-later]").forEach(b => b.onclick = () => { homeCheckinOffer = null; rerender(); });
+}
+
 function renderHome() {
   const list = clinicalLogs();
   const s = E.summarize(list, engineOptions());
@@ -316,8 +360,10 @@ function renderHome() {
     html += `<a class="btn primary" href="#log">Log an experience</a></div>`;
     html += `<p class="muted">${list.length} experience${list.length === 1 ? "" : "s"} logged on this phone.</p>`;
   }
+  html += quarterlyHtml();
   html += readyForSkillHtml();
   view.innerHTML = html + disclaimer();
+  wireQuarterly(renderHome);
   const card = document.getElementById("attention");
   if (card) enableSwipeToHide(card);
 }
@@ -1215,16 +1261,20 @@ function renderF201Review() {
       <div><span class="f-num">${esc(e.id)}${item.sim ? "*" : ""}</span> ${esc(item.label)}</div>
       <div class="hint">${esc(e.col.label)} · ${esc(e.date)}${e.log ? ` · from your ${esc(KINDS[e.log.kind].title.toLowerCase())} log` : ""}</div></div>`;
   }
+  const offerP = st.offer && ps.find(p => p.id === st.who);
+  if (offerP) html += `</div><div class="card">${checkinOfferHtml(offerP)}`;
   html += `</div><div class="stack"><button class="primary" id="met">We went over these today</button>
     ${last ? `<button class="ghost" id="show-all" style="width:100%">Show everything for ${esc(name)}</button>` : ""}</div>`;
   view.innerHTML = html + disclaimer();
 
   document.getElementById("back").onclick = () => { progState = { step: "home" }; renderProgress(); };
-  view.querySelectorAll('input[name="who"]').forEach(r => r.onchange = () => { st.who = r.value; renderF201Review(); });
+  view.querySelectorAll('input[name="who"]').forEach(r => r.onchange = () => { st.who = r.value; st.offer = false; renderF201Review(); });
   document.getElementById("met").onclick = () => {
-    const s2 = loadSettings(); s2.f201Meetings = { ...(s2.f201Meetings || {}), [st.who]: today() }; saveSettings(s2);
+    markMet(st.who); st.offer = st.who !== F201_NONE;
     renderF201Review(); window.scrollTo(0, 0);
   };
+  view.querySelectorAll("[data-q-checkin]").forEach(b => b.onclick = () => startQuarterlyCheckin(b.dataset.qCheckin));
+  view.querySelectorAll("[data-q-later]").forEach(b => b.onclick = () => { st.offer = false; renderF201Review(); });
   const all = document.getElementById("show-all");
   if (all) all.onclick = () => {
     if (!confirm(`Clear the last meeting date for ${name} and show everything?`)) return;
@@ -1762,7 +1812,8 @@ const JOURNAL = {
     { id: "safe",        text: "Do I feel safe raising concerns with her?",                   on: ["quarterly"] },
     { id: "fairEval",    text: "Is she giving me fair evaluations that match what I actually did?", on: ["quarterly"] }
   ],
-  quarterDays: 91,
+  quarterMonths: 3,
+  quarterlyFormUrl: "forms/narm-quarterly-evaluation-2021.pdf",
   sampleAgreementUrl: "",   // PLACEHOLDER: link to the sample agreement download on MWC's website (not built yet). While empty, the app shows "coming soon".
   accountabilityUrl: "https://info.narm.org/article/63-preceptor-student-accountability",
   policyUrl: "https://narm.org/wp-content/uploads/2026/01/Preceptor-student-Accountability-Policy-Updated-12626.pdf"
@@ -1804,12 +1855,14 @@ function renderPreceptorPage(id) {
         : `<input type="file" id="ag-file" accept="image/*,application/pdf">`}</fieldset>
     </div>
 
+    <div class="card stack"><h2>Quarterly evaluation</h2>
+      ${p.endedOn ? "" : (() => { const q = quarterlyInfo(p);
+        return `<p>${q.met ? `Last meeting: ${esc(q.met)}. ` : ""}Next one due: <strong>${esc(q.due)}</strong></p>`; })()}
+      <a href="${esc(JOURNAL.quarterlyFormUrl)}" target="_blank" rel="noopener">Print NARM's Quarterly Evaluation form (blank) ›</a></div>
+
     <div class="card"><h2>My private journal</h2>
       <p class="muted">Only you can see this. It stays on this phone.</p>
       <button class="primary" id="quarterly">Quarterly check-in</button>`;
-  const lastQ = checkins.find(c => c.type === "quarterly");
-  if (!p.endedOn && (!lastQ || (Date.now() - new Date(lastQ.date + "T12:00:00")) / 864e5 >= JOURNAL.quarterDays))
-    html += block("info", "Quarterly check-in due", lastQ ? `Your last one was on ${lastQ.date}.` : "You haven't done one yet.");
   if (!checkins.length) html += `<p class="muted">No check-ins yet. After you log an experience with her, you'll be offered a quick check-in.</p>`;
   html += checkins.map(c => {
     const t = tally(c);
