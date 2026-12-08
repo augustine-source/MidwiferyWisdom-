@@ -377,7 +377,10 @@ Build these as automated tests. Each must pass before any new screens are built.
 19. **15 with a prenatal, 5 COC:** 20 PUS births: 5 full COC, 10 with one PUS prenatal before the birth, 5 with none → 15 count toward "births with a PUS prenatal" and 5 toward COC. A prenatal on the same day as the birth is not "before".
 20. **Parent catches:** birth logged as primary and a parent caught the baby → still counts as a PUS birth; show a note that it counts only if the student was responsible for all elements of the delivery.
 
-## Next task
-1. Read the whole file.
-2. Turn the rules table into a single rules config if it isn't one already.
-3. Build the test scenarios above as automated tests and run them. Show me which pass and which fail, in plain language, before fixing anything.
+## Next task (updated Dec 8 2026)
+- **Done:** all the NARM rules live in one file (rules.js), and the 20 test scenarios are built and passing. Run `node tests/scenarios.test.js` after any rule change.
+- **On hold (Tiney, Dec 8 2026):** password protection, pre-filling hours for MWC courses, and the design for free-text notes.
+- **Small items:**
+  - Check that the app's wording about NARM's complaint deadline matches NARM's policy.
+  - Turn on the link to download the sample agreement once MWC's website page exists.
+- **Next big piece:** build order step 2, form generation. It hasn't started; Tiney decides when.
