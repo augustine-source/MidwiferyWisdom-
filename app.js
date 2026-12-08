@@ -581,7 +581,7 @@ const PROGRESS_GROUPS = [
   { title: "Phase 3 · Primary", form: "112", ids: [["p3-births"], ["p3-prenatal-before-labor", "sub"], ["p3-coc", "sub"], ["p3-community", "sub"], ["p3-recent", "sub"],
       ["p3-prenatals"], ["p3-initial-prenatals", "sub"], ["p3-newborn-exams"], ["p3-postpartums"]], phase3: true },
   { title: "Phase 4 · Primary", form: "113", ids: [["p4-births"]] },
-  { title: "Across all phases", ids: [["home-births"]], span: true }
+  { title: "Across all phases", form: "102", ids: [["home-births"]], span: true }
 ];
 
 function renderProgress() {
@@ -714,6 +714,29 @@ const FORM_CELLS = {
   }
 };
 
+// Form 102: every birth she logged, by the role it counts as and where the baby was born.
+function birthTotals() {
+  const s = E.summarize(clinicalLogs(), engineOptions());
+  const roles = ["observer", "assistant", "primary", "primaryUK"], cols = ["home", "birth-center", "hospital", "abroad"];
+  const grid = Object.fromEntries(roles.map(r => [r, Object.fromEntries(cols.map(c => [c, 0]))]));
+  const transports = Object.fromEntries(roles.map(r => [r, 0]));
+  const dates = [];
+  for (const [rec, r] of s.results) {
+    if (rec.kind !== "birth") continue;
+    const role = r.effectiveRole === "primary" ? "primary" : r.effectiveRole === "assistant" ? "assistant" : "observer";
+    let where = r.setting || rec.actualSetting || rec.intendedSetting;
+    if (!["home", "birth-center", "hospital"].includes(where)) where = rec.intendedSetting;
+    if (rec.country === "elsewhere") where = "abroad";
+    if (grid[role][where] === undefined) where = "home";
+    grid[role][where]++;
+    if (r.outcome === "intrapartum-transport") transports[role]++;
+    dates.push(rec.date);
+  }
+  dates.sort();
+  return { roles, cols, grid, transports, first: dates[0], last: dates[dates.length - 1],
+    rowTotal: r => cols.reduce((n, c) => n + grid[r][c], 0), total: roles.reduce((n, r) => n + cols.reduce((m, c) => m + grid[r][c], 0), 0) };
+}
+
 function pickerLine(formId, t, rec) {
   const site = v => labelOf("actualSetting", v);
   if (formId === "110") {
@@ -739,7 +762,15 @@ function renderFormPicker(formId) {
     return { t, items, picked: progState.picked[t.key] };
   });
   let html = `<button class="back" id="back">‹ Back</button><h1>Fill ${esc(F.title)}</h1>
-    <div class="card"><p>NARM's ${esc(F.name)} form (${esc(F.version)}). Pick what goes on it; everything is listed in date order.</p></div>`;
+    <div class="card"><p>NARM's ${esc(F.name)} form (${esc(F.version)}). ${F.summary ? "Every birth you've logged, in any role, is counted." : "Pick what goes on it; everything is listed in date order."}</p></div>`;
+  if (F.summary) {
+    const b = birthTotals(), lab = { observer: "Observed", assistant: "Assistant", primary: "Primary", primaryUK: "Primary (UK, CNM/CM only)" };
+    html += `<div class="card"><h2>Births by role and place</h2><table class="f102"><tr><th></th><th>Home</th><th>Birth center</th><th>Hospital</th><th>Out of country</th><th>Total</th></tr>
+      ${b.roles.map(r => `<tr><th>${lab[r]}</th>${b.cols.map(c => `<td>${b.grid[r][c]}</td>`).join("")}<td>${b.rowTotal(r)}</td></tr>`).join("")}
+      <tr><th colspan="5">All births attended</th><td>${b.total}</td></tr></table>
+      <p class="muted">Transports: ${b.transports.observer} observed, ${b.transports.assistant} as Assistant, ${b.transports.primary} as Primary.</p>
+      ${b.first ? `<p class="muted">From ${esc(b.first)} to ${esc(b.last)}.</p>` : ""}</div>`;
+  }
   for (const { t, items, picked } of tables) {
     const full = picked.size >= t.rows;
     html += `<div class="card"><h2>${esc(t.label)}</h2><p class="muted">Up to ${t.rows}. ${picked.size} picked.</p>`;
@@ -759,10 +790,10 @@ function renderFormPicker(formId) {
     }
     html += `</div>`;
   }
-  const any = tables.some(x => x.picked.size);
+  const any = F.summary ? true : tables.some(x => x.picked.size);
   html += `<div class="card"><button class="primary" id="make-form" ${any ? "" : "disabled"}>Make my ${esc(F.title)} (PDF)</button>
       <p class="error" id="form-error" hidden></p>
-      <p class="muted">The whole form is included, filled in where the app can. Left for you and your preceptors to fill in by hand: your name, email and phone, the last four digits of your Social Security number, every initial and signature${formId === "110" ? ", and page 2 (your witnesses)" : ", and anything the app doesn't know"}.</p></div>`;
+      <p class="muted">The whole form is included, filled in where the app can. Left for you and your preceptors to fill in by hand: your name, email and phone, the last four digits of your Social Security number, every initial and signature${formId === "110" ? ", and page 2 (your witnesses)" : formId === "102" ? ", and the death rows (with a separate sheet if needed)" : ", and anything the app doesn't know"}.</p></div>`;
   view.innerHTML = html + disclaimer();
   document.getElementById("back").onclick = () => { progState = { step: "home" }; renderProgress(); };
   view.querySelectorAll("[data-pick]").forEach(c => c.onchange = () => {
@@ -853,6 +884,21 @@ async function fillForm(formId, rowsByTable) {
     if (t.outOfHospital && items.length) draw(page, String(ooh), t.outOfHospital.x, t.outOfHospital.top, t.outOfHospital.w, t.rowHeight);
   }
 
+  if (F.summary) {
+    const S = F.summary, page = pages[S.page], b = birthTotals(), h = S.rowHeight, w = S.cellWidth;
+    const cell = (v, x, top) => draw(page, String(v), x + 4, top, w - 8, h);
+    for (const r of b.roles) {
+      for (const c of b.cols) cell(b.grid[r][c], S.births.cols[c], S.births.rows[r]);
+      cell(b.rowTotal(r), S.births.cols.total, S.births.rows[r]);
+    }
+    cell(b.total, S.births.grandTotal.x, S.births.grandTotal.top);
+    for (const r of b.roles) cell(b.transports[r], S.transports.cols[r], S.transports.top);
+    cell(b.roles.reduce((n, r) => n + b.transports[r], 0), S.transports.cols.total, S.transports.top);
+    if (b.first) {
+      const [fy, fm] = b.first.split("-"), [ly, lm] = b.last.split("-"), D = S.dates;
+      [[fm, D.fromMonth], [fy, D.fromYear], [lm, D.toMonth], [ly, D.toYear]].forEach(([v, d]) => draw(page, v, d.x, d.top, d.w, 12));
+    }
+  }
   if (F.preceptorList) {
     const L = F.preceptorList, page = pages[L.page], ps = loadPreceptors();
     preceptorIds.slice(0, L.rows).forEach((id, i) => {

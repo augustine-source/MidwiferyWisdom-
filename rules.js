@@ -457,6 +457,25 @@ const PEP_RULES = {
       perPreceptorPage: 9
       // 112f (her summary and signature) and the two instruction pages are included blank.
     },
+    "102": {
+      title: "Form 102", name: "Total Birth Experience Background", version: "June 2025",
+      file: "forms/narm-form102-2025-06.pdf",
+      // Every birth she logged, in any role (Tiney, Dec 8 2026: report the whole log, including births greyed out
+      // or left off other forms). Role = how it counts (preceptor caught → Assistant). Column = where the baby was born;
+      // in transit or "Other" → where it was planned; born outside the US and Canada → Out of Country.
+      // "Primary" (not under supervision) is for UK and CNM/CM applicants only: zeros for PEP. Death rows are left
+      // blank for her to fill in by hand (the app doesn't ask about deaths).
+      summary: {
+        page: 0, rowHeight: 23.1, cellWidth: 70,
+        births: { rows: { observer: 238.3, assistant: 261.4, primary: 284.5, primaryUK: 307.7 },
+                  cols: { home: 194.3, "birth-center": 265.2, hospital: 337.0, abroad: 409.8, total: 483.7 },
+                  grandTotal: { x: 483.7, top: 330.8 } },
+        transports: { top: 402.6, cols: { observer: 194.3, assistant: 265.2, primary: 337.0, primaryUK: 409.8, total: 483.7 } },
+        dates: { fromMonth: { x: 412, top: 177, w: 38 }, fromYear: { x: 495, top: 177, w: 50 },
+                 toMonth: { x: 81, top: 190, w: 43 }, toYear: { x: 168, top: 190, w: 44 } }
+      },
+      tables: []
+    },
     "113": {
       title: "Form 113", name: "Additional Births as Primary Under Supervision (Phase 4)", version: "June 2025",
       file: "forms/narm-form113-2025-06.pdf",
