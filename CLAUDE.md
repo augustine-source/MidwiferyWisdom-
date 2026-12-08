@@ -53,6 +53,8 @@ Design every early decision so step 4 can be added later without restructuring d
 | 3 | Primary Under Supervision (PUS) | 20 births, 75 prenatals (20 initial), 20 newborn exams, 40 postpartum exams. |
 | 4 | Primary Under Supervision | 5 additional births. Before the exam, or submitted within 6 months of passing (one 6-month extension allowed). |
 
+- Phase 4 is still part of PEP (checked by Tiney on narm.org, Dec 8 2026). An older NARM page (narm.org/req-updates) says it would be eliminated from Jan 1 2025; NARM's current site does not reflect that, so keep Phase 4.
+
 ### Phase 1 details (NARM Form 110, June 2025; confirmed by Tiney, Dec 2026)
 - "Document attendance at ten births in any setting in any capacity." Location matters only for the 2 planned hospital births and the 5 home births (Phases 1 to 3 combined).
 - Verified by "any witness who was present at the birth"; "anyone other than the applicant present at the birth shall initial this column." This likely includes the mother, though NARM doesn't name her (a fair reading, not an explicit rule).
