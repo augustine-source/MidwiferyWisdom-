@@ -24,7 +24,7 @@ Design every early decision so step 4 can be added later without restructuring d
 ## Non-negotiable design rules
 1. **All NARM rules live in ONE editable rules table/config file**, never scattered through the code. NARM changes rules and forms; updating should mean editing that table, not hunting through code.
 2. **Privacy approach (decided Dec 2026):**
-   - HIPAA disclaimer at the start (onboarding).
+   - HIPAA disclaimer at the start (onboarding). Built Dec 8 2026: a one-time welcome screen (wording approved by Tiney; settings.welcomedOn). Add a line about the app password once it exists.
    - The app is password protected; recommend users also password-protect their phones.
    - No clear identifiers: never names, initials, addresses, towns, phone numbers. Client codes only.
    - **Dates ARE stored.** Student records depend on the dates of prenatals, births and exams.

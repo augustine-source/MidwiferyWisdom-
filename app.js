@@ -202,6 +202,7 @@ const KINDS = {
 let logState = { step: "list" };   // list | choose | form | result
 let meState = { step: "home" };    // home | preceptor (detail) | preceptorForm | checkin | required | course
 function route() {
+  if (!loadSettings().welcomedOn) return renderWelcome();
   const tab = (location.hash || "#home").slice(1);
   document.querySelectorAll("nav.tabs a").forEach(a => {
     if (a.getAttribute("href") === "#" + tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
@@ -221,6 +222,26 @@ document.querySelectorAll("nav.tabs a").forEach(a => a.addEventListener("click",
 }));
 
 const disclaimer = () => `<footer>${esc(R.disclaimer)} Rules last checked: ${esc(R.verifiedOn)}.</footer>`;
+
+// ---------- WELCOME (shown once, the first time the app is opened) ----------
+// Wording approved by Tiney, Dec 8 2026. Add a line about the app's own password once that exists.
+function renderWelcome() {
+  view.innerHTML = `<h1>Welcome to the Midwifery Wisdom App</h1>
+    <div class="card"><p>Log your clinical experiences as they happen, see what each one counts toward, and catch NARM rule mistakes early.</p></div>
+    <div class="card"><h2>Your clients' privacy (HIPAA)</h2><ul class="plain">
+      <li>This app is your personal study and tracking record. It isn't a medical record or a charting system.</li>
+      <li>Never enter a client's name, initials, address, town or phone number. Give each client a code instead.</li>
+      <li>Dates of visits and births are saved, because your NARM paperwork depends on them.</li>
+      <li>Please protect your phone with a passcode.</li></ul></div>
+    <div class="card"><h2>About this app</h2><ul class="plain">
+      <li>Not affiliated with or endorsed by NARM.</li>
+      <li>A study and tracking companion, not a midwifery education program. It never signs or verifies anything. Your preceptor still signs NARM's forms.</li></ul></div>
+    <button class="primary" id="welcome-ok">I understand, let's start</button>`;
+  document.getElementById("welcome-ok").onclick = () => {
+    const st = loadSettings(); st.welcomedOn = today(); saveSettings(st);
+    route();
+  };
+}
 
 // ---------- HOME ----------
 const PHASE_ORDER = {
