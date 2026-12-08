@@ -265,6 +265,14 @@ scenario(22, "Transports count as births, with a warning over NARM's limit (4 As
   assert.ok(!said(sumAll.results.get(prim[1]).warnings, "no more than 2"), "the 2nd Primary transport should not warn");
 });
 
+scenario(23, "COC: a transport is not a Continuity of Care birth (Form 200)", () => {
+  assert.equal(count("p3-coc", cocSet()), 1, "control check: a complete COC should count (so the 'no' below means something)");
+  const asTransport = cocSet().map(r => r.kind === "birth" && r.role === "primary"
+    ? { ...r, setting: undefined, outcome: undefined, intendedSetting: "home", gaveBirthWhereIntended: false, actualSetting: "hospital" } : r);
+  assert.equal(count("p3-coc", asTransport), 0, "a transport should NOT be full COC, even with every visit done");
+  assert.equal(count("p3-births", asTransport), 1, "it still counts as a Phase 3 birth");
+});
+
 // ---------- Run them and report in plain language ----------
 let passed = 0;
 const failed = [];

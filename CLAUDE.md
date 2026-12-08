@@ -81,7 +81,7 @@ Design every early decision so step 4 can be added later without restructuring d
 - **Form 113, built Dec 8 2026:** "Fill Form 113 ›" inside the Phase 4 drop-down on Progress. Lists the Primary births after the first 20 (those go on Form 112), up to 5, same columns as 112a. Warns if more than 1 transport is picked (NARM: "Include no more than one transport"); the log itself doesn't warn for Phase 4 transports yet. Whole form included (4 pages), 113b lists preceptors, one blank 113c per preceptor; her affirmation and signature on 113a stay blank.
 - **Form 102 (Total Birth Experience Background), built Dec 8 2026 (decisions by Tiney):** "Fill Form 102 ›" inside the "Across all phases" drop-down on Progress. No picking: it shows a preview table, then fills the form. Counts **every birth she logged** (including greyed-out ones, extras and extra transports: "report the whole log"). Row = the role it counts as (preceptor caught → Assistant). Column = where the baby was born; in transit or "Other" → where it was planned; "Somewhere else" country → Out of Country (Canada counts like the US). Transports row filled by role. Date range = month and year of first and last logged birth. "Number as Primary" (not under supervision) is zeros for PEP: **someday build it for UK and CNM/CM applicants** (Tiney). Death rows left blank: the app doesn't ask about deaths; she fills them in by hand.
 - **Form 200 (Continuity of Care), built Dec 8 2026 (decisions by Tiney):** "Fill Form 200 (Continuity of Care) ›" inside the Phase 3 drop-down on Progress, under the Form 112 button. Page 1: up to 5 COC births (first 5 ticked): client code, # prenatals, first and last COC prenatal date, site, birth date, newborn exam y/n, # PP visits. Visits counted are the ones she did as Primary for that client (prenatals before the birth; newborn exam and postpartums on or after it). Preceptor list (3 rows) from the picked births. A second list picks 2 of those births for the detail pages (first 2 ticked): pages 2 and 3 get client code, prenatal exams 1–5 with date and weeks of pregnancy (more than 5: first, last and 3 spread in between), birth date and time (from the birth log's "Time of birth"), site, tasks performed (Form 201 groups or ticked Primary tasks), newborn exam date and time, postpartum exams 1 and 2. Left blank: preceptor and student arrival and departure times (in the chart; simple to fill in), all initials and signatures. Warns if a transport is picked (NARM's form: "Transports are not accepted for Continuity of Care births").
-  - **Open question for Tiney:** the rules engine still counts a transport as a COC birth if every other part is met. Should it stop counting them?
+  - Transports never count as COC births (Tiney, Dec 8 2026; rules.js → continuityOfCare.excludeOutcomes).
 - Phase 1 birth log asks "You were there as": Observer, Doula, Family member, Friend, Beginning student, or Other (a few typed words). Fills Form 110's "Brief description of observer's role" (Tiney, Dec 8 2026). Logs saved before this have no answer.
 - Source: https://narm.org/pdffiles/AppForms/Phase1-ObservedBirths.pdf (the Candidate Information Bulletin link https://narm.org/pdffiles/CIB.pdf now redirects).
 
@@ -95,6 +95,7 @@ Design every early decision so step 4 can be added later without restructuring d
 - Attendance at the birth
 - A newborn exam
 - At least 2 postpartum exams
+- Not a transport (NARM Form 200: "Transports are not accepted for Continuity of Care births"; Tiney, Dec 8 2026).
 - **Decision (confirmed by Tiney, Dec 2026):** every part (prenatals, birth, newborn exam, postpartums) must be done by the student as Primary, under the same client code. The first and last of the qualifying prenatals must be at least 12 weeks of pregnancy apart.
 
 ### Other clinical requirements
@@ -400,9 +401,10 @@ Build these as automated tests. Each must pass before any new screens are built.
 20. **Parent catches:** birth logged as primary and a parent caught the baby → still counts as a PUS birth; show a note that it counts only if the student was responsible for all elements of the delivery.
 21. **Out-of-hospital Primary births:** planned home or birth center and born at home, birth center or Other → counts toward the 10 out-of-hospital; born in transit or hospital, or planned in hospital → doesn't. Any Primary birth still counts toward the 10 within 3 years.
 22. **Transports:** 5 Assistant transports → all count, the 5th warns (limit 4); 3 Primary transports → all count, the 3rd warns (limit 2).
+23. **COC transport:** a birth with every COC visit done but transported to hospital → not full COC; still a Phase 3 birth.
 
 ## Next task (updated Dec 8 2026)
-- **Done:** all the NARM rules live in one file (rules.js), and the 22 test scenarios are built and passing. Run `node tests/scenarios.test.js` after any rule change.
+- **Done:** all the NARM rules live in one file (rules.js), and the 23 test scenarios are built and passing. Run `node tests/scenarios.test.js` after any rule change.
 - **On hold (Tiney, Dec 8 2026):** password protection, pre-filling hours for MWC courses, the design for free-text notes, and checking the app's wording about NARM's complaint deadline against NARM's policy.
 - **Small item:** turn on the link to download the sample agreement once MWC's website page exists.
 - **Next big piece:** build order step 2, form generation. It hasn't started; Tiney decides when.

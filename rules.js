@@ -347,7 +347,9 @@ const PEP_RULES = {
     trimesterStartWeeks: [0, 14, 28],   // weeks of pregnancy where trimesters 1, 2 and 3 begin
     minWeeksFirstToLast: 12,            // first and last of these prenatals at least 12 weeks of pregnancy apart
     minNewbornExams: 1,
-    minPostpartums: 2
+    minPostpartums: 2,
+    // NARM Form 200: "Transports are not accepted for Continuity of Care births." (Tiney, Dec 8 2026)
+    excludeOutcomes: ["intrapartum-transport"]
   },
   prenatalBeforeLabor: {
     id: "p3-prenatal-before-labor",
