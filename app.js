@@ -348,9 +348,10 @@ function renderLog() {
   html += list.map(r => `
     <div class="log-item">
       <div class="log-main"><button class="log-open" data-edit="${esc(r.id)}"><strong>${esc(KINDS[r.kind] ? KINDS[r.kind].title : r.kind)}${r.clientCode ? ` · ${esc(r.clientCode)}` : ""}</strong><br>
-        <span class="muted">${esc(r.date)} · ${esc(r.kind === "study" ? labelOf("studyType", r.studyType) : labelOf("role", r.role))}</span> <span class="edit-mark">Edit ›</span></button>
-        ${KINDS[r.kind] ? `<button class="link-btn" data-f201="${esc(r.id)}">Form 201 ›</button>` : ""}</div>
-      <button class="ghost small" data-delete="${esc(r.id)}">Delete</button>
+        <span class="muted">${esc(r.date)} · ${esc(r.kind === "study" ? labelOf("studyType", r.studyType) : labelOf("role", r.role))}</span></button>
+        <div class="log-links">${KINDS[r.kind] ? `<button class="link-btn" data-f201="${esc(r.id)}">Form 201 ›</button>` : ""}
+          <button class="link-btn delete-link" data-delete="${esc(r.id)}">Delete</button></div></div>
+      <button class="ghost small" data-edit="${esc(r.id)}">Edit</button>
     </div>`).join("");
   html += `<p class="muted">Saved only on this phone, in this browser.</p></div>`;
   view.innerHTML = html + disclaimer();
@@ -365,7 +366,10 @@ function renderLog() {
     if (rec) { logState = { step: "f201", record: rec, col: f201DefaultCol(rec), from: "list" }; renderLog(); window.scrollTo(0, 0); }
   });
   view.querySelectorAll("[data-delete]").forEach(b => b.onclick = () => {
-    if (!confirm("Delete this log from this phone?")) return;
+    const rec = loadLogs().find(r => r.id === b.dataset.delete);
+    if (!rec) return;
+    const what = rec.clientCode ? `log ${rec.clientCode}` : `this ${KINDS[rec.kind] ? KINDS[rec.kind].title.toLowerCase() : ""} log`;
+    if (!confirm(`Are you sure you want to delete ${what}?\n\n${KINDS[rec.kind] ? KINDS[rec.kind].title : rec.kind} · ${rec.date}\n\nThis can't be undone.`)) return;
     saveLogs(loadLogs().filter(r => r.id !== b.dataset.delete));
     renderLog();
   });
