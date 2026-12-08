@@ -520,6 +520,7 @@ const PEP_RULES = {
   // Blank NARM forms she can print from Progress (Tiney, Dec 8 2026). The app fills these in once the
   // Precepting side is built. The Quarterly Evaluation is printed from each preceptor's page in Me.
   blankForms: [
+    { id: "201",  title: "Form 201",  name: "Skills verification (your preceptor initials and dates each item)", file: "forms/narm-form201-2025-06.pdf" },
     { id: "202",  title: "Form 202",  name: "Preceptor verification of skills, knowledge and abilities", file: "forms/narm-form202-2025-06.pdf" },
     { id: "205a", title: "Form 205a", name: "Document verification (your preceptor fills this in)",     file: "forms/narm-form205a-2025-06.pdf" },
     { id: "205b", title: "Form 205b", name: "Document verification (you fill this in)",                 file: "forms/narm-form205b-2025-06.pdf" }
@@ -528,7 +529,7 @@ const PEP_RULES = {
   // page in Me while her registration isn't confirmed (Tiney, Dec 8 2026). Not part of "Print every form".
   preceptorRegistrationForm: { id: "700", title: "Form 700", name: "NARM's preceptor registration form", file: "forms/narm-form700.pdf" },
   // "Print every form": one PDF, in this order (filled forms use her picks on each form's screen).
-  printAllOrder: ["102", "110", "111", "112", "113", "200", "202", "205a", "205b"],
+  printAllOrder: ["102", "110", "111", "112", "113", "200", "201", "202", "205a", "205b"],
   formText: { fontSize: 9, minFontSize: 5.5 },
   siteCodes: { home: "HM", "birth-center": "FBC", hospital: "HL" },   // anything else: O (Other: car, outside, etc.)
   otherSiteCode: "O",
