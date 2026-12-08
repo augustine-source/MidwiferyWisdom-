@@ -587,7 +587,7 @@ function spanBarHtml(sp) {
   return `<div class="span-rule" role="img" aria-label="${years.toFixed(1)} years; needs ${lo} to ${hi}">
       <div class="span-track"><div class="span-zone" style="left:${pct(lo)}%;width:${pct(hi) - pct(lo)}%"></div>
         ${sp.earliest ? `<div class="span-fill ${ok ? "ok" : "out"}" style="width:${Math.max(2, pct(years))}%"></div>` : ""}</div>
-      <div class="span-ticks"><span style="left:0">0</span><span style="left:${pct(lo)}%">${lo} yrs</span><span style="left:${pct(hi)}%">${hi} yrs</span></div>
+      <div class="span-ticks"><span style="left:${pct(lo)}%">${lo} yrs</span><span style="left:${pct(hi)}%">${hi} yrs</span></div>
     </div>`;
 }
 let progState = { step: "home" };   // home | review
