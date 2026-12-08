@@ -552,7 +552,7 @@ function renderResult() {
 
 // ---------- PROGRESS ----------
 const PROGRESS_GROUPS = [
-  { title: "Phase 1 · Observer", ids: [["p1-births"], ["p1-planned-hospital", "sub"]] },
+  { title: "Phase 1 · Observer", ids: [["p1-births"], ["p1-planned-hospital", "sub"]], form: "110" },
   { title: "Phase 2 · Assistant", ids: [["p2-births"], ["p2-prenatals"], ["p2-initial-prenatals", "sub"], ["p2-newborn-exams"], ["p2-postpartums"]] },
   { title: "Phase 3 · Primary", ids: [["p3-births"], ["p3-prenatal-before-labor", "sub"], ["p3-coc", "sub"], ["p3-community", "sub"], ["p3-recent", "sub"],
       ["p3-prenatals"], ["p3-initial-prenatals", "sub"], ["p3-newborn-exams"], ["p3-postpartums"]], phase3: true },
@@ -562,6 +562,7 @@ const PROGRESS_GROUPS = [
 
 function renderProgress() {
   if (progState.step === "review") return renderF201Review();
+  if (progState.step === "form110") return renderForm110();
   const list = clinicalLogs();
   const s = E.summarize(list, engineOptions());
   const reqs = Object.fromEntries(s.requirements.map(r => [r.id, r]));
@@ -591,6 +592,7 @@ function renderProgress() {
       // The planned Phase 3 submission date is set in the Applying stage (not built yet); until then "within 3 years" uses today.
       if (expiring) html += block("check", "Expiring soon", `${expiring} of your recent Primary birth${expiring === 1 ? "" : "s"} will pass 3 years old within 6 months.`);
     }
+    if (g.form) html += `<button class="ghost" data-form="${esc(g.form)}" style="width:100%;margin-top:12px">Fill ${esc(R.forms[g.form].title.split(" · ")[0])} ›</button>`;
     if (g.span) {
       const sp = s.span;
       html += `<div class="bar-label" style="margin-top:10px"><span>Clinical span (Phases 1 to 3)</span></div>`;
@@ -608,6 +610,113 @@ function renderProgress() {
   });
   wireF201(document.getElementById("f201"));
   document.getElementById("f201-review").onclick = () => { progState = { step: "review" }; renderProgress(); window.scrollTo(0, 0); };
+  view.querySelectorAll("[data-form]").forEach(b => b.onclick = () => { progState = { step: "form" + b.dataset.form }; renderProgress(); window.scrollTo(0, 0); });
+}
+
+// ---------- FORM GENERATION: Form 110 (Phase 1 births) ----------
+// She picks up to 10 Phase 1 births; the app types them onto its copy of NARM's blank form, in date order.
+// Births outside NARM's 10-year span (counted back from her latest Phase 1 to 3 clinical) are greyed out and can't be picked.
+// Never typed: her name, email, phone (until accounts exist), any part of an SSN, witness initials, and page 2.
+function phase1Births() {
+  const list = clinicalLogs();
+  const s = E.summarize(list, engineOptions());
+  const outside = new Set(s.span.outsideWindow);
+  return [...s.results.entries()]
+    .filter(([, r]) => r.counts.some(c => c.req.id === "p1-births"))
+    .map(([rec]) => ({ rec, outside: outside.has(rec) }))
+    .sort((a, b) => a.rec.date.localeCompare(b.rec.date) || (a.rec.createdAt || "").localeCompare(b.rec.createdAt || ""));
+}
+const usDate = d => { const [y, m, dd] = d.split("-"); return `${m}/${dd}/${y}`; };
+const observerRoleText = rec => rec.observerCapacity === "other" ? (rec.observerOther || "") : rec.observerCapacity ? labelOf("observerCapacity", rec.observerCapacity) : "";
+
+function renderForm110() {
+  const F = R.forms["110"];
+  const births = phase1Births();
+  if (!progState.picked) progState.picked = new Set(births.filter(b => !b.outside).slice(0, F.rows).map(b => b.rec.id));
+  const picked = progState.picked;
+  const full = picked.size >= F.rows;
+  const site = v => labelOf("actualSetting", v) || labelOf("intendedSetting", v) || v;
+  let html = `<button class="back" id="back">‹ Back</button><h1>Fill Form 110</h1>
+    <div class="card"><p>Pick up to ${F.rows} Phase 1 births. They go on NARM's ${esc(F.title.split(" · ")[1])} form (${esc(F.version)}) in date order.</p>`;
+  if (!births.length) html += `<p class="muted">You haven't logged any Phase 1 births yet.</p>`;
+  html += births.map(({ rec, outside }) => {
+    const role = observerRoleText(rec);
+    return `<label class="toggle f110-row${outside ? " out" : ""}"><input type="checkbox" data-pick="${esc(rec.id)}"
+        ${picked.has(rec.id) ? "checked" : ""} ${outside || (full && !picked.has(rec.id)) ? "disabled" : ""}>
+      <span><strong>${esc(rec.date)} · ${esc(rec.clientCode)}</strong><br>
+      <span class="muted">${esc(site(rec.intendedSetting))}${rec.actualSetting && rec.actualSetting !== rec.intendedSetting ? ` → born ${esc(site(rec.actualSetting).toLowerCase())}` : ""}
+      · ${role ? esc(role) : "Your role isn't recorded: edit this log to add it"}</span>
+      ${outside ? `<br><span class="muted">Outside the 10-year window</span>` : ""}</span></label>`;
+  }).join("");
+  html += `<p class="muted">${picked.size} of ${F.rows} picked.</p>
+      <button class="primary" id="make-110" ${picked.size ? "" : "disabled"}>Make my Form 110 (PDF)</button>
+      <p class="error" id="f110-error" hidden></p></div>
+    <div class="card"><p class="muted">Left for you to fill in by hand: your name, email and phone at the top, the last four digits of your Social Security number, and page 2 (your witnesses). Each witness initials their own birth.</p></div>`;
+  view.innerHTML = html + disclaimer();
+  document.getElementById("back").onclick = () => { progState = { step: "home" }; renderProgress(); };
+  view.querySelectorAll("[data-pick]").forEach(c => c.onchange = () => {
+    if (c.checked) picked.add(c.dataset.pick); else picked.delete(c.dataset.pick);
+    const y = window.scrollY; renderForm110(); window.scrollTo(0, y);
+  });
+  document.getElementById("make-110").onclick = async e => {
+    const btn = e.currentTarget, err = document.getElementById("f110-error");
+    btn.disabled = true; btn.textContent = "Making your form…"; err.hidden = true;
+    try {
+      const rows = births.filter(b => picked.has(b.rec.id) && !b.outside).map(b => b.rec);
+      const bytes = await fillForm110(rows);
+      const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+      const a = document.createElement("a");
+      a.href = url; a.download = `Form110-filled-${today()}.pdf`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (ex) {
+      err.textContent = "Sorry, the form couldn't be made. Please try again.";
+      err.hidden = false;
+    }
+    btn.disabled = false; btn.textContent = "Make my Form 110 (PDF)";
+  };
+}
+
+// The PDF tool is loaded only when she makes a form, so the app stays quick to open.
+function loadPdfLib() {
+  if (window.PDFLib) return Promise.resolve(window.PDFLib);
+  return new Promise((ok, fail) => {
+    const sc = document.createElement("script");
+    sc.src = "vendor/pdf-lib.min.js"; sc.onload = () => ok(window.PDFLib); sc.onerror = fail;
+    document.head.appendChild(sc);
+  });
+}
+
+async function fillForm110(rows) {
+  const F = R.forms["110"];
+  const { PDFDocument, StandardFonts, rgb } = await loadPdfLib();
+  const blank = await (await fetch(F.file)).arrayBuffer();
+  const pdf = await PDFDocument.load(blank, { ignoreEncryption: true });
+  const font = await pdf.embedFont(StandardFonts.Helvetica);
+  const page = pdf.getPages()[F.page];
+  const fit = (text, w) => {   // shrink long text to fit its cell
+    let size = F.fontSize;
+    while (size > 6 && font.widthOfTextAtSize(text, size) > w) size -= 0.5;
+    while (text.length > 1 && font.widthOfTextAtSize(text, size) > w) text = text.slice(0, -1);
+    return { text, size };
+  };
+  const siteCode = v => F.siteCodes[v] || F.otherSiteCode;
+  rows.slice(0, F.rows).forEach((rec, i) => {
+    const y = F.pageHeight - (F.firstRowTop + i * F.rowHeight + F.baseline);
+    const cells = {
+      clientCode: rec.clientCode || "",
+      date: usDate(rec.date),
+      planned: siteCode(rec.intendedSetting),
+      actual: siteCode(rec.actualSetting || rec.intendedSetting),
+      role: observerRoleText(rec)
+    };
+    for (const [k, raw] of Object.entries(cells)) {
+      if (!raw) continue;
+      const c = F.columns[k], { text, size } = fit(String(raw), c.w);
+      page.drawText(text, { x: c.x, y, size, font, color: rgb(0, 0, 0) });
+    }
+  });
+  return pdf.save();
 }
 // Clinical span as a slide rule: green between NARM's 2 and 10 years, red below or above.
 function spanBarHtml(sp) {

@@ -305,6 +305,33 @@ const PEP_RULES = {
     // Primary prenatals, newborn exams and postpartums may begin before Primary births begin.
   ],
 
+  // ---------- NARM forms the app fills (form generation) ----------
+  // Each form version has its own blank copy and its own text positions (points from the top-left of the page).
+  // When NARM revises a form: add the new blank copy and update these positions together.
+  forms: {
+    "110": {
+      title: "Form 110 · Births as an Observer (Phase 1)",
+      version: "June 2025",
+      file: "forms/narm-form110-2025-06.pdf",
+      page: 0,                 // page 1 holds the birth table; page 2 (witnesses) is left blank for her to fill by hand
+      pageHeight: 792,
+      rows: 10,
+      firstRowTop: 276.8,
+      rowHeight: 16.32,
+      baseline: 11.5,          // from the top of a row to the text's baseline
+      fontSize: 9,
+      columns: {               // left edge and width of each cell
+        clientCode: { x: 71,  w: 50 },
+        date:       { x: 126, w: 46 },
+        planned:    { x: 177, w: 43 },
+        actual:     { x: 225, w: 43 },
+        role:       { x: 273, w: 228 }
+      },
+      siteCodes: { home: "HM", "birth-center": "FBC", hospital: "HL" },   // anything else: O (Other: car, outside, etc.)
+      otherSiteCode: "O"
+    }
+  },
+
   // ---------- Clinical span (Phases 1 to 3) ----------
   clinicalSpan: {
     minYears: 2,   // under 2 years: a written explanation is required
