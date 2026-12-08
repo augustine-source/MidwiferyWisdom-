@@ -560,7 +560,8 @@ function renderProgress() {
     if (g.span) {
       const sp = s.span;
       html += `<h3>Clinical span (Phases 1 to 3)</h3>`;
-      html += sp.earliest ? `<p>${esc(sp.earliest)} to ${esc(sp.latest)}: ${sp.years.toFixed(1)} years. <span class="muted">Needs 2 to 10 years.</span></p>`
+      html += spanBarHtml(sp);
+      html += sp.earliest ? `<p>${esc(sp.earliest)} to ${esc(sp.latest)}: ${sp.years.toFixed(1)} years. <span class="muted">Needs ${R.clinicalSpan.minYears} to ${R.clinicalSpan.maxYears} years.</span></p>`
         : `<p class="muted">Nothing logged yet.</p>`;
       sp.messages.forEach(m => html += block("check", "Watch out", m));
     }
@@ -573,6 +574,18 @@ function renderProgress() {
   });
   wireF201(document.getElementById("f201"));
   document.getElementById("f201-review").onclick = () => { progState = { step: "review" }; renderProgress(); window.scrollTo(0, 0); };
+}
+// Clinical span as a slide rule: green between NARM's 2 and 10 years, red below or above.
+function spanBarHtml(sp) {
+  const { minYears: lo, maxYears: hi } = R.clinicalSpan, top = hi + 2;
+  const years = sp.earliest ? sp.years : 0;
+  const pct = v => Math.min(100, v / top * 100);
+  const ok = sp.earliest && years >= lo && years <= hi;
+  return `<div class="span-rule" role="img" aria-label="${years.toFixed(1)} years; needs ${lo} to ${hi}">
+      <div class="span-track"><div class="span-zone" style="left:${pct(lo)}%;width:${pct(hi) - pct(lo)}%"></div>
+        ${sp.earliest ? `<div class="span-fill ${ok ? "ok" : "out"}" style="width:${Math.max(2, pct(years))}%"></div>` : ""}</div>
+      <div class="span-ticks"><span style="left:0">0</span><span style="left:${pct(lo)}%">${lo} yrs</span><span style="left:${pct(hi)}%">${hi} yrs</span></div>
+    </div>`;
 }
 let progState = { step: "home" };   // home | review
 const phasesOpen = new Set();   // keeps phases open when she comes back to Progress

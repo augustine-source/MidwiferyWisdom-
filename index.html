@@ -113,6 +113,15 @@
   .link-btn { background: none; color: var(--accent); font-weight: 600; font-size: .85rem; padding: 4px 0; min-height: 36px; }
   details.ready > summary { font-weight: 600; font-size: .92rem; margin: 4px 0 8px; }
   .f-warn { display: block; color: var(--check); font-size: .8rem; margin-top: 2px; }
+  .span-rule { margin: 8px 0 4px; }
+  .span-track { position: relative; height: 14px; background: var(--no-soft); border-radius: 7px; overflow: hidden; }
+  .span-zone { position: absolute; top: 0; bottom: 0; background: var(--yes-soft); }
+  .span-fill { position: absolute; left: 0; top: 3px; bottom: 3px; border-radius: 5px; }
+  .span-fill.ok { background: var(--yes); }
+  .span-fill.out { background: var(--no); }
+  .span-ticks { position: relative; height: 18px; font-size: .78rem; color: var(--muted); }
+  .span-ticks span { position: absolute; transform: translateX(-50%); top: 2px; white-space: nowrap; }
+  .span-ticks span:first-child { transform: none; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -128,10 +137,10 @@
 </nav>
 
 <!-- VERSION: stamp-version.sh changes this on every save, so phones fetch the new files instead of old saved copies -->
-<script>window.APP_VERSION = "20261208062929";</script>
-<script src="rules.js?v=20261208062929"></script>
-<script src="engine.js?v=20261208062929"></script>
-<script src="app.js?v=20261208062929"></script>
+<script>window.APP_VERSION = "20261208063652";</script>
+<script src="rules.js?v=20261208063652"></script>
+<script src="engine.js?v=20261208063652"></script>
+<script src="app.js?v=20261208063652"></script>
 <script>
   // If this page is an old saved copy, load the newest version.
   // Checks when the page opens and each time she comes back to the app (switching back from another app or tab).
