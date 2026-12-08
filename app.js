@@ -140,6 +140,7 @@ const KINDS = {
       { name: "observerOther", type: "text", label: "Describe your role", hint: "A few words", maxlength: 40,
         show: v => v.role === "observer" && v.observerCapacity === "other" },
       { name: "preceptorId", type: "preceptor", label: "Preceptor", optional: true, show: v => v.role === "assistant" || v.role === "primary" },
+      { name: "assistTasks", type: "toggles", label: "What did you help with?", hint: "Tick any", options: R.options.assistTasks["birth"], show: v => v.role === "assistant" },
       { name: "caughtBy", type: "radio", label: "Who caught the baby?", options: R.options.caughtBy, show: v => v.role === "primary" },
       { name: "intendedSetting", type: "radio", label: "Where was the birth planned?", options: R.options.intendedSetting },
       { name: "gaveBirthWhereIntended", type: "radio", row: true, label: "Gave birth where intended?", options: yesNo },
@@ -163,6 +164,7 @@ const KINDS = {
       { name: "clientCode", type: "code", label: "Client code" },
       { name: "role", type: "radio", label: "Your role", options: supervisedRoles },
       { name: "preceptorId", type: "preceptor", label: "Preceptor", optional: true, show: v => v.role === "assistant" || v.role === "primary" },
+      { name: "assistTasks", type: "toggles", label: "What did you help with?", hint: "Tick any", options: R.options.assistTasks["prenatal"], show: v => v.role === "assistant" },
       { name: "prenatalType", type: "radio", row: true, label: "Type of visit", options: R.options.prenatalType },
       { name: "gestationalWeeks", type: "number", label: "Weeks of pregnancy", min: 1, max: 45,
         hint: "Used for Continuity of Care (prenatals across 2 trimesters)" }
@@ -175,6 +177,7 @@ const KINDS = {
       { name: "clientCode", type: "code", label: "Client code" },
       { name: "role", type: "radio", label: "Your role", options: supervisedRoles },
       { name: "preceptorId", type: "preceptor", label: "Preceptor", optional: true, show: v => v.role === "assistant" || v.role === "primary" },
+      { name: "assistTasks", type: "toggles", label: "What did you help with?", hint: "Tick any", options: R.options.assistTasks["newborn-exam"], show: v => v.role === "assistant" },
       { name: "hoursAfterBirth", type: "number", label: "Hours after birth", min: 0, max: 200, hint: "A complete exam within 12 hours of birth counts" }
     ]
   },
@@ -185,6 +188,7 @@ const KINDS = {
       { name: "clientCode", type: "code", label: "Client code" },
       { name: "role", type: "radio", label: "Your role", options: supervisedRoles },
       { name: "preceptorId", type: "preceptor", label: "Preceptor", optional: true, show: v => v.role === "assistant" || v.role === "primary" },
+      { name: "assistTasks", type: "toggles", label: "What did you help with?", hint: "Tick any", options: R.options.assistTasks["postpartum"], show: v => v.role === "assistant" },
       { name: "within24Hours", type: "radio", row: true, label: "Was this visit 24 hours or less after birth?", options: yesNo },
       { name: "daysAfterBirth", type: "number", label: "Days after birth", min: 1, max: 365,
         show: v => v.within24Hours === "no", hint: "Counts from more than 24 hours up to 6 weeks (42 days)" }
@@ -423,6 +427,7 @@ function formValues(form) {
 function recordToValues(rec) {
   const yn = b => b === true ? "yes" : b === false ? "no" : undefined;
   const v = { ...rec };
+  (rec.assistTasks || []).forEach(t => { v[t] = true; });
   if (rec.kind === "birth") {
     v.gaveBirthWhereIntended = rec.intendedSetting ? yn(rec.gaveBirthWhereIntended) : undefined;
     if (rec.transfer) { v.transferWho = rec.transfer.who; v.transferReturned = yn(rec.transfer.returnedToCare); v.transferRole = rec.transfer.studentRole; }
@@ -492,7 +497,9 @@ function buildRecord(kind, v, visible) {
   const num = name => (shown(name) && v[name] !== "" && v[name] !== undefined) ? Number(v[name]) : null;
   const yes = name => (shown(name) && v[name]) ? v[name] === "yes" : null;   // skipped = not answered
   const base = { id: newId(), kind, date: v.date, clientCode: E.normalise(v.clientCode), role: v.role,
-    preceptorId: shown("preceptorId") ? (v.preceptorId || null) : null, rulesVersion: R.version, createdAt: new Date().toISOString() };
+    preceptorId: shown("preceptorId") ? (v.preceptorId || null) : null,
+    assistTasks: shown("assistTasks") ? (R.options.assistTasks[kind] || []).filter(o => v[o.value]).map(o => o.value) : null,
+    rulesVersion: R.version, createdAt: new Date().toISOString() };
   if (kind === "birth") return { ...base,
     observerCapacity: shown("observerCapacity") ? v.observerCapacity : null,
     observerOther: shown("observerOther") ? String(v.observerOther).trim() : null,
@@ -1393,6 +1400,10 @@ function renderPreceptorForm(editing) {
       <fieldset><legend>Credential</legend><div class="chips">${radios}</div></fieldset>
       <fieldset><label class="q">Credential number <span class="hint">Optional</span></label>
         <input type="text" name="credentialNumber" autocomplete="off" value="${esc(p.credentialNumber)}"></fieldset>
+      <fieldset><legend>Her contact details <span class="hint">Optional. Goes on NARM's preceptor list forms.</span></legend>
+        ${[["address", "Street address"], ["city", "City"], ["state", "State"], ["zip", "Zip code"], ["phone", "Phone"], ["email", "Email"]].map(([k, l]) =>
+          `<label class="q">${l}</label><input type="${k === "email" ? "email" : k === "phone" ? "tel" : "text"}" name="p_${k}" autocomplete="off" style="margin-bottom:10px" value="${esc((p.contact || {})[k] || "")}">`).join("")}
+      </fieldset>
       <fieldset><a class="btn ghost" style="width:100%" href="${esc(P.credentialDirectoryUrl)}" target="_blank" rel="noopener">Check her CPM credential on NARM's site ↗</a>
         <p class="muted">${esc(P.credentialDirectoryNote)}</p></fieldset>
       <fieldset><legend>NARM Registered Preceptor</legend>
@@ -1426,6 +1437,7 @@ function renderPreceptorForm(editing) {
       id: p.id || newId(), name,
       credentialType: (form.querySelector("[name=credentialType]:checked") || {}).value || null,
       credentialNumber: form.credentialNumber.value.trim() || null,
+      contact: Object.fromEntries(["address", "city", "state", "zip", "phone", "email"].map(k => [k, form["p_" + k].value.trim() || null])),
       verifiedRegistered: verified,
       registeredSince: verified ? form.registeredSince.value : null,
       checkedOn: verified ? form.checkedOn.value : null,

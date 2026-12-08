@@ -80,6 +80,38 @@ const PEP_RULES = {
       { value: "CM",    label: "CM" },
       { value: "other", label: "Other licensed maternity care provider" }
     ],
+    // Assistant visits: what she helped with. Fills "Skills demonstrated" on Forms 111a-d when no Form 201
+    // groups are linked to that log (Tiney, Dec 8 2026). Values are unique across lists.
+    assistTasks: {
+      birth: [
+        { value: "at-timekeeping",   label: "Assisted with timekeeping" },
+        { value: "at-charting",      label: "Assisted with charting" },
+        { value: "at-vitals",        label: "Assisted with vitals" },
+        { value: "at-setup",         label: "Assisted with set up/clean up" },
+        { value: "at-birth",         label: "Assisted with the birth" },
+        { value: "at-transition",    label: "Assisted with newborn transition and monitoring" }
+      ],
+      prenatal: [
+        { value: "at-pn-vitals",     label: "Assisted with vitals" },
+        { value: "at-pn-urinalysis", label: "Assisted with urinalysis" },
+        { value: "at-pn-charting",   label: "Assisted with charting" },
+        { value: "at-pn-education",  label: "Assisted with client education" },
+        { value: "at-pn-setup",      label: "Assisted with set up/clean up" }
+      ],
+      "newborn-exam": [
+        { value: "at-nb-vitals",     label: "Assisted with newborn vitals" },
+        { value: "at-nb-measure",    label: "Assisted with weight and measurements" },
+        { value: "at-nb-charting",   label: "Assisted with charting" },
+        { value: "at-nb-education",  label: "Assisted with parent education" }
+      ],
+      postpartum: [
+        { value: "at-pp-vitals",     label: "Assisted with vitals" },
+        { value: "at-pp-feeding",    label: "Assisted with feeding support" },
+        { value: "at-pp-charting",   label: "Assisted with charting" },
+        { value: "at-pp-education",  label: "Assisted with client education" },
+        { value: "at-pp-setup",      label: "Assisted with set up/clean up" }
+      ]
+    },
     // Phase 1 births: what she was there as. Fills "Brief description of observer's role" on NARM Form 110 (Tiney, Dec 8 2026)
     observerCapacity: [
       { value: "observer",          label: "Observer" },
