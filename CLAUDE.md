@@ -57,7 +57,7 @@ Design every early decision so step 4 can be added later without restructuring d
 - Phase 4 is still part of PEP (checked by Tiney on narm.org, Dec 8 2026). An older NARM page (narm.org/req-updates) says it would be eliminated from Jan 1 2025; NARM's current site does not reflect that, so keep Phase 4.
 
 ### Phase 1 details (NARM Form 110, June 2025; confirmed by Tiney, Dec 2026)
-- "Document attendance at ten births in any setting in any capacity." Location matters only for the 2 planned hospital births and the 5 home births (Phases 1 to 3 combined).
+- "Document attendance at ten births in any setting in any capacity." Location matters only for the 2 planned hospital births (Phase 1) and the 5 home births (Phases 1 to 3 combined).
 - Verified by "any witness who was present at the birth"; "anyone other than the applicant present at the birth shall initial this column." This likely includes the mother, though NARM doesn't name her (a fair reading, not an explicit rule).
 - Site codes include "O = Other (car, outside, etc.)" alongside home, birth center and hospital.
 - The student's own birth can't count.
@@ -79,7 +79,7 @@ Design every early decision so step 4 can be added later without restructuring d
 
 ### Other clinical requirements
 - At least 5 home births in any qualifying role
-- At least 2 planned hospital births in any role, across Phases 1 to 3 (not only Phase 1). Intrapartum transports don't count; antepartum referrals do. (Corrected by Tiney, Dec 8 2026; source: https://narm.org/req-updates/)
+- At least 2 planned hospital births, documented in Phase 1. Intrapartum transports don't count; antepartum referrals do. (Decided by Tiney, Dec 8 2026: follow NARM Form 110, June 2025, which says "Two planned hospital births must be documented in Phase 1." NARM's page https://narm.org/req-updates/ says any role across Phases 1 to 3; the form governs the app.)
 - Clinical training (Phases 1 to 3) must span a minimum of 2 years and a maximum of 10 years. If under 2 years, a written explanation is required.
 - All documented births must be in the US or Canada.
 
@@ -368,7 +368,7 @@ Build these as automated tests. Each must pass before any new screens are built.
 10. **Postpartum timing:** visit at 20 hours after birth → not a postpartum visit; at 25 hours → counts.
 11. **Newborn exam timing:** exam at 14 hours after birth → does not count as a newborn exam; at 10 hours → counts.
 12. **Client exclusion:** birth where the preceptor (or student) is the client → excluded with explanation.
-13. **Planned hospital rule:** 10 observed births with only 1 planned hospital birth → hospital requirement (any role, Phases 1 to 3) incomplete; a planned hospital birth as Assistant counts toward it. An intrapartum transport (or a birth in the car) still counts as a Phase 1 birth, but does not count toward the 2 planned hospital births; a planned hospital birth after antepartum referral does. (Updated Dec 2026 from NARM Form 110.)
+13. **Planned hospital rule:** 10 observed births with only 1 planned hospital birth → Phase 1 hospital requirement incomplete (Phase 1 births only, per Form 110). An intrapartum transport (or a birth in the car) still counts as a Phase 1 birth, but does not count toward the 2 planned hospital births; a planned hospital birth after antepartum referral does. (Updated Dec 2026 from NARM Form 110.)
 14. **Code reuse:** same client, second pregnancy, same code → warning; a new code is required for each subsequent birth.
 15. **Unregistered preceptor:** experiences signed under a preceptor not confirmed as NARM-registered at the time → flagged as invalid.
 16. **Clinical span:** earliest Phase 1–3 clinical to latest spans under 2 years → flag that a written explanation is required; over 10 years → older clinicals fall outside the window.

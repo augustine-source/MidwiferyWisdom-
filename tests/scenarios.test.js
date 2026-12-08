@@ -139,25 +139,23 @@ scenario(12, "Client exclusion: preceptor or student is the client", () => {
   assert.ok(said(r.blockers, "client"), "should explain why");
 });
 
-scenario(13, "Phase 1: any setting counts; planned hospital births (any role, any phase) count toward the 2", () => {
+scenario(13, "Phase 1: any setting counts; only planned hospital births count toward the 2", () => {
   const nine = many(9, i => birth({ role: "observer", date: day("2023-01-01", i) }));
   const list = [...nine, birth({ role: "observer", setting: "hospital" })];
   assert.equal(count("p1-births", list), 10, "10 observed births should be logged");
-  assert.ok(count("planned-hospital-births", list) < 2, "with only 1 planned hospital birth, the hospital requirement should be incomplete");
+  assert.ok(count("p1-planned-hospital", list) < 2, "with only 1 planned hospital birth, Phase 1 should be incomplete");
   const withTransport = [...list, birth({ role: "observer", setting: "hospital", outcome: "intrapartum-transport" })];
-  assert.equal(count("planned-hospital-births", withTransport), 1, "an intrapartum transport should NOT count toward the hospital requirement");
+  assert.equal(count("p1-planned-hospital", withTransport), 1, "an intrapartum transport should NOT count toward the hospital requirement");
   assert.equal(count("p1-births", withTransport), 11, "an intrapartum transport SHOULD still count as a Phase 1 birth (any setting)");
   const withReferral = [...list, birth({ role: "observer", setting: "hospital", outcome: "antepartum-referral" })];
-  assert.equal(count("planned-hospital-births", withReferral), 2, "a planned hospital birth after antepartum referral SHOULD count");
-  const asAssistant = [...list, birth({ role: "assistant", setting: "hospital" })];
-  assert.equal(count("planned-hospital-births", asAssistant), 2, "a planned hospital birth as Assistant SHOULD count toward the 2");
+  assert.equal(count("p1-planned-hospital", withReferral), 2, "a planned hospital birth after antepartum referral SHOULD count");
   // The same rule, entered the way the app asks (intended location, then "gave birth where intended?")
   const loc = o => birth({ role: "observer", setting: undefined, outcome: undefined, ...o });
-  assert.equal(count("planned-hospital-births", [loc({ intendedSetting: "hospital", gaveBirthWhereIntended: true })]), 1,
+  assert.equal(count("p1-planned-hospital", [loc({ intendedSetting: "hospital", gaveBirthWhereIntended: true })]), 1,
     "planned hospital, born there, should count toward the hospital requirement");
   const transported = [loc({ intendedSetting: "home", gaveBirthWhereIntended: false, actualSetting: "hospital" })];
   assert.equal(count("p1-births", transported), 1, "planned home, born in hospital (transport), SHOULD count as a Phase 1 birth");
-  assert.equal(count("planned-hospital-births", transported), 0, "but it should NOT count as a planned hospital birth");
+  assert.equal(count("p1-planned-hospital", transported), 0, "but it should NOT count as a planned hospital birth");
   const inCar = [loc({ intendedSetting: "home", gaveBirthWhereIntended: false, actualSetting: "in-transit" })];
   const r = engine.evaluate(inCar[0], []);
   assert.equal(count("p1-births", inCar), 1, "a birth in the car SHOULD count as a Phase 1 birth");

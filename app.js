@@ -245,7 +245,7 @@ function renderWelcome() {
 
 // ---------- HOME ----------
 const PHASE_ORDER = {
-  1: ["p1-births"],
+  1: ["p1-births", "p1-planned-hospital"],
   2: ["p2-births", "p2-prenatals", "p2-initial-prenatals", "p2-newborn-exams", "p2-postpartums"],
   3: ["p3-births", "p3-prenatals", "p3-initial-prenatals", "p3-newborn-exams", "p3-postpartums",
       "p3-prenatal-before-labor", "p3-coc", "p3-community", "p3-recent"]
@@ -546,12 +546,12 @@ function renderResult() {
 
 // ---------- PROGRESS ----------
 const PROGRESS_GROUPS = [
-  { title: "Phase 1 · Observer", ids: [["p1-births"]] },
+  { title: "Phase 1 · Observer", ids: [["p1-births"], ["p1-planned-hospital", "sub"]] },
   { title: "Phase 2 · Assistant", ids: [["p2-births"], ["p2-prenatals"], ["p2-initial-prenatals", "sub"], ["p2-newborn-exams"], ["p2-postpartums"]] },
   { title: "Phase 3 · Primary", ids: [["p3-births"], ["p3-prenatal-before-labor", "sub"], ["p3-coc", "sub"], ["p3-community", "sub"], ["p3-recent", "sub"],
       ["p3-prenatals"], ["p3-initial-prenatals", "sub"], ["p3-newborn-exams"], ["p3-postpartums"]], phase3: true },
   { title: "Phase 4 · Primary", ids: [["p4-births"]] },
-  { title: "Across all phases", ids: [["planned-hospital-births"], ["home-births"]], span: true }
+  { title: "Across all phases", ids: [["home-births"]], span: true }
 ];
 
 function renderProgress() {

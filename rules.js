@@ -195,6 +195,14 @@ const PEP_RULES = {
       when: { kind: "birth", role: "observer" }
     },
     {
+      // NARM Form 110 (June 2025): "Two planned hospital births must be documented in Phase 1."
+      // Intrapartum transports do not count; antepartum referrals do. (Tiney, Dec 8 2026: follow the form.)
+      id: "p1-planned-hospital",
+      label: "Planned hospital births",
+      target: 2,
+      when: { kind: "birth", role: "observer", setting: "hospital", outcome: ["as-planned", "antepartum-referral"] }
+    },
+    {
       id: "p2-births",
       label: "Phase 2 (Assistant) births",
       target: 20,
@@ -222,14 +230,6 @@ const PEP_RULES = {
       withinYears: 3,   // measured back from the planned Phase 3 submission date (defaults to today)
       note: "Counts only while this birth is within 3 years of the day you submit Phase 3.",
       outsideMessage: "This birth is more than 3 years before your planned Phase 3 submission, so it no longer counts toward the 10 within 3 years. It still counts toward your 20 Primary births."
-    },
-    {
-      // NARM: at least 2 planned hospital births, any role, counted across Phases 1 to 3.
-      // Intrapartum transports do not count; antepartum referrals do. (Tiney, Dec 8 2026; narm.org/req-updates)
-      id: "planned-hospital-births",
-      label: "Planned hospital births (any role)",
-      target: 2,
-      when: { kind: "birth", setting: "hospital", outcome: ["as-planned", "antepartum-referral"] }
     },
     {
       id: "home-births",
