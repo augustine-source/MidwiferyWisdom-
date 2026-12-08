@@ -580,7 +580,7 @@ const PROGRESS_GROUPS = [
   { title: "Phase 2 · Assistant", form: "111", ids: [["p2-births"], ["p2-prenatals"], ["p2-initial-prenatals", "sub"], ["p2-newborn-exams"], ["p2-postpartums"]] },
   { title: "Phase 3 · Primary", form: "112", ids: [["p3-births"], ["p3-prenatal-before-labor", "sub"], ["p3-coc", "sub"], ["p3-community", "sub"], ["p3-recent", "sub"],
       ["p3-prenatals"], ["p3-initial-prenatals", "sub"], ["p3-newborn-exams"], ["p3-postpartums"]], phase3: true },
-  { title: "Phase 4 · Primary", ids: [["p4-births"]] },
+  { title: "Phase 4 · Primary", form: "113", ids: [["p4-births"]] },
   { title: "Across all phases", ids: [["home-births"]], span: true }
 ];
 
@@ -708,6 +708,9 @@ const FORM_CELLS = {
     newborns: rec => ({ clientCode: rec.clientCode, birth: rec.birthDate ? `${shortDate(rec.birthDate)} ${rec.birthTime || ""}`.trim() : "",
       date: shortDate(rec.date), time: rec.examTime || "", skills: skillsText(rec) }),
     postpartums: rec => ({ clientCode: rec.clientCode, date: usDate(rec.date) })
+  },
+  "113": {
+    births: rec => FORM_CELLS["111"].births(rec)
   }
 };
 
@@ -730,7 +733,8 @@ function renderFormPicker(formId) {
   const F = R.forms[formId];
   if (!progState.picked) progState.picked = {};
   const tables = F.tables.map(t => {
-    const items = formCandidates(t.from, t.exclude);
+    let items = formCandidates(t.from, t.exclude);
+    if (t.after) items = items.filter(b => !b.outside).slice(t.after);   // e.g. Phase 4: Primary births after the first 20
     if (!progState.picked[t.key]) progState.picked[t.key] = new Set(items.filter(b => !b.outside).slice(0, t.rows).map(b => b.rec.id));
     return { t, items, picked: progState.picked[t.key] };
   });

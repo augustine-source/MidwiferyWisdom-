@@ -456,6 +456,21 @@ const PEP_RULES = {
       preceptorList: { page: 8, rows: 10, firstRowTop: 268.1, rowHeight: 47.2, x: 58, w: 406 },
       perPreceptorPage: 9
       // 112f (her summary and signature) and the two instruction pages are included blank.
+    },
+    "113": {
+      title: "Form 113", name: "Additional Births as Primary Under Supervision (Phase 4)", version: "June 2025",
+      file: "forms/narm-form113-2025-06.pdf",
+      tables: [
+        // Phase 4 births are the Primary births after the first 20 (those go on Form 112)
+        { key: "births", label: "Phase 4 Primary births (113a)", from: "p3-births", after: 20, page: 1, rows: 5,
+          firstRowTop: 265.5, rowHeight: 26.3, maxTransports: 1,
+          columns: { clientCode: { x: 85, w: 37 }, initial: { x: 127, w: 28 }, visits: { x: 160, w: 28 },
+                     site: { x: 192, w: 29 }, date: { x: 225, w: 29 }, newborn: { x: 258, w: 40 },
+                     pp: { x: 303, w: 28 }, transport: { x: 336, w: 34 }, skills: { x: 414, w: 159 } } }
+      ],
+      preceptorList: { page: 2, rows: 10, firstRowTop: 268.1, rowHeight: 47.2, x: 58, w: 406 },
+      perPreceptorPage: 3
+      // Her signature on 113a and the instructions page are left as they are.
     }
   },
   formText: { fontSize: 9, minFontSize: 5.5 },
