@@ -4,10 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Midwifery Wisdom App (prototype)</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#f7f1fb">
 <style>
   :root {
-    --bg: #faf7f2; --card: #ffffff; --ink: #2b2a28; --muted: #6b665e;
-    --accent: #6b4e8a; --accent-soft: #efe9f5; --line: #e4ded4;
+    /* Midwifery Wisdom Collective "New Branding 2026" palette (Canva brand kit) */
+    --brand-purple: #8f6bbf; --brand-deep: #4b2d6f; --brand-pink: #e9468b; --brand-pink-soft: #f6c6db;
+    --brand-gold: #f3ba3a; --brand-lavender: #f7f1fb; --brand-ink: #1f1b24;
+    --bg: var(--brand-lavender); --card: #ffffff; --ink: var(--brand-ink); --muted: #6b6276;
+    --accent: var(--brand-deep); --accent-soft: #efe6f7; --line: #e6ddef; --bar: var(--brand-purple);
+    /* Meaning colors stay: green counts, red doesn't, amber check */
     --yes: #2f6b3f; --yes-soft: #e6f2e9; --no: #9a2f2f; --no-soft: #f8e6e6;
     --check: #8a5a00; --check-soft: #fbf0d9;
   }
@@ -77,7 +84,7 @@
   .bar-label { display: flex; justify-content: space-between; gap: 8px; font-size: .95rem; }
   .bar-label > span:last-child { white-space: nowrap; }
   .bar { height: 10px; background: var(--line); border-radius: 6px; overflow: hidden; margin-top: 6px; }
-  .bar > div { height: 100%; background: var(--accent); border-radius: 6px; }
+  .bar > div { height: 100%; background: var(--bar); border-radius: 6px; }
   .bar-row.done .bar > div { background: var(--yes); }
   .done-mark { color: var(--yes); font-weight: 700; }
   details summary { cursor: pointer; color: var(--accent); font-weight: 600; margin-top: 8px; }
@@ -123,6 +130,13 @@
   .span-ticks span { position: absolute; transform: translateX(-50%); top: 2px; white-space: nowrap; }
   ul.plain { margin: 0; padding-left: 20px; }
   ul.plain li { margin: 6px 0; }
+  /* Branding */
+  nav.tabs a[aria-current="page"] { box-shadow: inset 0 3px 0 var(--brand-pink); }
+  .brand-title { display: flex; align-items: center; gap: 10px; }
+  .brand-title img { width: 44px; height: 44px; flex: none; }
+  .welcome-logo { display: block; width: 120px; height: 120px; margin: 8px auto 4px; }
+  .mwc-mark { width: 22px; height: 22px; vertical-align: -5px; margin-left: 4px; }
+  .card.next { border-top: 4px solid var(--brand-gold); }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -138,10 +152,10 @@
 </nav>
 
 <!-- VERSION: stamp-version.sh changes this on every save, so phones fetch the new files instead of old saved copies -->
-<script>window.APP_VERSION = "20261208064710";</script>
-<script src="rules.js?v=20261208064710"></script>
-<script src="engine.js?v=20261208064710"></script>
-<script src="app.js?v=20261208064710"></script>
+<script>window.APP_VERSION = "20261208122423";</script>
+<script src="rules.js?v=20261208122423"></script>
+<script src="engine.js?v=20261208122423"></script>
+<script src="app.js?v=20261208122423"></script>
 <script>
   // If this page is an old saved copy, load the newest version.
   // Checks when the page opens and each time she comes back to the app (switching back from another app or tab).

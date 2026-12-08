@@ -226,7 +226,7 @@ const disclaimer = () => `<footer>${esc(R.disclaimer)} Rules last checked: ${esc
 // ---------- WELCOME (shown once, the first time the app is opened) ----------
 // Wording approved by Tiney, Dec 8 2026. Add a line about the app's own password once that exists.
 function renderWelcome() {
-  view.innerHTML = `<h1>Welcome to the Midwifery Wisdom App</h1>
+  view.innerHTML = `<img class="welcome-logo" src="logo.png" alt="Midwifery Wisdom Collective logo"><h1>Welcome to the Midwifery Wisdom App</h1>
     <div class="card"><p>Log your clinical experiences as they happen, see what each one counts toward, and catch NARM rule mistakes early.</p></div>
     <div class="card"><h2>Your clients' privacy (HIPAA)</h2><ul class="plain">
       <li>This app is your personal study and tracking record. It isn't a medical record or a charting system.</li>
@@ -283,7 +283,7 @@ function renderHome() {
     if (id) next = { req: reqs[id], have: s.progress[id] || 0, text: NEXT_STEP_TEXT[id.replace(/^p\d-/, "")] || "Keep logging" };
   }
 
-  let html = `<h1>Midwifery Wisdom App</h1>`;
+  let html = `<h1 class="brand-title"><img src="logo.png" alt="Midwifery Wisdom Collective logo">Midwifery Wisdom App</h1>`;
   const snoozed = (loadSettings().attentionHiddenUntil || 0) > Date.now();
   if (attention.length && !snoozed) {
     const [first, ...rest] = attention;
@@ -295,7 +295,7 @@ function renderHome() {
     html += `<div class="card stack"><h2>Welcome</h2><p>Log each clinical experience as it happens. The app shows what it counts toward and warns you about NARM rule mistakes.</p>
       <a class="btn primary" href="#log">Log your first experience</a></div>`;
   } else {
-    html += `<div class="card stack"><h2>Next step</h2>`;
+    html += `<div class="card stack next"><h2>Next step</h2>`;
     if (next) html += `<p><strong>${esc(next.text)}.</strong><br><span class="muted">${esc(next.req.label)}: ${next.have} of ${next.req.target}</span></p>`;
     else html += `<p>Everything in Phase ${phase} is complete in your logs. Check Progress for the next phase.</p>`;
     html += `<a class="btn primary" href="#log">Log an experience</a></div>`;
@@ -998,6 +998,9 @@ function renderMe() {
 const domainById = id => R.trainings.domains.find(d => d.id === id);
 let openDomain = null;   // keeps a domain open when she comes back to the list
 
+// Midwifery Wisdom Collective's logo marks its own courses (instead of the letters "MWC")
+const MWC_MARK = `<img class="mwc-mark" src="logo.png" alt="Midwifery Wisdom Collective course">`;
+const isMwcCourse = name => R.trainings.domains.some(d => d.mwcCourses.some(n => n.toLowerCase() === String(name || "").trim().toLowerCase()));
 function certsCardHtml() {
   const T = R.trainings, t = loadTrainings();
   const req = T.required.map(r => {
@@ -1022,10 +1025,10 @@ function certsCardHtml() {
       <p class="hint">(${esc(d.topics)})</p>
       ${mwc.length ? "" : addBtn}
       ${mine.map(c => `<div class="log-item"><button class="log-open" data-course="${esc(c.id)}">
-        <strong>${esc(c.name)}</strong><br><span class="muted">${[c.completedOn ? `Completed ${esc(c.completedOn)}` : "", c.hours ? `${esc(c.hours)} hours` : "", c.culturalAwareness ? "Cultural awareness" : "", c.certificate ? "📎" : ""].filter(Boolean).join(" · ") || "No date yet"}</span>
+        <strong>${esc(c.name)}</strong>${isMwcCourse(c.name) ? MWC_MARK : ""}<br><span class="muted">${[c.completedOn ? `Completed ${esc(c.completedOn)}` : "", c.hours ? `${esc(c.hours)} hours` : "", c.culturalAwareness ? "Cultural awareness" : "", c.certificate ? "📎" : ""].filter(Boolean).join(" · ") || "No date yet"}</span>
         <span class="edit-mark">Edit ›</span></button></div>`).join("")}
       ${mwc.map(n => `<div class="log-item"><button class="log-open" data-mwc="${esc(n)}" data-mwc-domain="${d.id}">
-        ${esc(n)} <span class="muted">· MWC</span> <span class="edit-mark">I took this ›</span></button></div>`).join("")}
+        ${esc(n)}${MWC_MARK} <span class="edit-mark">I took this ›</span></button></div>`).join("")}
       ${mwc.length ? addBtn : ""}
     </details>`;
   }).join("");
