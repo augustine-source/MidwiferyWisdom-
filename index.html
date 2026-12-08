@@ -108,6 +108,7 @@
   .f-picked { margin-left: 32px; }
   .f-from { display: block; font-size: .75rem; color: var(--muted); margin-top: 4px; }
   button[disabled] { opacity: .45; cursor: default; }
+  .update-bar { position: fixed; left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 20; background: var(--accent); color: #fff; min-height: 48px; font-size: .95rem; box-shadow: 0 4px 16px rgba(0,0,0,.15); }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -123,22 +124,34 @@
 </nav>
 
 <!-- VERSION: stamp-version.sh changes this on every save, so phones fetch the new files instead of old saved copies -->
-<script>window.APP_VERSION = "20261208050246";</script>
-<script src="rules.js?v=20261208050246"></script>
-<script src="engine.js?v=20261208050246"></script>
-<script src="app.js?v=20261208050246"></script>
+<script>window.APP_VERSION = "20261208061414";</script>
+<script src="rules.js?v=20261208061414"></script>
+<script src="engine.js?v=20261208061414"></script>
+<script src="app.js?v=20261208061414"></script>
 <script>
-  // If this page is an old saved copy, load the newest version once.
-  fetch("version.json?t=" + Date.now(), { cache: "no-store" })
-    .then(r => r.json())
-    .then(j => {
-      if (!j.version || j.version === window.APP_VERSION) return;
-      const flag = "mwa-reloaded-" + j.version;
-      if (sessionStorage.getItem(flag)) return;   // never loop
-      sessionStorage.setItem(flag, "1");
-      location.replace(location.pathname + "?v=" + encodeURIComponent(j.version) + location.hash);
-    })
-    .catch(() => {});   // offline or opened from a file: keep going
+  // If this page is an old saved copy, load the newest version.
+  // Checks when the page opens and each time she comes back to the app (switching back from another app or tab).
+  // If she is in the middle of filling something in, it shows a button instead of reloading, so nothing is lost.
+  function checkForNewVersion() {
+    fetch("version.json?t=" + Date.now(), { cache: "no-store" })
+      .then(r => r.json())
+      .then(j => {
+        if (!j.version || j.version === window.APP_VERSION) return;
+        const flag = "mwa-reloaded-" + j.version;
+        if (sessionStorage.getItem(flag)) return;   // never loop
+        const go = () => { sessionStorage.setItem(flag, "1"); location.replace(location.pathname + "?v=" + encodeURIComponent(j.version) + location.hash); };
+        const busy = document.querySelector("#view form, #view #f201-save");
+        if (!busy) return go();
+        if (document.getElementById("update-bar")) return;
+        const bar = document.createElement("button");
+        bar.id = "update-bar"; bar.className = "update-bar"; bar.textContent = "A new version is ready. Tap to update when you're done here.";
+        bar.onclick = go;
+        document.body.appendChild(bar);
+      })
+      .catch(() => {});   // offline or opened from a file: keep going
+  }
+  checkForNewVersion();
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkForNewVersion(); });
 </script>
 </body>
 </html>
