@@ -249,6 +249,22 @@ scenario(21, "Out-of-hospital Primary births: planned out of hospital and born o
   assert.equal(count("p3-recent", [...aus, loc(cases[4][0], 0)]), 1, "any Primary birth still counts toward the 10 within 3 years, even in hospital");
 });
 
+scenario(22, "Transports count as births, with a warning over NARM's limit (4 Assistant, 2 Primary)", () => {
+  const tr = (o, i) => birth({ setting: undefined, outcome: undefined, intendedSetting: "home", gaveBirthWhereIntended: false, actualSetting: "hospital", date: day("2023-01-01", i), ...o });
+  const five = many(5, i => tr({}, i));
+  assert.equal(count("p2-births", five), 5, "Assistant transports SHOULD count as Phase 2 births");
+  const sum5 = engine.summarize(five), res = five.map(b => sum5.results.get(b));
+  assert.ok(res.slice(0, 4).every(r => !said(r.warnings, "transports")), "the first 4 Assistant transports should have no limit warning");
+  assert.ok(said(res[4].warnings, "no more than 4"), "the 5th Assistant transport should warn about the limit");
+  const aus = many(18, i => birth({ date: day("2022-01-01", i) }));
+  const prim = many(3, i => tr({ role: "primary", caughtBy: "student" }, 100 + i));
+  const all = [...aus, ...prim];
+  assert.equal(count("p3-births", all), 3, "Primary transports SHOULD count as Phase 3 births");
+  const sumAll = engine.summarize(all);
+  assert.ok(said(sumAll.results.get(prim[2]).warnings, "no more than 2"), "the 3rd Primary transport should warn about the limit");
+  assert.ok(!said(sumAll.results.get(prim[1]).warnings, "no more than 2"), "the 2nd Primary transport should not warn");
+});
+
 // ---------- Run them and report in plain language ----------
 let passed = 0;
 const failed = [];

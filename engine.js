@@ -145,6 +145,11 @@
             }
           }
           for (const lc of R.laterChecks) if (matches(lc.when, record)) out.later.push(lc.message);
+          // Transports count, with a warning once she is over NARM's limit for that phase's form
+          const tl = R.transportLimits[record.role];
+          if (tl && record.kind === "birth" && record.outcome === "intrapartum-transport"
+              && counted.filter(c => c.kind === "birth" && c.effectiveRole === record.role && c.outcome === "intrapartum-transport").length >= tl.max)
+            out.warnings.push(tl.message);
           counted.push(out);
         }
       }

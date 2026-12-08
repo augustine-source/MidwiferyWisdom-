@@ -96,6 +96,7 @@ Design every early decision so step 4 can be added later without restructuring d
 - At least 2 planned hospital births, documented in Phase 1. Intrapartum transports don't count; antepartum referrals do. (Decided by Tiney, Dec 8 2026: follow NARM Form 110, June 2025, which says "Two planned hospital births must be documented in Phase 1." NARM's page https://narm.org/req-updates/ says any role across Phases 1 to 3; the form governs the app.)
 - Clinical training (Phases 1 to 3) must span a minimum of 2 years and a maximum of 10 years. If under 2 years, a written explanation is required.
 - All documented births must be in the US or Canada.
+- **Transports (Tiney, Dec 8 2026):** Assistant and Primary transports count as births, with a warning once she's over NARM's limit: 4 on Form 111a (Phase 2), 2 among the Phase 3 births (Form 112a). Limits live in rules.js → transportLimits.
 
 ### Sequencing rules
 - At least 18 of 20 AUS births must be done before the first PUS birth. Preceptor may require more.
@@ -391,9 +392,10 @@ Build these as automated tests. Each must pass before any new screens are built.
 19. **15 with a prenatal, 5 COC:** 20 PUS births: 5 full COC, 10 with one PUS prenatal before the birth, 5 with none → 15 count toward "births with a PUS prenatal" and 5 toward COC. A prenatal on the same day as the birth is not "before".
 20. **Parent catches:** birth logged as primary and a parent caught the baby → still counts as a PUS birth; show a note that it counts only if the student was responsible for all elements of the delivery.
 21. **Out-of-hospital Primary births:** planned home or birth center and born at home, birth center or Other → counts toward the 10 out-of-hospital; born in transit or hospital, or planned in hospital → doesn't. Any Primary birth still counts toward the 10 within 3 years.
+22. **Transports:** 5 Assistant transports → all count, the 5th warns (limit 4); 3 Primary transports → all count, the 3rd warns (limit 2).
 
 ## Next task (updated Dec 8 2026)
-- **Done:** all the NARM rules live in one file (rules.js), and the 21 test scenarios are built and passing. Run `node tests/scenarios.test.js` after any rule change.
+- **Done:** all the NARM rules live in one file (rules.js), and the 22 test scenarios are built and passing. Run `node tests/scenarios.test.js` after any rule change.
 - **On hold (Tiney, Dec 8 2026):** password protection, pre-filling hours for MWC courses, the design for free-text notes, and checking the app's wording about NARM's complaint deadline against NARM's policy.
 - **Small item:** turn on the link to download the sample agreement once MWC's website page exists.
 - **Next big piece:** build order step 2, form generation. It hasn't started; Tiney decides when.
