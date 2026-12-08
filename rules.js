@@ -341,38 +341,86 @@ const PEP_RULES = {
   },
 
   // ---------- Shown on every screen ----------
-  // ---------- Trainings and certifications (Me → Certifications) ----------
+  // ---------- Trainings and continuing education (Me tab; decided by Tiney, Dec 8 2026) ----------
+  // Logging is neutral: any course from any provider is logged the same way.
   // The student types dates from her own card or certificate; the app never works out an expiry.
-  certifications: {
-    reminderDays: 60,   // Home warns this many days before a card expires
-    items: [
-      { id: "doula", label: "Doula training" },
-      { id: "ehr", label: "EHR / charting systems" },
-      { id: "cultural", label: "Cultural competency / humility",
-        note: "NARM: a cultural awareness course or module is required within the last 3 years." },
-      { id: "cpr", label: "CPR / BLS",
-        note: "NARM: adult CPR must be current and include a hands-on part. Online-only does not count." },
-      { id: "nrp", label: "NRP (neonatal resuscitation)",
-        note: "NARM: neonatal resuscitation must be current and include a hands-on part. Online-only does not count." },
-      { id: "hipaa", label: "HIPAA" },
-      { id: "osha", label: "OSHA / bloodborne pathogens" },
-      { id: "iv", label: "IV / phlebotomy" },
-      { id: "suturing", label: "Suturing" },
-      { id: "lactation", label: "Lactation / breastfeeding" },
-      { id: "fetal-monitoring", label: "Fetal monitoring" },
-      { id: "pharmacology", label: "Pharmacology / meds" },
-      { id: "breech", label: "Breech" },
-      { id: "twins", label: "Twins" },
-      { id: "shoulder-dystocia", label: "Shoulder dystocia" },
-      { id: "hemorrhage", label: "Hemorrhage" },
-      { id: "billing", label: "Billing / coding" }
-    ],
+  trainings: {
+    reminderDays: 60,   // Home warns this many days before a required card expires
     expiringMessage: "Expires soon. Book a renewal class.",
     expiredMessage: "Expired. Renew it before it's needed.",
-    withinYears: [
-      { id: "cultural", years: 3,
-        message: "Your cultural awareness course will be more than 3 years old by your planned submission date. NARM requires one within the last 3 years." }
-    ]
+
+    // The only two universally required to practice (Tiney). Fixed rows, no add button.
+    required: [
+      { id: "cpr", label: "Maternal resuscitation, CPR/BLS",
+        note: "NARM: adult CPR must be current and include a hands-on part. Online-only does not count." },
+      { id: "nrp", label: "Neonatal resuscitation (NRP)",
+        note: "NARM: neonatal resuscitation must be current and include a hands-on part. Online-only does not count." }
+    ],
+
+    // NARM: a cultural awareness course or module within the last 3 years.
+    // Only courses she ticks as cultural awareness count (Tiney).
+    culturalAwareness: {
+      domain: "equity",
+      checkboxLabel: "This was a cultural awareness course",
+      note: "NARM requires a cultural awareness course or module within the last 3 years.",
+      years: 3,
+      message: "Your latest cultural awareness course will be more than 3 years old by your planned submission date. NARM requires one within the last 3 years."
+    },
+
+    // 12 domains. MWC course titles drop prefixes and subtitles; labs are not listed (no CEUs).
+    // Hours for MWC courses are not filled in yet: she types them.
+    domains: [
+      { id: "emergency", label: "Emergency skills",
+        topics: "hemorrhage, shoulder dystocia, breech, twins, cord prolapse, emergency drills and transfer of care",
+        mwcCourses: ["Preventing & Treating Hemorrhage", "Emergency Breech Birth"] },
+      { id: "clinical", label: "Clinical skills",
+        topics: "suturing, IV and phlebotomy, injections, fetal heart monitoring, cervical and pelvic assessment, newborn exam, gestational age, lab interpretation",
+        mwcCourses: ["Suturing After Birth", "FHT Monitoring"] },
+      { id: "prenatal", label: "Pregnancy and prenatal care",
+        topics: "physiology of pregnancy, common complaints, complications and risk screening, ultrasound and genetic screening counseling, prenatal education",
+        mwcCourses: ["Solving Iron Deficiency in Yourself and Your Clients"] },
+      { id: "labor", label: "Labor and birth",
+        topics: "physiologic birth and labor support, positioning and spinning babies, waterbirth, VBAC, third stage and placenta",
+        mwcCourses: ["Fetal Positioning", "Physiological Induction & Augmentation", "Midwives Say What?"] },
+      { id: "postpartum", label: "Postpartum and newborn",
+        topics: "postpartum recovery, newborn care and jaundice, infant feeding, lactation, tongue tie",
+        mwcCourses: ["The First 48 Hours", "Advanced Evaluation of Breastfeeding & Oral Functioning"] },
+      { id: "mental-health", label: "Perinatal mental health",
+        topics: "perinatal mood and anxiety disorders, trauma-informed care, birth trauma, loss, stillbirth and grief",
+        mwcCourses: [] },
+      { id: "equity", label: "Equity and justice",
+        topics: "cultural humility and birth justice, anti-racism, LGBTQ+ inclusive care, disability-informed care, language access",
+        mwcCourses: [] },
+      { id: "holistic", label: "Nutrition, herbs and holistic care",
+        topics: "prenatal nutrition, herbal medicine, homeopathy, functional and integrative approaches, bodywork",
+        mwcCourses: ["Plant Medicine Midwife"] },
+      { id: "pharmacology", label: "Pharmacology",
+        topics: "midwifery medications, anti-hemorrhagics, Rh immune globulin, antibiotics for GBS, contraindications and interactions",
+        mwcCourses: ["Pharmacology for Midwives"] },
+      { id: "lifespan", label: "Reproductive and lifespan health",
+        topics: "family planning and contraception, well-person care, menopause, fertility, abortion or miscarriage care",
+        mwcCourses: [] },
+      { id: "professional", label: "Professional practice",
+        topics: "ethics, informed consent and refusal, charting and records, HIPAA or OSHA training, peer review, legal and regulatory, scope of practice",
+        mwcCourses: ["Defensive Charting Seminar", "Defensive Charting Updates for 2025", "Boundaries for Birth Workers", "Midwife and the Machine", "Policies Procedures Protocols & Guidelines for Midwives"] },
+      { id: "business", label: "Business and leadership",
+        topics: "practice management, billing and coding, insurance, starting a birth center, marketing, hiring and staff, precepting and teaching",
+        mwcCourses: ["Start Right", "Marketing for Midwives", "Birth Business Club", "Birth Center Incubator", "How Midwives Make Money"] }
+    ],
+
+    // Where trainings logged in the earlier version of this screen move to
+    oldTopicToDomain: {
+      doula: "labor", ehr: "professional", cultural: "equity", hipaa: "professional", osha: "professional",
+      iv: "clinical", suturing: "clinical", lactation: "postpartum", "fetal-monitoring": "clinical",
+      pharmacology: "pharmacology", breech: "emergency", twins: "emergency", "shoulder-dystocia": "emergency",
+      hemorrhage: "emergency", billing: "business"
+    },
+    oldTopicLabels: {
+      doula: "Doula training", ehr: "EHR / charting systems", cultural: "Cultural competency / humility",
+      hipaa: "HIPAA", osha: "OSHA / bloodborne pathogens", iv: "IV / phlebotomy", suturing: "Suturing",
+      lactation: "Lactation / breastfeeding", "fetal-monitoring": "Fetal monitoring", pharmacology: "Pharmacology / meds",
+      breech: "Breech", twins: "Twins", "shoulder-dystocia": "Shoulder dystocia", hemorrhage: "Hemorrhage", billing: "Billing / coding"
+    }
   },
 
   disclaimer: "This app is a study and tracking companion. It is not affiliated with or endorsed by NARM, and it is not a midwifery education program. It does not sign or verify anything. Your preceptor must still wet-sign NARM's forms in black ink."
