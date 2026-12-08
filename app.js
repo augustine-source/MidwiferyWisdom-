@@ -467,6 +467,7 @@ function renderForm(kind, editing) {
   }
   form.addEventListener("change", refresh);
   form.addEventListener("input", e => { if (e.target.name === "clientCode") refresh(); });
+  form.addEventListener("focusin", e => { if (e.target.name === "clientCode") clientCodeTip(e.target); });
   refresh();
   document.getElementById("back").onclick = () => { logState = { step: editing ? "list" : "choose" }; renderLog(); };
 
@@ -505,6 +506,20 @@ function renderForm(kind, editing) {
 }
 
 // The birth she logged for this client code, if it has a time of birth
+// One-time tip the first time she taps into a client code box (Tiney, Dec 8 2026).
+function clientCodeTip(input) {
+  const st = loadSettings();
+  if (st.clientCodeTipSeen) return;
+  st.clientCodeTipSeen = today(); saveSettings(st);
+  input.blur();
+  const box = document.createElement("div");
+  box.className = "popup";
+  box.innerHTML = `<div class="card" role="dialog" aria-modal="true"><p>Midwifery Wisdom highly recommends you use the automatically assigned client record number from your midwife's EHR program to log clients.</p>
+    <button class="primary" type="button">OK</button></div>`;
+  document.body.appendChild(box);
+  box.querySelector("button").onclick = () => { box.remove(); input.focus(); };
+}
+
 function loggedBirthFor(code) {
   const c = E.normalise(code);
   return c ? loadLogs().find(r => r.kind === "birth" && E.normalise(r.clientCode) === c && r.birthTime) : null;

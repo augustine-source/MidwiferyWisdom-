@@ -124,6 +124,7 @@ Design every early decision so step 4 can be added later without restructuring d
 - **Decision (confirmed by Tiney, Dec 2026):** each prenatal is logged as Initial, Routine or Urgent. Only "Initial" counts as an initial prenatal exam. The app does not track an initial exam split across visits.
 
 ### Client codes
+- **Client code tip (Tiney, Dec 8 2026):** the first time she taps into any Client code box, a pop-up says: "Midwifery Wisdom highly recommends you use the automatically assigned client record number from your midwife's EHR program to log clients." OK closes it and puts her back in the box. Shown once (settings.clientCodeTipSeen).
 - Every client gets a unique code. Each subsequent birth with the same client (including twins) gets a new code.
 - A preceptor's students must all use the SAME code for a shared client.
 - No duplicate codes.
