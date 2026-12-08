@@ -379,8 +379,6 @@ Build these as automated tests. Each must pass before any new screens are built.
 
 ## Next task (updated Dec 8 2026)
 - **Done:** all the NARM rules live in one file (rules.js), and the 20 test scenarios are built and passing. Run `node tests/scenarios.test.js` after any rule change.
-- **On hold (Tiney, Dec 8 2026):** password protection, pre-filling hours for MWC courses, and the design for free-text notes.
-- **Small items:**
-  - Check that the app's wording about NARM's complaint deadline matches NARM's policy.
-  - Turn on the link to download the sample agreement once MWC's website page exists.
+- **On hold (Tiney, Dec 8 2026):** password protection, pre-filling hours for MWC courses, the design for free-text notes, and checking the app's wording about NARM's complaint deadline against NARM's policy.
+- **Small item:** turn on the link to download the sample agreement once MWC's website page exists.
 - **Next big piece:** build order step 2, form generation. It hasn't started; Tiney decides when.
