@@ -256,12 +256,13 @@ const PEP_RULES = {
       when: { kind: "birth", role: "primary" }
     },
     {
+      // Out-of-hospital (NARM Form 112, June 2025: "in homes or other out-of-hospital settings, not including transports").
+      // Tiney, Dec 8 2026: planned at home or a birth center AND born at home, a birth center or another place.
+      // Never a planned hospital birth; born in transit is a transport and doesn't count.
       id: "p3-community",
-      label: "Phase 3 births in a community setting",
+      label: "Phase 3 out-of-hospital births",
       target: 10,
-      when: { kind: "birth", role: "primary", setting: ["home", "birth-center"] },
-      checkWhen: { kind: "birth", role: "primary", setting: ["other", "in-transit"] },
-      checkMessage: "Not sure: check with your preceptor whether a birth in transit or in an \"Other\" place counts as a community setting."
+      when: { kind: "birth", role: "primary", intendedSetting: ["home", "birth-center"], setting: ["home", "birth-center", "other"] }
     },
     {
       id: "p3-recent",

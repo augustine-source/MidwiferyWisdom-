@@ -81,8 +81,8 @@ Design every early decision so step 4 can be added later without restructuring d
 
 ### Phase 3 birth sub-requirements (of the 20 primary births)
 - At least 15 must include the birth and at least 1 prenatal done by the student as primary before labor. Of those 15, at least 5 must be full Continuity of Care (COC). (The 5 COC births are part of the 15, not in addition to them.)
-- At least 10 in a community setting
-- At least 10 within the 3 years before Phase 3 submission
+- At least 10 out-of-hospital births, not including transports (Form 112, June 2025). **Out-of-hospital (Tiney, Dec 8 2026):** planned at home or a birth center AND born at home, a birth center or an "Other" place. Never a planned hospital birth; born in transit or in hospital after a planned out-of-hospital birth is a transport and doesn't count.
+- At least 10 within the 3 years before Phase 3 submission: **any** Primary birth counts, wherever it happened (Tiney, Dec 8 2026, though Form 112 says out-of-hospital births).
 
 ### Continuity of Care definition
 - At least 5 prenatal visits spanning at least 2 trimesters
@@ -389,6 +389,7 @@ Build these as automated tests. Each must pass before any new screens are built.
 17. **Home birth minimum:** 4 home births across all roles → requirement unmet; 5 → met.
 18. **Prenatal type:** a prenatal logged as Initial → counts as an initial prenatal exam; one logged as Routine or Urgent → counts as a prenatal but not as an initial exam. (Replaces the earlier split-initial scenario, Dec 2026.)
 19. **15 with a prenatal, 5 COC:** 20 PUS births: 5 full COC, 10 with one PUS prenatal before the birth, 5 with none → 15 count toward "births with a PUS prenatal" and 5 toward COC. A prenatal on the same day as the birth is not "before".
+21. **Out-of-hospital Primary births:** planned home or birth center and born at home, birth center or Other → counts toward the 10 out-of-hospital; born in transit or hospital, or planned in hospital → doesn't. Any Primary birth still counts toward the 10 within 3 years.
 20. **Parent catches:** birth logged as primary and a parent caught the baby → still counts as a PUS birth; show a note that it counts only if the student was responsible for all elements of the delivery.
 
 ## Next task (updated Dec 8 2026)

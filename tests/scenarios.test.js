@@ -234,6 +234,21 @@ scenario(20, "Parent catches: still counts as Primary, with a note", () => {
   assert.ok(said(r.notes, "responsible for all elements"), "should note that she must have been responsible for all elements of the delivery");
 });
 
+scenario(21, "Out-of-hospital Primary births: planned out of hospital and born out of hospital (Form 112)", () => {
+  const aus = many(18, i => birth({ date: day("2023-01-01", i) }));
+  const loc = (o, i) => birth({ role: "primary", caughtBy: "student", setting: undefined, outcome: undefined, date: day("2025-06-01", i), ...o });
+  const cases = [
+    [{ intendedSetting: "home", gaveBirthWhereIntended: true }, 1, "planned home, born at home SHOULD count"],
+    [{ intendedSetting: "birth-center", gaveBirthWhereIntended: true }, 1, "planned birth center, born there SHOULD count"],
+    [{ intendedSetting: "home", gaveBirthWhereIntended: false, actualSetting: "other" }, 1, "planned home, born in an Other place SHOULD count"],
+    [{ intendedSetting: "home", gaveBirthWhereIntended: false, actualSetting: "in-transit" }, 0, "planned home, born in transit is a transport and should NOT count"],
+    [{ intendedSetting: "home", gaveBirthWhereIntended: false, actualSetting: "hospital" }, 0, "planned home, born in hospital should NOT count"],
+    [{ intendedSetting: "hospital", gaveBirthWhereIntended: false, actualSetting: "home" }, 0, "a planned hospital birth should NOT count, even if born at home"]
+  ];
+  cases.forEach(([o, want, why], i) => assert.equal(count("p3-community", [...aus, loc(o, i)]), want, why));
+  assert.equal(count("p3-recent", [...aus, loc(cases[4][0], 0)]), 1, "any Primary birth still counts toward the 10 within 3 years, even in hospital");
+});
+
 // ---------- Run them and report in plain language ----------
 let passed = 0;
 const failed = [];

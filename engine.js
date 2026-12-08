@@ -80,6 +80,8 @@
         const rule = R.birthOutcome.find(r => matches(r.when, record));
         record.outcome = rule ? rule.outcome : undefined;
       }
+      // Births saved without the location questions were where they were planned
+      if (record.kind === "birth" && !record.intendedSetting && record.setting && record.outcome === "as-planned") record.intendedSetting = record.setting;
       out.setting = record.setting;
       out.outcome = record.outcome;
 
