@@ -112,6 +112,46 @@ const PEP_RULES = {
         { value: "at-pp-setup",      label: "Assisted with set up/clean up" }
       ]
     },
+    // Primary visits: key skills she performed. Fills "Skills performed as Primary" on Forms 112a, b and d when no
+    // Form 201 groups are linked to that log (Tiney, Dec 8 2026). Values are unique across all task lists.
+    primaryTasks: {
+      birth: [
+        { value: "pt-labor",      label: "Managed labor" },
+        { value: "pt-fht",        label: "Monitored baby's heart rate" },
+        { value: "pt-catch",      label: "Caught the baby" },
+        { value: "pt-placenta",   label: "Delivered the placenta" },
+        { value: "pt-perineum",   label: "Assessed and repaired perineum" },
+        { value: "pt-immediate",  label: "Immediate postpartum care" },
+        { value: "pt-transition", label: "Newborn transition" },
+        { value: "pt-charting",   label: "Charting" }
+      ],
+      prenatal: [
+        { value: "pt-pn-intake",    label: "Intake and history (initial visits)" },
+        { value: "pt-pn-physical",  label: "Physical exam" },
+        { value: "pt-pn-vitals",    label: "Vitals" },
+        { value: "pt-pn-fundal",    label: "Fundal height and baby's heart rate" },
+        { value: "pt-pn-labs",      label: "Labs" },
+        { value: "pt-pn-education", label: "Client education" },
+        { value: "pt-pn-charting",  label: "Charting" }
+      ],
+      "newborn-exam": [
+        { value: "pt-nb-exam",      label: "Full newborn exam" },
+        { value: "pt-nb-ga",        label: "Gestational age assessment" },
+        { value: "pt-nb-measure",   label: "Weight and measurements" },
+        { value: "pt-nb-meds",      label: "Newborn medications" },
+        { value: "pt-nb-education", label: "Parent education" },
+        { value: "pt-nb-charting",  label: "Charting" }
+      ],
+      postpartum: [
+        { value: "pt-pp-exam",      label: "Postpartum exam" },
+        { value: "pt-pp-vitals",    label: "Vitals" },
+        { value: "pt-pp-fundus",    label: "Fundus and bleeding check" },
+        { value: "pt-pp-feeding",   label: "Feeding assessment" },
+        { value: "pt-pp-newborn",   label: "Newborn check" },
+        { value: "pt-pp-education", label: "Client education" },
+        { value: "pt-pp-charting",  label: "Charting" }
+      ]
+    },
     // Phase 1 births: what she was there as. Fills "Brief description of observer's role" on NARM Form 110 (Tiney, Dec 8 2026)
     observerCapacity: [
       { value: "observer",          label: "Observer" },
@@ -344,7 +384,9 @@ const PEP_RULES = {
   // ---------- NARM forms the app fills (form generation) ----------
   // Each form version has its own blank copy and its own text positions, in points from the top-left of the page.
   // When NARM revises a form: add the new blank copy and update these positions together.
-  // tables: which logs go where. "from" is the requirement a log must count toward to be listed.
+  // tables: which logs go where. "from" is the requirement a log must count toward to be listed; "exclude" leaves
+  // matching logs off (112c lists prenatals that aren't initial exams). 112c and 112e have two sides on one page:
+  // rows past rowsPerSide go in rightColumns.
   // The whole form is always included, so she never has to find the blank pages later.
   forms: {
     "110": {
@@ -383,6 +425,37 @@ const PEP_RULES = {
       // Form 111g is filled in by each preceptor: one blank copy per preceptor.
       perPreceptorPage: 7
       // 111e (her summary and signature) and the instructions page are included blank.
+    },
+    "112": {
+      title: "Form 112", name: "Primary Under Supervision (Phase 3)", version: "June 2025",
+      file: "forms/narm-form112-2025-06.pdf",
+      tables: [
+        { key: "births", label: "Primary births (112a)", from: "p3-births", page: 2, rows: 20,
+          firstRowTop: 237.7, rowHeight: 19.84, maxTransports: 2, minOutOfHospital: 10,
+          columns: { clientCode: { x: 67, w: 37 }, initial: { x: 109, w: 28 }, visits: { x: 142, w: 28 },
+                     site: { x: 174, w: 29 }, date: { x: 207, w: 29 }, newborn: { x: 240, w: 40 },
+                     pp: { x: 285, w: 28 }, transport: { x: 318, w: 34 }, skills: { x: 396, w: 159 } },
+          totals: { top: 634.5, columns: ["initial", "visits", "newborn", "pp", "transport"] },
+          outOfHospital: { x: 505, top: 634.5, w: 50 } },
+        { key: "initials", label: "Initial prenatal exams (112b)", from: "p3-initial-prenatals", page: 3, rows: 20,
+          firstRowTop: 295.7, rowHeight: 18.8,
+          columns: { clientCode: { x: 94, w: 63 }, date: { x: 163, w: 72 }, skills: { x: 312, w: 261 } } },
+        { key: "prenatals", label: "Other prenatal exams (112c)", from: "p3-prenatals", exclude: { prenatalType: "initial" }, page: 4, rows: 55,
+          firstRowTop: 182.8, rowHeight: 20.25, rowsPerSide: 28,
+          columns:      { clientCode: { x: 76, w: 65 },  date: { x: 146, w: 69 } },
+          rightColumns: { clientCode: { x: 355, w: 66 }, date: { x: 426, w: 69 } } },
+        { key: "newborns", label: "Newborn exams (112d)", from: "p3-newborn-exams", page: 5, rows: 20,
+          firstRowTop: 280.1, rowHeight: 21.3,
+          columns: { clientCode: { x: 94, w: 63 }, birth: { x: 162, w: 54 }, date: { x: 220, w: 46 },
+                     time: { x: 270, w: 46 }, skills: { x: 371, w: 202 } } },
+        { key: "postpartums", label: "Postpartum exams (112e)", from: "p3-postpartums", page: 6, rows: 40,
+          firstRowTop: 264.8, rowHeight: 24.24, rowsPerSide: 20,
+          columns:      { clientCode: { x: 76, w: 65 },  date: { x: 146, w: 69 } },
+          rightColumns: { clientCode: { x: 355, w: 66 }, date: { x: 426, w: 69 } } }
+      ],
+      preceptorList: { page: 8, rows: 10, firstRowTop: 268.1, rowHeight: 47.2, x: 58, w: 406 },
+      perPreceptorPage: 9
+      // 112f (her summary and signature) and the two instruction pages are included blank.
     }
   },
   formText: { fontSize: 9, minFontSize: 5.5 },

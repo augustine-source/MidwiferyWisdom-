@@ -141,6 +141,7 @@ const KINDS = {
         show: v => v.role === "observer" && v.observerCapacity === "other" },
       { name: "preceptorId", type: "preceptor", label: "Preceptor", optional: true, show: v => v.role === "assistant" || v.role === "primary" },
       { name: "assistTasks", type: "toggles", label: "What did you help with?", hint: "Tick any", options: R.options.assistTasks["birth"], show: v => v.role === "assistant" },
+      { name: "primaryTasks", type: "toggles", label: "Key skills you performed", hint: "Tick any", options: R.options.primaryTasks["birth"], show: v => v.role === "primary" },
       { name: "caughtBy", type: "radio", label: "Who caught the baby?", options: R.options.caughtBy, show: v => v.role === "primary" },
       { name: "intendedSetting", type: "radio", label: "Where was the birth planned?", options: R.options.intendedSetting },
       { name: "gaveBirthWhereIntended", type: "radio", row: true, label: "Gave birth where intended?", options: yesNo },
@@ -165,6 +166,7 @@ const KINDS = {
       { name: "role", type: "radio", label: "Your role", options: supervisedRoles },
       { name: "preceptorId", type: "preceptor", label: "Preceptor", optional: true, show: v => v.role === "assistant" || v.role === "primary" },
       { name: "assistTasks", type: "toggles", label: "What did you help with?", hint: "Tick any", options: R.options.assistTasks["prenatal"], show: v => v.role === "assistant" },
+      { name: "primaryTasks", type: "toggles", label: "Key skills you performed", hint: "Tick any", options: R.options.primaryTasks["prenatal"], show: v => v.role === "primary" },
       { name: "prenatalType", type: "radio", row: true, label: "Type of visit", options: R.options.prenatalType },
       { name: "gestationalWeeks", type: "number", label: "Weeks of pregnancy", min: 1, max: 45,
         hint: "Used for Continuity of Care (prenatals across 2 trimesters)" }
@@ -179,6 +181,7 @@ const KINDS = {
       { name: "role", type: "radio", label: "Your role", options: supervisedRoles },
       { name: "preceptorId", type: "preceptor", label: "Preceptor", optional: true, show: v => v.role === "assistant" || v.role === "primary" },
       { name: "assistTasks", type: "toggles", label: "What did you help with?", hint: "Tick any", options: R.options.assistTasks["newborn-exam"], show: v => v.role === "assistant" },
+      { name: "primaryTasks", type: "toggles", label: "Key skills you performed", hint: "Tick any", options: R.options.primaryTasks["newborn-exam"], show: v => v.role === "primary" },
       { name: "birthDate", type: "date", label: "Baby's birth date" },
       { name: "birthTime", type: "time", label: "Baby's birth time", hint: "A complete exam within 12 hours of birth counts" }
     ]
@@ -191,6 +194,7 @@ const KINDS = {
       { name: "role", type: "radio", label: "Your role", options: supervisedRoles },
       { name: "preceptorId", type: "preceptor", label: "Preceptor", optional: true, show: v => v.role === "assistant" || v.role === "primary" },
       { name: "assistTasks", type: "toggles", label: "What did you help with?", hint: "Tick any", options: R.options.assistTasks["postpartum"], show: v => v.role === "assistant" },
+      { name: "primaryTasks", type: "toggles", label: "Key skills you performed", hint: "Tick any", options: R.options.primaryTasks["postpartum"], show: v => v.role === "primary" },
       { name: "within24Hours", type: "radio", row: true, label: "Was this visit 24 hours or less after birth?", options: yesNo },
       { name: "daysAfterBirth", type: "number", label: "Days after birth", min: 1, max: 365,
         show: v => v.within24Hours === "no", hint: "Counts from more than 24 hours up to 6 weeks (42 days)" }
@@ -430,7 +434,7 @@ function formValues(form) {
 function recordToValues(rec) {
   const yn = b => b === true ? "yes" : b === false ? "no" : undefined;
   const v = { ...rec };
-  (rec.assistTasks || []).forEach(t => { v[t] = true; });
+  [...(rec.assistTasks || []), ...(rec.primaryTasks || [])].forEach(t => { v[t] = true; });
   if (rec.kind === "birth") {
     v.gaveBirthWhereIntended = rec.intendedSetting ? yn(rec.gaveBirthWhereIntended) : undefined;
     if (rec.transfer) { v.transferWho = rec.transfer.who; v.transferReturned = yn(rec.transfer.returnedToCare); v.transferRole = rec.transfer.studentRole; }
@@ -510,6 +514,7 @@ function buildRecord(kind, v, visible) {
   const base = { id: newId(), kind, date: v.date, clientCode: E.normalise(v.clientCode), role: v.role,
     preceptorId: shown("preceptorId") ? (v.preceptorId || null) : null,
     assistTasks: shown("assistTasks") ? (R.options.assistTasks[kind] || []).filter(o => v[o.value]).map(o => o.value) : null,
+    primaryTasks: shown("primaryTasks") ? (R.options.primaryTasks[kind] || []).filter(o => v[o.value]).map(o => o.value) : null,
     rulesVersion: R.version, createdAt: new Date().toISOString() };
   if (kind === "birth") return { ...base,
     observerCapacity: shown("observerCapacity") ? v.observerCapacity : null,
@@ -573,7 +578,7 @@ function renderResult() {
 const PROGRESS_GROUPS = [
   { title: "Phase 1 · Observer", ids: [["p1-births"], ["p1-planned-hospital", "sub"]], form: "110" },
   { title: "Phase 2 · Assistant", form: "111", ids: [["p2-births"], ["p2-prenatals"], ["p2-initial-prenatals", "sub"], ["p2-newborn-exams"], ["p2-postpartums"]] },
-  { title: "Phase 3 · Primary", ids: [["p3-births"], ["p3-prenatal-before-labor", "sub"], ["p3-coc", "sub"], ["p3-community", "sub"], ["p3-recent", "sub"],
+  { title: "Phase 3 · Primary", form: "112", ids: [["p3-births"], ["p3-prenatal-before-labor", "sub"], ["p3-coc", "sub"], ["p3-community", "sub"], ["p3-recent", "sub"],
       ["p3-prenatals"], ["p3-initial-prenatals", "sub"], ["p3-newborn-exams"], ["p3-postpartums"]], phase3: true },
   { title: "Phase 4 · Primary", ids: [["p4-births"]] },
   { title: "Across all phases", ids: [["home-births"]], span: true }
@@ -644,24 +649,24 @@ const siteCode = v => R.siteCodes[v] || R.otherSiteCode;
 const yn = b => b ? "Y" : "N";
 
 // Logs that count toward a requirement, in date order, marked when outside the 10-year window.
-function formCandidates(reqId) {
+function formCandidates(reqId, exclude) {
   const list = clinicalLogs();
   const s = E.summarize(list, engineOptions());
   const outside = new Set(s.span.outsideWindow);
   return [...s.results.entries()]
-    .filter(([, r]) => r.counts.some(c => c.req.id === reqId))
-    .map(([rec]) => ({ rec, outside: outside.has(rec) }))
+    .filter(([rec, r]) => r.counts.some(c => c.req.id === reqId) && !(exclude && E.matches(exclude, rec)))
+    .map(([rec, r]) => ({ rec, outside: outside.has(rec), reqs: new Set(r.counts.map(c => c.req.id)) }))
     .sort((a, b) => a.rec.date.localeCompare(b.rec.date) || (a.rec.createdAt || "").localeCompare(b.rec.createdAt || ""));
 }
 
-// "Skills demonstrated": the Form 201 groups dated from this log; if none, the assist tasks she ticked.
+// "Skills demonstrated" / "performed": the Form 201 groups dated from this log; if none, the tasks she ticked.
 function skillsText(rec) {
   const data = loadF201();
   const dated = new Set(Object.entries(data).filter(([, d]) => d.kLog === rec.id || d.sLog === rec.id).map(([id]) => id));
   const groups = dated.size ? F201L.groups.filter(g => g.items.some(i => dated.has(i))).map(g => g.name) : [];
   if (groups.length) return groups.join(", ");
-  const all = Object.values(R.options.assistTasks).flat();
-  const labels = (rec.assistTasks || []).map(t => (all.find(o => o.value === t) || {}).label).filter(Boolean);
+  const all = [...Object.values(R.options.assistTasks), ...Object.values(R.options.primaryTasks)].flat();
+  const labels = [...(rec.assistTasks || []), ...(rec.primaryTasks || [])].map(t => (all.find(o => o.value === t) || {}).label).filter(Boolean);
   // "Assisted with timekeeping, charting, vitals" reads better and fits the narrow column
   const lead = "Assisted with ";
   return labels.length > 1 && labels.every(l => l.startsWith(lead)) ? lead + labels.map(l => l.slice(lead.length)).join(", ") : labels.join(", ");
@@ -695,6 +700,14 @@ const FORM_CELLS = {
     prenatals: rec => ({ clientCode: rec.clientCode, date: usDate(rec.date), initial: yn(rec.prenatalType === "initial"), skills: skillsText(rec) }),
     newborns: rec => ({ clientCode: rec.clientCode, date: usDate(rec.date), skills: skillsText(rec) }),
     postpartums: rec => ({ clientCode: rec.clientCode, date: usDate(rec.date), skills: skillsText(rec) })
+  },
+  "112": {
+    births: (rec, item) => ({ ...FORM_CELLS["111"].births(rec), _ooh: item.reqs.has("p3-community") ? 1 : 0 }),
+    initials: rec => ({ clientCode: rec.clientCode, date: usDate(rec.date), skills: skillsText(rec) }),
+    prenatals: rec => ({ clientCode: rec.clientCode, date: usDate(rec.date) }),
+    newborns: rec => ({ clientCode: rec.clientCode, birth: rec.birthDate ? `${shortDate(rec.birthDate)} ${rec.birthTime || ""}`.trim() : "",
+      date: shortDate(rec.date), time: rec.examTime || "", skills: skillsText(rec) }),
+    postpartums: rec => ({ clientCode: rec.clientCode, date: usDate(rec.date) })
   }
 };
 
@@ -717,7 +730,7 @@ function renderFormPicker(formId) {
   const F = R.forms[formId];
   if (!progState.picked) progState.picked = {};
   const tables = F.tables.map(t => {
-    const items = formCandidates(t.from);
+    const items = formCandidates(t.from, t.exclude);
     if (!progState.picked[t.key]) progState.picked[t.key] = new Set(items.filter(b => !b.outside).slice(0, t.rows).map(b => b.rec.id));
     return { t, items, picked: progState.picked[t.key] };
   });
@@ -736,6 +749,10 @@ function renderFormPicker(formId) {
       html += block("check", "Watch out", `NARM needs at least ${t.minInitial} initial prenatal exams on this form.`);
     if (t.maxTransports && chosen.filter(r => clientVisits(r).transport).length > t.maxTransports)
       html += block("check", "Watch out", `NARM allows no more than ${t.maxTransports} transports on this form.`);
+    if (t.minOutOfHospital && chosen.length) {
+      const ooh = items.filter(b => picked.has(b.rec.id) && b.reqs.has("p3-community")).length;
+      if (ooh < t.minOutOfHospital) html += block("check", "Watch out", `${ooh} out-of-hospital birth${ooh === 1 ? "" : "s"} picked. NARM needs at least ${t.minOutOfHospital} on this form.`);
+    }
     html += `</div>`;
   }
   const any = tables.some(x => x.picked.size);
@@ -753,7 +770,7 @@ function renderFormPicker(formId) {
     const btn = e.currentTarget, err = document.getElementById("form-error");
     btn.disabled = true; btn.textContent = "Making your form…"; err.hidden = true;
     try {
-      const rows = Object.fromEntries(tables.map(({ t, items, picked }) => [t.key, items.filter(b => picked.has(b.rec.id) && !b.outside).map(b => b.rec)]));
+      const rows = Object.fromEntries(tables.map(({ t, items, picked }) => [t.key, items.filter(b => picked.has(b.rec.id) && !b.outside)]));
       const bytes = await fillForm(formId, rows);
       const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
       const a = document.createElement("a");
@@ -815,15 +832,21 @@ async function fillForm(formId, rowsByTable) {
 
   const preceptorIds = [];
   for (const t of F.tables) {
-    const page = pages[t.page], recs = (rowsByTable[t.key] || []).slice(0, t.rows);
+    const page = pages[t.page], items = (rowsByTable[t.key] || []).slice(0, t.rows);
     const sums = {};
-    recs.forEach((rec, i) => {
+    let ooh = 0;
+    items.forEach((item, i) => {
+      const rec = item.rec;
       if (rec.preceptorId && !preceptorIds.includes(rec.preceptorId)) preceptorIds.push(rec.preceptorId);
-      const cells = FORM_CELLS[formId][t.key](rec);
+      const cells = FORM_CELLS[formId][t.key](rec, item);
       Object.entries(cells._sum || {}).forEach(([k, n]) => sums[k] = (sums[k] || 0) + n);
-      for (const [k, c] of Object.entries(t.columns)) if (cells[k]) draw(page, cells[k], c.x, t.firstRowTop + i * t.rowHeight, c.w, t.rowHeight);
+      ooh += cells._ooh || 0;
+      const right = t.rowsPerSide && i >= t.rowsPerSide;
+      const cols = right ? t.rightColumns : t.columns, row = right ? i - t.rowsPerSide : i;
+      for (const [k, c] of Object.entries(cols)) if (cells[k]) draw(page, cells[k], c.x, t.firstRowTop + row * t.rowHeight, c.w, t.rowHeight);
     });
-    if (t.totals && recs.length) t.totals.columns.forEach(k => draw(page, String(sums[k] || 0), t.columns[k].x, t.totals.top, t.columns[k].w, t.rowHeight));
+    if (t.totals && items.length) t.totals.columns.forEach(k => draw(page, String(sums[k] || 0), t.columns[k].x, t.totals.top, t.columns[k].w, t.rowHeight));
+    if (t.outOfHospital && items.length) draw(page, String(ooh), t.outOfHospital.x, t.outOfHospital.top, t.outOfHospital.w, t.rowHeight);
   }
 
   if (F.preceptorList) {
