@@ -560,7 +560,7 @@ function renderResult() {
 // ---------- PROGRESS ----------
 const PROGRESS_GROUPS = [
   { title: "Phase 1 · Observer", ids: [["p1-births"], ["p1-planned-hospital", "sub"]], form: "110" },
-  { title: "Phase 2 · Assistant", ids: [["p2-births"], ["p2-prenatals"], ["p2-initial-prenatals", "sub"], ["p2-newborn-exams"], ["p2-postpartums"]] },
+  { title: "Phase 2 · Assistant", form: "111", ids: [["p2-births"], ["p2-prenatals"], ["p2-initial-prenatals", "sub"], ["p2-newborn-exams"], ["p2-postpartums"]] },
   { title: "Phase 3 · Primary", ids: [["p3-births"], ["p3-prenatal-before-labor", "sub"], ["p3-coc", "sub"], ["p3-community", "sub"], ["p3-recent", "sub"],
       ["p3-prenatals"], ["p3-initial-prenatals", "sub"], ["p3-newborn-exams"], ["p3-postpartums"]], phase3: true },
   { title: "Phase 4 · Primary", ids: [["p4-births"]] },
@@ -569,7 +569,7 @@ const PROGRESS_GROUPS = [
 
 function renderProgress() {
   if (progState.step === "review") return renderF201Review();
-  if (progState.step === "form110") return renderForm110();
+  if (progState.step === "form") return renderFormPicker(progState.formId);
   const list = clinicalLogs();
   const s = E.summarize(list, engineOptions());
   const reqs = Object.fromEntries(s.requirements.map(r => [r.id, r]));
@@ -599,7 +599,7 @@ function renderProgress() {
       // The planned Phase 3 submission date is set in the Applying stage (not built yet); until then "within 3 years" uses today.
       if (expiring) html += block("check", "Expiring soon", `${expiring} of your recent Primary birth${expiring === 1 ? "" : "s"} will pass 3 years old within 6 months.`);
     }
-    if (g.form) html += `<button class="ghost" data-form="${esc(g.form)}" style="width:100%;margin-top:12px">Fill ${esc(R.forms[g.form].title.split(" · ")[0])} ›</button>`;
+    if (g.form) html += `<button class="ghost" data-form="${esc(g.form)}" style="width:100%;margin-top:12px">Fill ${esc(R.forms[g.form].title)} ›</button>`;
     if (g.span) {
       const sp = s.span;
       html += `<div class="bar-label" style="margin-top:10px"><span>Clinical span (Phases 1 to 3)</span></div>`;
@@ -617,70 +617,142 @@ function renderProgress() {
   });
   wireF201(document.getElementById("f201"));
   document.getElementById("f201-review").onclick = () => { progState = { step: "review" }; renderProgress(); window.scrollTo(0, 0); };
-  view.querySelectorAll("[data-form]").forEach(b => b.onclick = () => { progState = { step: "form" + b.dataset.form }; renderProgress(); window.scrollTo(0, 0); });
+  view.querySelectorAll("[data-form]").forEach(b => b.onclick = () => { progState = { step: "form", formId: b.dataset.form }; renderProgress(); window.scrollTo(0, 0); });
 }
 
-// ---------- FORM GENERATION: Form 110 (Phase 1 births) ----------
-// She picks up to 10 Phase 1 births; the app types them onto its copy of NARM's blank form, in date order.
-// Births outside NARM's 10-year span (counted back from her latest Phase 1 to 3 clinical) are greyed out and can't be picked.
-// Never typed: her name, email, phone (until accounts exist), any part of an SSN, witness initials, and page 2.
-function phase1Births() {
+// ---------- FORM GENERATION: NARM forms filled from her logs ----------
+// She picks which logs go on each table (first eligible ones ticked, always in date order); the app types them onto
+// its copy of NARM's blank form and downloads the whole form. Logs outside NARM's 10-year span (counted back from her
+// latest Phase 1 to 3 clinical) are greyed out and can't be picked.
+// Never typed: her name, email, phone (until accounts exist), any part of an SSN, any initials or signatures.
+const usDate = d => { const [y, m, dd] = d.split("-"); return `${m}/${dd}/${y}`; };
+const shortDate = d => { const [y, m, dd] = d.split("-"); return `${m}/${dd}/${y.slice(2)}`; };
+const observerRoleText = rec => rec.observerCapacity === "other" ? (rec.observerOther || "") : rec.observerCapacity ? labelOf("observerCapacity", rec.observerCapacity) : "";
+const siteCode = v => R.siteCodes[v] || R.otherSiteCode;
+const yn = b => b ? "Y" : "N";
+
+// Logs that count toward a requirement, in date order, marked when outside the 10-year window.
+function formCandidates(reqId) {
   const list = clinicalLogs();
   const s = E.summarize(list, engineOptions());
   const outside = new Set(s.span.outsideWindow);
   return [...s.results.entries()]
-    .filter(([, r]) => r.counts.some(c => c.req.id === "p1-births"))
+    .filter(([, r]) => r.counts.some(c => c.req.id === reqId))
     .map(([rec]) => ({ rec, outside: outside.has(rec) }))
     .sort((a, b) => a.rec.date.localeCompare(b.rec.date) || (a.rec.createdAt || "").localeCompare(b.rec.createdAt || ""));
 }
-const usDate = d => { const [y, m, dd] = d.split("-"); return `${m}/${dd}/${y}`; };
-const observerRoleText = rec => rec.observerCapacity === "other" ? (rec.observerOther || "") : rec.observerCapacity ? labelOf("observerCapacity", rec.observerCapacity) : "";
 
-function renderForm110() {
-  const F = R.forms["110"];
-  const births = phase1Births();
-  if (!progState.picked) progState.picked = new Set(births.filter(b => !b.outside).slice(0, F.rows).map(b => b.rec.id));
-  const picked = progState.picked;
-  const full = picked.size >= F.rows;
-  const site = v => labelOf("actualSetting", v) || labelOf("intendedSetting", v) || v;
-  let html = `<button class="back" id="back">‹ Back</button><h1>Fill Form 110</h1>
-    <div class="card"><p>Pick up to ${F.rows} Phase 1 births. They go on NARM's ${esc(F.title.split(" · ")[1])} form (${esc(F.version)}) in date order.</p>`;
-  if (!births.length) html += `<p class="muted">You haven't logged any Phase 1 births yet.</p>`;
-  html += births.map(({ rec, outside }) => {
+// "Skills demonstrated": the Form 201 groups dated from this log; if none, the assist tasks she ticked.
+function skillsText(rec) {
+  const data = loadF201();
+  const dated = new Set(Object.entries(data).filter(([, d]) => d.kLog === rec.id || d.sLog === rec.id).map(([id]) => id));
+  const groups = dated.size ? F201L.groups.filter(g => g.items.some(i => dated.has(i))).map(g => g.name) : [];
+  if (groups.length) return groups.join(", ");
+  const all = Object.values(R.options.assistTasks).flat();
+  const labels = (rec.assistTasks || []).map(t => (all.find(o => o.value === t) || {}).label).filter(Boolean);
+  // "Assisted with timekeeping, charting, vitals" reads better and fits the narrow column
+  const lead = "Assisted with ";
+  return labels.length > 1 && labels.every(l => l.startsWith(lead)) ? lead + labels.map(l => l.slice(lead.length)).join(", ") : labels.join(", ");
+}
+
+// Every visit logged for this client, in any role, goes with the birth (Tiney, Dec 8 2026).
+function clientVisits(rec) {
+  const code = E.normalise(rec.clientCode);
+  const same = clinicalLogs().filter(r => r !== rec && E.normalise(r.clientCode) === code);
+  const pren = same.filter(r => r.kind === "prenatal" && r.date < rec.date);
+  return {
+    initial: pren.some(r => r.prenatalType === "initial"),
+    visits: pren.length,
+    newborn: same.some(r => r.kind === "newborn-exam" && r.date >= rec.date),
+    pp: same.filter(r => r.kind === "postpartum" && r.date >= rec.date).length,
+    transport: !!(rec.transfer && rec.transfer.who && rec.transfer.who !== "none")
+  };
+}
+
+// What goes in each cell, per form and table.
+const FORM_CELLS = {
+  "110": {
+    births: rec => ({ clientCode: rec.clientCode, date: usDate(rec.date), planned: siteCode(rec.intendedSetting),
+      actual: siteCode(rec.actualSetting || rec.intendedSetting), role: observerRoleText(rec) })
+  },
+  "111": {
+    births: rec => { const v = clientVisits(rec);
+      return { clientCode: rec.clientCode, initial: yn(v.initial), visits: String(v.visits), site: siteCode(rec.actualSetting || rec.intendedSetting),
+        date: shortDate(rec.date), newborn: yn(v.newborn), pp: String(v.pp), transport: yn(v.transport), skills: skillsText(rec),
+        _sum: { initial: v.initial ? 1 : 0, visits: v.visits, newborn: v.newborn ? 1 : 0, pp: v.pp, transport: v.transport ? 1 : 0 } }; },
+    prenatals: rec => ({ clientCode: rec.clientCode, date: usDate(rec.date), initial: yn(rec.prenatalType === "initial"), skills: skillsText(rec) }),
+    newborns: rec => ({ clientCode: rec.clientCode, date: usDate(rec.date), skills: skillsText(rec) }),
+    postpartums: rec => ({ clientCode: rec.clientCode, date: usDate(rec.date), skills: skillsText(rec) })
+  }
+};
+
+function pickerLine(formId, t, rec) {
+  const site = v => labelOf("actualSetting", v);
+  if (formId === "110") {
     const role = observerRoleText(rec);
-    return `<label class="toggle f110-row${outside ? " out" : ""}"><input type="checkbox" data-pick="${esc(rec.id)}"
+    return `${esc(site(rec.intendedSetting))}${rec.actualSetting && rec.actualSetting !== rec.intendedSetting ? ` → born ${esc(site(rec.actualSetting).toLowerCase())}` : ""}
+      · ${role ? esc(role) : "Your role isn't recorded: edit this log to add it"}`;
+  }
+  const p = loadPreceptors().find(x => x.id === rec.preceptorId);
+  const bits = [];
+  if (t.key === "prenatals") bits.push(labelOf("prenatalType", rec.prenatalType));
+  if (t.key === "births") bits.push(site(rec.actualSetting || rec.intendedSetting));
+  bits.push(p ? esc(p.name) : "No preceptor linked");
+  return bits.join(" · ");
+}
+
+function renderFormPicker(formId) {
+  const F = R.forms[formId];
+  if (!progState.picked) progState.picked = {};
+  const tables = F.tables.map(t => {
+    const items = formCandidates(t.from);
+    if (!progState.picked[t.key]) progState.picked[t.key] = new Set(items.filter(b => !b.outside).slice(0, t.rows).map(b => b.rec.id));
+    return { t, items, picked: progState.picked[t.key] };
+  });
+  let html = `<button class="back" id="back">‹ Back</button><h1>Fill ${esc(F.title)}</h1>
+    <div class="card"><p>NARM's ${esc(F.name)} form (${esc(F.version)}). Pick what goes on it; everything is listed in date order.</p></div>`;
+  for (const { t, items, picked } of tables) {
+    const full = picked.size >= t.rows;
+    html += `<div class="card"><h2>${esc(t.label)}</h2><p class="muted">Up to ${t.rows}. ${picked.size} picked.</p>`;
+    if (!items.length) html += `<p class="muted">Nothing logged yet that counts here.</p>`;
+    html += items.map(({ rec, outside }) => `<label class="toggle f110-row${outside ? " out" : ""}"><input type="checkbox" data-table="${t.key}" data-pick="${esc(rec.id)}"
         ${picked.has(rec.id) ? "checked" : ""} ${outside || (full && !picked.has(rec.id)) ? "disabled" : ""}>
-      <span><strong>${esc(rec.date)} · ${esc(rec.clientCode)}</strong><br>
-      <span class="muted">${esc(site(rec.intendedSetting))}${rec.actualSetting && rec.actualSetting !== rec.intendedSetting ? ` → born ${esc(site(rec.actualSetting).toLowerCase())}` : ""}
-      · ${role ? esc(role) : "Your role isn't recorded: edit this log to add it"}</span>
-      ${outside ? `<br><span class="muted">Outside the 10-year window</span>` : ""}</span></label>`;
-  }).join("");
-  html += `<p class="muted">${picked.size} of ${F.rows} picked.</p>
-      <button class="primary" id="make-110" ${picked.size ? "" : "disabled"}>Make my Form 110 (PDF)</button>
-      <p class="error" id="f110-error" hidden></p></div>
-    <div class="card"><p class="muted">Left for you to fill in by hand: your name, email and phone at the top, the last four digits of your Social Security number, and page 2 (your witnesses). Each witness initials their own birth.</p></div>`;
+      <span><strong>${esc(rec.date)} · ${esc(rec.clientCode)}</strong><br><span class="muted">${pickerLine(formId, t, rec)}</span>
+      ${outside ? `<br><span class="muted">Outside the 10-year window</span>` : ""}</span></label>`).join("");
+    const chosen = items.filter(b => picked.has(b.rec.id)).map(b => b.rec);
+    if (t.minInitial && chosen.length && chosen.filter(r => r.prenatalType === "initial").length < t.minInitial)
+      html += block("check", "Watch out", `NARM needs at least ${t.minInitial} initial prenatal exams on this form.`);
+    if (t.maxTransports && chosen.filter(r => clientVisits(r).transport).length > t.maxTransports)
+      html += block("check", "Watch out", `NARM allows no more than ${t.maxTransports} transports on this form.`);
+    html += `</div>`;
+  }
+  const any = tables.some(x => x.picked.size);
+  html += `<div class="card"><button class="primary" id="make-form" ${any ? "" : "disabled"}>Make my ${esc(F.title)} (PDF)</button>
+      <p class="error" id="form-error" hidden></p>
+      <p class="muted">The whole form is included, filled in where the app can. Left for you and your preceptors to fill in by hand: your name, email and phone, the last four digits of your Social Security number, every initial and signature${formId === "110" ? ", and page 2 (your witnesses)" : ", and anything the app doesn't know"}.</p></div>`;
   view.innerHTML = html + disclaimer();
   document.getElementById("back").onclick = () => { progState = { step: "home" }; renderProgress(); };
   view.querySelectorAll("[data-pick]").forEach(c => c.onchange = () => {
-    if (c.checked) picked.add(c.dataset.pick); else picked.delete(c.dataset.pick);
-    const y = window.scrollY; renderForm110(); window.scrollTo(0, y);
+    const set = progState.picked[c.dataset.table];
+    if (c.checked) set.add(c.dataset.pick); else set.delete(c.dataset.pick);
+    const y = window.scrollY; renderFormPicker(formId); window.scrollTo(0, y);
   });
-  document.getElementById("make-110").onclick = async e => {
-    const btn = e.currentTarget, err = document.getElementById("f110-error");
+  document.getElementById("make-form").onclick = async e => {
+    const btn = e.currentTarget, err = document.getElementById("form-error");
     btn.disabled = true; btn.textContent = "Making your form…"; err.hidden = true;
     try {
-      const rows = births.filter(b => picked.has(b.rec.id) && !b.outside).map(b => b.rec);
-      const bytes = await fillForm110(rows);
+      const rows = Object.fromEntries(tables.map(({ t, items, picked }) => [t.key, items.filter(b => picked.has(b.rec.id) && !b.outside).map(b => b.rec)]));
+      const bytes = await fillForm(formId, rows);
       const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
       const a = document.createElement("a");
-      a.href = url; a.download = `Form110-filled-${today()}.pdf`;
+      a.href = url; a.download = `Form${formId}-filled-${today()}.pdf`;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 60000);
     } catch (ex) {
       err.textContent = "Sorry, the form couldn't be made. Please try again.";
       err.hidden = false;
     }
-    btn.disabled = false; btn.textContent = "Make my Form 110 (PDF)";
+    btn.disabled = false; btn.textContent = `Make my ${F.title} (PDF)`;
   };
 }
 
@@ -694,37 +766,73 @@ function loadPdfLib() {
   });
 }
 
-async function fillForm110(rows) {
-  const F = R.forms["110"];
+async function fillForm(formId, rowsByTable) {
+  const F = R.forms[formId], T = R.formText;
   const { PDFDocument, StandardFonts, rgb } = await loadPdfLib();
-  const blank = await (await fetch(F.file)).arrayBuffer();
-  const pdf = await PDFDocument.load(blank, { ignoreEncryption: true });
+  const pdf = await PDFDocument.load(await (await fetch(F.file)).arrayBuffer(), { ignoreEncryption: true });
   const font = await pdf.embedFont(StandardFonts.Helvetica);
-  const page = pdf.getPages()[F.page];
-  const fit = (text, w) => {   // shrink long text to fit its cell
-    let size = F.fontSize;
-    while (size > 6 && font.widthOfTextAtSize(text, size) > w) size -= 0.5;
-    while (text.length > 1 && font.widthOfTextAtSize(text, size) > w) text = text.slice(0, -1);
-    return { text, size };
-  };
-  const siteCode = v => F.siteCodes[v] || F.otherSiteCode;
-  rows.slice(0, F.rows).forEach((rec, i) => {
-    const y = F.pageHeight - (F.firstRowTop + i * F.rowHeight + F.baseline);
-    const cells = {
-      clientCode: rec.clientCode || "",
-      date: usDate(rec.date),
-      planned: siteCode(rec.intendedSetting),
-      actual: siteCode(rec.actualSetting || rec.intendedSetting),
-      role: observerRoleText(rec)
+  const pages = pdf.getPages();
+  const H = pages[0].getHeight();
+  // One line if it fits (shrinking down to 7pt), else two lines, else shortened with "…".
+  const draw = (page, raw, x, top, w, h) => {
+    const text = String(raw).replace(/\s+/g, " ").trim();
+    if (!text) return;
+    const put = (t, size, lineTop) => page.drawText(t, { x, y: H - lineTop - size * 0.78, size, font, color: rgb(0, 0, 0) });
+    for (let size = T.fontSize; size >= 7; size -= 0.5)
+      if (font.widthOfTextAtSize(text, size) <= w) return put(text, size, top + (h - size) / 2);
+    const lines = (size, n) => {
+      const words = text.split(" "), out = [""];
+      for (const wd of words) {
+        const tryLine = out[out.length - 1] ? out[out.length - 1] + " " + wd : wd;
+        if (font.widthOfTextAtSize(tryLine, size) <= w) out[out.length - 1] = tryLine;
+        else if (out.length < n) out.push(wd);
+        else return null;
+      }
+      return out;
     };
-    for (const [k, raw] of Object.entries(cells)) {
-      if (!raw) continue;
-      const c = F.columns[k], { text, size } = fit(String(raw), c.w);
-      page.drawText(text, { x: c.x, y, size, font, color: rgb(0, 0, 0) });
+    const maxLines = Math.max(1, Math.floor(h / (T.minFontSize * 1.15)));
+    for (let size = 7.5; size >= T.minFontSize; size -= 0.5) {
+      const n = Math.min(maxLines, Math.floor((h - 2) / (size * 1.15)));
+      const ls = n > 1 && lines(size, n);
+      if (ls) { const start = top + (h - ls.length * size * 1.15) / 2; ls.forEach((l, i) => put(l, size, start + i * size * 1.15)); return; }
     }
-  });
+    let t = text, size = T.minFontSize;
+    while (t.length > 1 && font.widthOfTextAtSize(t + "…", size) > w) t = t.slice(0, -1);
+    put(t + "…", size, top + (h - size) / 2);
+  };
+
+  const preceptorIds = [];
+  for (const t of F.tables) {
+    const page = pages[t.page], recs = (rowsByTable[t.key] || []).slice(0, t.rows);
+    const sums = {};
+    recs.forEach((rec, i) => {
+      if (rec.preceptorId && !preceptorIds.includes(rec.preceptorId)) preceptorIds.push(rec.preceptorId);
+      const cells = FORM_CELLS[formId][t.key](rec);
+      Object.entries(cells._sum || {}).forEach(([k, n]) => sums[k] = (sums[k] || 0) + n);
+      for (const [k, c] of Object.entries(t.columns)) if (cells[k]) draw(page, cells[k], c.x, t.firstRowTop + i * t.rowHeight, c.w, t.rowHeight);
+    });
+    if (t.totals && recs.length) t.totals.columns.forEach(k => draw(page, String(sums[k] || 0), t.columns[k].x, t.totals.top, t.columns[k].w, t.rowHeight));
+  }
+
+  if (F.preceptorList) {
+    const L = F.preceptorList, page = pages[L.page], ps = loadPreceptors();
+    preceptorIds.slice(0, L.rows).forEach((id, i) => {
+      const p = ps.find(x => x.id === id); if (!p) return;
+      const c = p.contact || {};
+      const place = [c.address, [c.city, c.state].filter(Boolean).join(", "), c.zip].filter(Boolean).join(" ");
+      const lines = [p.name + (p.credentialType ? ` (${p.credentialType})` : ""), place, [c.phone, c.email].filter(Boolean).join(" · ")].filter(Boolean);
+      const top = L.firstRowTop + i * L.rowHeight + 6;
+      lines.forEach((l, j) => draw(pages[L.page], l, L.x, top + j * 12, L.w, 12));
+    });
+  }
+  if (F.perPreceptorPage !== undefined && preceptorIds.length > 1) {
+    // One blank copy of the preceptor's own page for each preceptor, placed right after the first.
+    const copies = await pdf.copyPages(pdf, Array(preceptorIds.length - 1).fill(F.perPreceptorPage));
+    copies.forEach((pg, i) => pdf.insertPage(F.perPreceptorPage + 1 + i, pg));
+  }
   return pdf.save();
 }
+
 // Clinical span as a slide rule: green between NARM's 2 and 10 years, red below or above.
 function spanBarHtml(sp) {
   const { minYears: lo, maxYears: hi } = R.clinicalSpan, top = hi + 2;

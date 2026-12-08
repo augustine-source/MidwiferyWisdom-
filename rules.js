@@ -338,31 +338,52 @@ const PEP_RULES = {
   ],
 
   // ---------- NARM forms the app fills (form generation) ----------
-  // Each form version has its own blank copy and its own text positions (points from the top-left of the page).
+  // Each form version has its own blank copy and its own text positions, in points from the top-left of the page.
   // When NARM revises a form: add the new blank copy and update these positions together.
+  // tables: which logs go where. "from" is the requirement a log must count toward to be listed.
+  // The whole form is always included, so she never has to find the blank pages later.
   forms: {
     "110": {
-      title: "Form 110 · Births as an Observer (Phase 1)",
-      version: "June 2025",
+      title: "Form 110", name: "Births as an Observer (Phase 1)", version: "June 2025",
       file: "forms/narm-form110-2025-06.pdf",
-      page: 0,                 // page 1 holds the birth table; page 2 (witnesses) is left blank for her to fill by hand
-      pageHeight: 792,
-      rows: 10,
-      firstRowTop: 276.8,
-      rowHeight: 16.32,
-      baseline: 11.5,          // from the top of a row to the text's baseline
-      fontSize: 9,
-      columns: {               // left edge and width of each cell
-        clientCode: { x: 71,  w: 50 },
-        date:       { x: 126, w: 46 },
-        planned:    { x: 177, w: 43 },
-        actual:     { x: 225, w: 43 },
-        role:       { x: 273, w: 228 }
-      },
-      siteCodes: { home: "HM", "birth-center": "FBC", hospital: "HL" },   // anything else: O (Other: car, outside, etc.)
-      otherSiteCode: "O"
+      tables: [
+        { key: "births", label: "Phase 1 births", from: "p1-births", page: 0, rows: 10,
+          firstRowTop: 276.8, rowHeight: 16.32,
+          columns: { clientCode: { x: 71, w: 50 }, date: { x: 126, w: 46 }, planned: { x: 177, w: 43 },
+                     actual: { x: 225, w: 43 }, role: { x: 273, w: 228 } } }
+      ]
+      // Page 2 (witnesses) is left blank for her to fill by hand.
+    },
+    "111": {
+      title: "Form 111", name: "Assistant Under Supervision (Phase 2)", version: "June 2025",
+      file: "forms/narm-form111-2025-06.pdf",
+      tables: [
+        { key: "births", label: "Assistant births (111a)", from: "p2-births", page: 1, rows: 20,
+          firstRowTop: 258.9, rowHeight: 19.7, maxTransports: 4,
+          columns: { clientCode: { x: 85, w: 37 }, initial: { x: 127, w: 28 }, visits: { x: 160, w: 28 },
+                     site: { x: 192, w: 29 }, date: { x: 225, w: 29 }, newborn: { x: 258, w: 40 },
+                     pp: { x: 303, w: 28 }, transport: { x: 336, w: 34 }, skills: { x: 414, w: 159 } },
+          totals: { top: 677.8, columns: ["initial", "visits", "newborn", "pp", "transport"] } },
+        { key: "prenatals", label: "Assistant prenatals (111b)", from: "p2-prenatals", page: 2, rows: 25,
+          firstRowTop: 278.9, rowHeight: 18.08, minInitial: 3,
+          columns: { clientCode: { x: 76, w: 63 }, date: { x: 145, w: 72 }, initial: { x: 223, w: 50 }, skills: { x: 344, w: 211 } } },
+        { key: "newborns", label: "Assistant newborn exams (111c)", from: "p2-newborn-exams", page: 3, rows: 20,
+          firstRowTop: 292.1, rowHeight: 19.84,
+          columns: { clientCode: { x: 94, w: 63 }, date: { x: 163, w: 72 }, skills: { x: 312, w: 261 } } },
+        { key: "postpartums", label: "Assistant postpartum exams (111d)", from: "p2-postpartums", page: 4, rows: 10,
+          firstRowTop: 276.5, rowHeight: 19.84,
+          columns: { clientCode: { x: 76, w: 63 }, date: { x: 145, w: 72 }, skills: { x: 294, w: 261 } } }
+      ],
+      // Form 111f: each preceptor linked to the picked logs (name, address, phone), one per row.
+      preceptorList: { page: 6, rows: 10, firstRowTop: 230.9, rowHeight: 47.2, x: 58, w: 406 },
+      // Form 111g is filled in by each preceptor: one blank copy per preceptor.
+      perPreceptorPage: 7
+      // 111e (her summary and signature) and the instructions page are included blank.
     }
   },
+  formText: { fontSize: 9, minFontSize: 5.5 },
+  siteCodes: { home: "HM", "birth-center": "FBC", hospital: "HL" },   // anything else: O (Other: car, outside, etc.)
+  otherSiteCode: "O",
 
   // ---------- Clinical span (Phases 1 to 3) ----------
   clinicalSpan: {
