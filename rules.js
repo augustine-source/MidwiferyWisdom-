@@ -80,6 +80,11 @@ const PEP_RULES = {
       { value: "CM",    label: "CM" },
       { value: "other", label: "Other licensed maternity care provider" }
     ],
+    // Study or simulation entries date Form 201 items only; they never count toward NARM's birth or visit numbers
+    studyType: [
+      { value: "study",      label: "Study / discussion" },
+      { value: "simulation", label: "Simulation" }
+    ],
     prenatalType: [
       { value: "initial", label: "Initial" },
       { value: "routine", label: "Routine" },

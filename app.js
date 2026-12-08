@@ -13,6 +13,8 @@ const E = PEPEngine;
 
 // ---------- Saving on this phone ----------
 function loadLogs() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch { return []; } }
+// Births and visits only: study or simulation entries never count toward NARM numbers or the clinical span
+function clinicalLogs() { return loadLogs().filter(r => r.kind !== "study"); }
 function saveLogs(list) { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); }
 function loadSettings() { try { return JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}; } catch { return {}; } }
 function saveSettings(s) { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); }
@@ -184,6 +186,15 @@ const KINDS = {
       { name: "daysAfterBirth", type: "number", label: "Days after birth", min: 1, max: 365,
         show: v => v.within24Hours === "no", hint: "Counts from more than 24 hours up to 6 weeks (42 days)" }
     ]
+  },
+  study: {
+    title: "Study or simulation", icon: "✎",
+    fields: [
+      { name: "date", type: "date", label: "Date" },
+      { name: "studyType", type: "radio", row: true, label: "What was it?", options: R.options.studyType },
+      { name: "preceptorId", type: "preceptor", label: "Preceptor", optional: true,
+        hint: "Optional. Adds these items to \"Go over with a preceptor\"" }
+    ]
   }
 };
 
@@ -227,7 +238,7 @@ const NEXT_STEP_TEXT = {
 };
 
 function renderHome() {
-  const list = loadLogs();
+  const list = clinicalLogs();
   const s = E.summarize(list, engineOptions());
   const reqs = Object.fromEntries(s.requirements.map(r => [r.id, r]));
 
@@ -315,8 +326,8 @@ function renderLog() {
   if (!list.length) html += `<p class="muted">Nothing logged yet.</p>`;
   html += list.map(r => `
     <div class="log-item">
-      <div class="log-main"><button class="log-open" data-edit="${esc(r.id)}"><strong>${esc(KINDS[r.kind] ? KINDS[r.kind].title : r.kind)} · ${esc(r.clientCode)}</strong><br>
-        <span class="muted">${esc(r.date)} · ${esc(labelOf("role", r.role))}</span> <span class="edit-mark">Edit ›</span></button>
+      <div class="log-main"><button class="log-open" data-edit="${esc(r.id)}"><strong>${esc(KINDS[r.kind] ? KINDS[r.kind].title : r.kind)}${r.clientCode ? ` · ${esc(r.clientCode)}` : ""}</strong><br>
+        <span class="muted">${esc(r.date)} · ${esc(r.kind === "study" ? labelOf("studyType", r.studyType) : labelOf("role", r.role))}</span> <span class="edit-mark">Edit ›</span></button>
         ${KINDS[r.kind] ? `<button class="link-btn" data-f201="${esc(r.id)}">Form 201 ›</button>` : ""}</div>
       <button class="ghost small" data-delete="${esc(r.id)}">Delete</button>
     </div>`).join("");
@@ -352,7 +363,7 @@ function fieldHtml(f) {
   let inner = "";
   if (f.type === "date") inner = `<input type="date" name="date" max="${today()}" value="${today()}">`;
   if (f.type === "code") inner = `<input type="text" name="clientCode" list="codes" autocomplete="off" autocapitalize="characters">
-      <datalist id="codes">${[...new Set(loadLogs().map(r => E.normalise(r.clientCode)))].map(c => `<option value="${esc(c)}">`).join("")}</datalist>`;
+      <datalist id="codes">${[...new Set(clinicalLogs().map(r => E.normalise(r.clientCode)))].map(c => `<option value="${esc(c)}">`).join("")}</datalist>`;
   if (f.type === "number") inner = `<input type="number" inputmode="numeric" name="${f.name}" min="${f.min}" max="${f.max}">`;
   if (f.type === "preceptor") {
     const ps = loadPreceptors();
@@ -441,8 +452,8 @@ function renderForm(kind, editing) {
       if (i >= 0) list[i] = record; else list.push(record);
     } else list.push(record);
     saveLogs(list);
-    logState = { step: "result", record };
-    renderLog();
+    logState = record.kind === "study" ? { step: "f201", record, col: f201DefaultCol(record), from: "list" } : { step: "result", record };
+    renderLog(); window.scrollTo(0, 0);
   });
 }
 
@@ -464,11 +475,13 @@ function buildRecord(kind, v, visible) {
   if (kind === "prenatal") return { ...base, prenatalType: v.prenatalType, gestationalWeeks: num("gestationalWeeks") };
   if (kind === "newborn-exam") return { ...base, hoursAfterBirth: num("hoursAfterBirth") };
   if (kind === "postpartum") return { ...base, within24Hours: v.within24Hours === "yes", daysAfterBirth: num("daysAfterBirth") };
+  if (kind === "study") return { id: base.id, kind, date: v.date, studyType: v.studyType, preceptorId: v.preceptorId || null,
+    rulesVersion: R.version, createdAt: base.createdAt };
   return base;
 }
 
 function renderResult() {
-  const list = loadLogs();
+  const list = clinicalLogs();
   const rec = list.find(r => r.id === logState.record.id) || logState.record;
   const s = E.summarize(list, engineOptions());
   const r = s.results.get(rec);
@@ -518,7 +531,7 @@ const PROGRESS_GROUPS = [
 
 function renderProgress() {
   if (progState.step === "review") return renderF201Review();
-  const list = loadLogs();
+  const list = clinicalLogs();
   const s = E.summarize(list, engineOptions());
   const reqs = Object.fromEntries(s.requirements.map(r => [r.id, r]));
   const bar = ([id, sub]) => {
@@ -603,7 +616,8 @@ function f201VisitTypes(rec) {
 function f201BundleKey(rec) { return rec.kind === "prenatal" && rec.prenatalType === "initial" ? "initial" : rec.kind; }
 // Knowledge for Observer and Assistant, Skill for Primary (a birth the preceptor caught counts as Assistant)
 function f201DefaultCol(rec) {
-  const list = loadLogs(), mine = list.find(x => x.id === rec.id);
+  if (rec.kind === "study") return rec.studyType === "simulation" ? "s" : "k";
+  const list = clinicalLogs(), mine = list.find(x => x.id === rec.id);
   const r = mine && E.summarize(list, engineOptions()).results.get(mine);
   const role = r && r.roleChange ? "assistant" : rec.role;
   return R.form201Log.columnByRole[role] || "k";
@@ -620,6 +634,7 @@ function f201Chain(id) {
   return parts.join(" › ");
 }
 function renderF201Today() {
+  if (logState.record.kind === "study") return renderF201Search();
   const st = logState, rec = st.record, col = st.col;
   const colLabel = c => R.form201.columns.find(x => x.id === c).label;
   const data = loadF201();
@@ -766,6 +781,55 @@ function renderF201Review() {
   if (all) all.onclick = () => {
     if (!confirm(`Clear the last meeting date for ${name} and show everything?`)) return;
     const s2 = loadSettings(); delete (s2.f201Meetings || {})[st.who]; saveSettings(s2); renderF201Review();
+  };
+}
+
+// Study or simulation: search all Form 201 items and tick what she studied or practiced.
+function renderF201Search() {
+  const st = logState, rec = st.record, col = st.col;
+  const data = loadF201();
+  const isNew = id => !(data[id] && data[id][col]);
+  if (!st.sel) { st.sel = new Set(); st.q = ""; }
+  const sel = st.sel;
+  const leaves = F201.items.filter(i => !i.kids.length);
+  const sim = rec.studyType === "simulation";
+  const row = i => `<label class="f-pick"><input type="checkbox" data-item="${esc(i.id)}" ${sel.has(i.id) ? "checked" : ""}>
+    <span><span class="f-chain">${esc(f201Chain(i.id))}</span><span class="f-num">${esc(i.id)}${i.sim ? "*" : ""}</span> ${esc(i.label)}
+    ${sim && col === "s" && !i.sim ? `<span class="f-warn">NARM allows simulation only for * items</span>` : ""}</span></label>`;
+  const results = () => {
+    const words = st.q.toLowerCase().split(/\s+/).filter(Boolean);
+    if (!words.length || st.q.trim().length < 2) return `<p class="hint">Type at least 2 letters, for example "breech" or "suturing".</p>`;
+    const hits = leaves.filter(i => isNew(i.id) && !sel.has(i.id) && words.every(w => (i.id + " " + i.label + " " + f201Chain(i.id)).toLowerCase().includes(w)));
+    if (!hits.length) return `<p class="hint">No undated items match.</p>`;
+    return hits.slice(0, 40).map(row).join("") + (hits.length > 40 ? `<p class="hint">${hits.length - 40} more. Type more to narrow it down.</p>` : "");
+  };
+  const picked = [...sel].map(id => F201.byId[id]);
+
+  view.innerHTML = `<button class="back" id="back">‹ Back</button><h1>What did you ${sim ? "practice" : "study"}?</h1>
+    <div class="card"><p class="muted">${esc(labelOf("studyType", rec.studyType))} · ${esc(rec.date)}</p>
+    <span class="q">Date these in the column</span>
+    <div class="chips row">${R.form201.columns.map(c => `<label><input type="radio" name="f201col" value="${c.id}" ${c.id === col ? "checked" : ""}><span>${esc(c.label)}</span></label>`).join("")}</div></div>
+    ${picked.length ? `<div class="card"><h2>Ticked (${picked.length})</h2>${picked.map(row).join("")}</div>` : ""}
+    <div class="card"><h2>Search Form 201</h2><input type="text" id="f201-q" placeholder="Search by word or number" autocomplete="off" value="${esc(st.q)}">
+      <div id="f201-results" style="margin-top:8px">${results()}</div></div>
+    <div class="stack"><button class="primary" id="f201-save" ${sel.size ? "" : "disabled"}>Save ${sel.size} date${sel.size === 1 ? "" : "s"}</button>
+      <button class="ghost" id="f201-skip" style="width:100%">Not now</button></div>` + disclaimer();
+
+  const wireBoxes = root => root.querySelectorAll("input[data-item]").forEach(b => b.onchange = () => {
+    if (b.checked) sel.add(b.dataset.item); else sel.delete(b.dataset.item);
+    const y = window.scrollY; renderF201Search(); window.scrollTo(0, y);
+  });
+  wireBoxes(view);
+  const q = document.getElementById("f201-q");
+  q.oninput = () => { st.q = q.value; const box = document.getElementById("f201-results"); box.innerHTML = results(); wireBoxes(box); };
+  const leave = saved => { logState = { step: "list", note: saved ? `${saved} item${saved === 1 ? "" : "s"} dated from your ${labelOf("studyType", rec.studyType).toLowerCase()} on ${rec.date}.` : null }; renderLog(); window.scrollTo(0, 0); };
+  document.getElementById("back").onclick = () => leave();
+  document.getElementById("f201-skip").onclick = () => leave();
+  view.querySelectorAll('input[name="f201col"]').forEach(r => r.onchange = () => { st.col = r.value; st.sel = null; renderF201Search(); });
+  document.getElementById("f201-save").onclick = () => {
+    const d = loadF201();
+    sel.forEach(id => { const e = d[id] || {}; e[col] = rec.date; e[col + "Log"] = rec.id; d[id] = e; });
+    saveF201(d); leave(sel.size);
   };
 }
 
