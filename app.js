@@ -559,10 +559,10 @@ function renderProgress() {
     }
     if (g.span) {
       const sp = s.span;
-      html += `<h3>Clinical span (Phases 1 to 3)</h3>`;
+      html += `<div class="bar-label" style="margin-top:10px"><span>Clinical span (Phases 1 to 3)</span></div>`;
       html += spanBarHtml(sp);
       html += sp.earliest ? `<p>${esc(sp.earliest)} to ${esc(sp.latest)}: ${sp.years.toFixed(1)} years. <span class="muted">Needs ${R.clinicalSpan.minYears} to ${R.clinicalSpan.maxYears} years.</span></p>`
-        : `<p class="muted">Nothing logged yet.</p>`;
+        : "";
       sp.messages.forEach(m => html += block("check", "Watch out", m));
     }
     html += `</details>`;
