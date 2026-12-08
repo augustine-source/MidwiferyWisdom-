@@ -612,11 +612,14 @@ function certsCardHtml() {
       ${mwc.length ? addBtn : ""}
     </details>`;
   }).join("");
+  const reqCount = T.required.filter(r => { const x = t.required[r.id]; return x && (x.completedOn || x.expiresOn || x.front || x.back); }).length;
   return `<div class="card"><h2>Trainings and continuing education</h2>
-    <h3>Required certification</h3>
-    <p class="muted">Type the dates from your card. Home reminds you ${T.reminderDays} days before a card expires.</p>
-    ${req}
-    <h3>Continuing education</h3>${domains}</div>`;
+    <details class="domain" data-domain="required" ${openDomain === "required" ? "open" : ""}>
+      <summary><span>Required certification</span>${reqCount ? ` <span class="muted">· ${reqCount}</span>` : ""}</summary>
+      <p class="hint">Type the dates from your card. Home reminds you ${T.reminderDays} days before a card expires.</p>
+      ${req}
+    </details>
+    ${domains}</div>`;
 }
 function wireTrainingsCard() {
   view.querySelectorAll("[data-required]").forEach(b => b.onclick = () => { meState = { step: "required", reqId: b.dataset.required }; renderMe(); });
@@ -674,7 +677,7 @@ function renderRequiredForm(id) {
     </form>` + disclaimer();
   const front = photoField(document.getElementById("front"), "Front of card", rec.front, newKeys);
   const back = photoField(document.getElementById("back-photo"), "Back of card", rec.back, newKeys);
-  document.getElementById("back").onclick = async () => { await finishPhotos([], [rec.front, rec.back], newKeys); backToMe(); };
+  document.getElementById("back").onclick = async () => { await finishPhotos([], [rec.front, rec.back], newKeys); openDomain = "required"; backToMe(); };
   document.getElementById("req-form").onsubmit = async e => {
     e.preventDefault();
     const completedOn = document.getElementById("completedOn").value || null, expiresOn = document.getElementById("expiresOn").value || null;
@@ -682,14 +685,14 @@ function renderRequiredForm(id) {
     const next = { completedOn, expiresOn, front: front(), back: back(), updatedAt: new Date().toISOString() };
     await finishPhotos([rec.front, rec.back], [next.front, next.back], newKeys);
     const t2 = loadTrainings(); t2.required[id] = next; saveTrainings(t2);
-    backToMe();
+    openDomain = "required"; backToMe();
   };
   const clr = document.getElementById("clear");
   if (clr) clr.onclick = async () => {
     if (!confirm(`Clear the dates and photos for ${r.label}?`)) return;
     await finishPhotos([rec.front, rec.back], [], newKeys);
     const t2 = loadTrainings(); delete t2.required[id]; saveTrainings(t2);
-    backToMe();
+    openDomain = "required"; backToMe();
   };
 }
 
