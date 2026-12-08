@@ -389,11 +389,11 @@ Build these as automated tests. Each must pass before any new screens are built.
 17. **Home birth minimum:** 4 home births across all roles → requirement unmet; 5 → met.
 18. **Prenatal type:** a prenatal logged as Initial → counts as an initial prenatal exam; one logged as Routine or Urgent → counts as a prenatal but not as an initial exam. (Replaces the earlier split-initial scenario, Dec 2026.)
 19. **15 with a prenatal, 5 COC:** 20 PUS births: 5 full COC, 10 with one PUS prenatal before the birth, 5 with none → 15 count toward "births with a PUS prenatal" and 5 toward COC. A prenatal on the same day as the birth is not "before".
-21. **Out-of-hospital Primary births:** planned home or birth center and born at home, birth center or Other → counts toward the 10 out-of-hospital; born in transit or hospital, or planned in hospital → doesn't. Any Primary birth still counts toward the 10 within 3 years.
 20. **Parent catches:** birth logged as primary and a parent caught the baby → still counts as a PUS birth; show a note that it counts only if the student was responsible for all elements of the delivery.
+21. **Out-of-hospital Primary births:** planned home or birth center and born at home, birth center or Other → counts toward the 10 out-of-hospital; born in transit or hospital, or planned in hospital → doesn't. Any Primary birth still counts toward the 10 within 3 years.
 
 ## Next task (updated Dec 8 2026)
-- **Done:** all the NARM rules live in one file (rules.js), and the 20 test scenarios are built and passing. Run `node tests/scenarios.test.js` after any rule change.
+- **Done:** all the NARM rules live in one file (rules.js), and the 21 test scenarios are built and passing. Run `node tests/scenarios.test.js` after any rule change.
 - **On hold (Tiney, Dec 8 2026):** password protection, pre-filling hours for MWC courses, the design for free-text notes, and checking the app's wording about NARM's complaint deadline against NARM's policy.
 - **Small item:** turn on the link to download the sample agreement once MWC's website page exists.
 - **Next big piece:** build order step 2, form generation. It hasn't started; Tiney decides when.
