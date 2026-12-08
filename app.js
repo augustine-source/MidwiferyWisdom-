@@ -200,12 +200,13 @@ function route() {
 }
 window.addEventListener("hashchange", () => {
   logState = { step: "list" };
+  progState = { step: "home" };
   if (!(location.hash === "#me" && meState.step === "checkin")) meState = { step: "home" };
   route();
 });
 // Tapping the tab you are already on goes back to its start
 document.querySelectorAll("nav.tabs a").forEach(a => a.addEventListener("click", e => {
-  if (a.getAttribute("href") === (location.hash || "#home")) { e.preventDefault(); logState = { step: "list" }; meState = { step: "home" }; route(); }
+  if (a.getAttribute("href") === (location.hash || "#home")) { e.preventDefault(); logState = { step: "list" }; meState = { step: "home" }; progState = { step: "home" }; route(); }
 }));
 
 const disclaimer = () => `<footer>${esc(R.disclaimer)} Rules last checked: ${esc(R.verifiedOn)}.</footer>`;
@@ -515,6 +516,7 @@ const PROGRESS_GROUPS = [
 ];
 
 function renderProgress() {
+  if (progState.step === "review") return renderF201Review();
   const list = loadLogs();
   const s = E.summarize(list, engineOptions());
   const reqs = Object.fromEntries(s.requirements.map(r => [r.id, r]));
@@ -556,7 +558,9 @@ function renderProgress() {
     if (d.open) phasesOpen.add(d.dataset.group); else phasesOpen.delete(d.dataset.group);
   });
   wireF201(document.getElementById("f201"));
+  document.getElementById("f201-review").onclick = () => { progState = { step: "review" }; renderProgress(); window.scrollTo(0, 0); };
 }
+let progState = { step: "home" };   // home | review
 const phasesOpen = new Set();   // keeps phases open when she comes back to Progress
 
 // ---------- FORM 201: "Anything new today?" (after a log) ----------
@@ -674,6 +678,68 @@ function renderF201Today() {
   };
 }
 
+// ---------- FORM 201: "Go over with a preceptor" (on Progress) ----------
+// Each preceptor initials only what she supervised, so dates are sorted by the preceptor on the linked log.
+// Dates typed by hand, or from a log with no preceptor, go under "Not linked to a preceptor".
+const F201_NONE = "none";
+function f201Entries() {
+  const data = loadF201();
+  const logs = Object.fromEntries(loadLogs().map(r => [r.id, r]));
+  const out = [];
+  for (const item of F201.items) {
+    const d = data[item.id];
+    if (!d) continue;
+    for (const c of R.form201.columns) {
+      if (!d[c.id]) continue;
+      const log = logs[d[c.id + "Log"]];
+      out.push({ id: item.id, col: c, date: d[c.id], log, preceptorId: (log && log.preceptorId) || F201_NONE });
+    }
+  }
+  return out;
+}
+function renderF201Review() {
+  const settings = loadSettings();
+  const meetings = settings.f201Meetings || {};
+  const ps = loadPreceptors();
+  const who = [...ps.map(p => ({ id: p.id, name: p.name })), { id: F201_NONE, name: "Not linked to a preceptor" }];
+  const st = progState;
+  if (!st.who) st.who = who[0].id;
+  const last = meetings[st.who] || "";
+  const name = (who.find(w => w.id === st.who) || who[who.length - 1]).name;
+  const entries = f201Entries().filter(e => e.preceptorId === st.who && (!last || e.date > last));
+
+  let html = `<button class="back" id="back">‹ Back</button><h1>Go over with a preceptor</h1>
+    <div class="card"><span class="q">Preceptor</span>
+    <div class="chips">${who.map(w => `<label><input type="radio" name="who" value="${esc(w.id)}" ${w.id === st.who ? "checked" : ""}><span>${esc(w.name)}</span></label>`).join("")}</div>
+    <p class="muted" style="margin-top:12px">${last ? `Last meeting: ${esc(last)}. Showing what you dated after that.` : "No meeting marked yet. Showing everything you've dated."}</p></div>`;
+  html += `<div class="card"><h2>${entries.length} to go over</h2>`;
+  if (!entries.length) html += `<p class="muted">Nothing new${last ? " since your last meeting" : ""}.</p>`;
+  let section = null;
+  for (const e of entries) {
+    const root = F201.byId[e.id.split(".")[0]];
+    if (root !== section) { section = root; html += `<h3>${esc(root.id)} ${esc(root.label)}</h3>`; }
+    const item = F201.byId[e.id];
+    html += `<div class="f-item"><span class="f-chain">${esc(f201Chain(e.id))}</span>
+      <div><span class="f-num">${esc(e.id)}${item.sim ? "*" : ""}</span> ${esc(item.label)}</div>
+      <div class="hint">${esc(e.col.label)} · ${esc(e.date)}${e.log ? ` · from your ${esc(KINDS[e.log.kind].title.toLowerCase())} log` : ""}</div></div>`;
+  }
+  html += `</div><div class="stack"><button class="primary" id="met">We went over these today</button>
+    ${last ? `<button class="ghost" id="show-all" style="width:100%">Show everything for ${esc(name)}</button>` : ""}</div>`;
+  view.innerHTML = html + disclaimer();
+
+  document.getElementById("back").onclick = () => { progState = { step: "home" }; renderProgress(); };
+  view.querySelectorAll('input[name="who"]').forEach(r => r.onchange = () => { st.who = r.value; renderF201Review(); });
+  document.getElementById("met").onclick = () => {
+    const s2 = loadSettings(); s2.f201Meetings = { ...(s2.f201Meetings || {}), [st.who]: today() }; saveSettings(s2);
+    renderF201Review(); window.scrollTo(0, 0);
+  };
+  const all = document.getElementById("show-all");
+  if (all) all.onclick = () => {
+    if (!confirm(`Clear the last meeting date for ${name} and show everything?`)) return;
+    const s2 = loadSettings(); delete (s2.f201Meetings || {})[st.who]; saveSettings(s2); renderF201Review();
+  };
+}
+
 // ---------- FORM 201 (on Progress) ----------
 // Her own dates for each Form 201 item, in two columns: Knowledge and Skill.
 // Saved as { "IV.D.8.a": { k: "2026-12-08", s: "2027-01-15" } }.
@@ -726,6 +792,7 @@ function f201CardHtml() {
   const data = loadF201();
   return `<div class="card" id="f201"><h2>Form 201 skills</h2>
     <p class="muted">Your own dates. Your preceptor still initials and dates the paper Form 201. ${esc(R.form201.simNote)}</p>
+    <button class="ghost" id="f201-review" style="width:100%;margin-bottom:8px">Go over with a preceptor ›</button>
     ${F201.roots.map(n => f201NodeHtml(n, data)).join("")}</div>`;
 }
 // Fills a drop-down only when it is opened (645 items would be slow to draw all at once).
