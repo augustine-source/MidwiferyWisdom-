@@ -19,38 +19,61 @@ function saveSettings(s) { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s))
 const PRECEPTORS_KEY = "mwa:v1:preceptors";
 function loadPreceptors() { try { return JSON.parse(localStorage.getItem(PRECEPTORS_KEY)) || []; } catch { return []; } }
 function savePreceptors(list) { localStorage.setItem(PRECEPTORS_KEY, JSON.stringify(list)); }
-const CERTS_KEY = "mwa:v1:certifications";   // [{ id, label (own items only), custom, trainedOn, expiresOn, photo }]
-function loadCerts() { try { return JSON.parse(localStorage.getItem(CERTS_KEY)) || []; } catch { return []; } }
+const CERTS_KEY = "mwa:v1:certifications";
+// One record per topic she has used: { id, custom, label (own topics only), entries: [training, ...] }
+// Each training: { id, source, trainedOn, expiresOn, photo: { key, fileName, fileType, fileAddedOn } }
+function loadCerts() {
+  let list; try { list = JSON.parse(localStorage.getItem(CERTS_KEY)) || []; } catch { list = []; }
+  // Earlier version kept one training per topic: move it into the list of trainings
+  return list.map(c => {
+    if (Array.isArray(c.entries)) return c;
+    const { trainedOn, expiresOn, photo, ...topic } = c;
+    const entries = (trainedOn || expiresOn || photo)
+      ? [{ id: "e-" + c.id, source: "", trainedOn: trainedOn || null, expiresOn: expiresOn || null, photo: photo ? { ...photo, key: "cert:" + c.id } : null }]
+      : [];
+    return { ...topic, entries };
+  });
+}
 function saveCerts(list) { localStorage.setItem(CERTS_KEY, JSON.stringify(list)); }
-// The 17 starting items plus her own, with whatever she has saved for each
+// The 17 starting topics plus her own, each with its trainings
 function allCerts() {
   const saved = loadCerts();
   const byId = Object.fromEntries(saved.map(c => [c.id, c]));
   return [
-    ...R.certifications.items.map(it => ({ ...it, ...(byId[it.id] || {}), label: it.label, note: it.note, custom: false })),
+    ...R.certifications.items.map(it => ({ id: it.id, label: it.label, note: it.note, custom: false, entries: (byId[it.id] || {}).entries || [] })),
     ...saved.filter(c => c.custom)
   ];
 }
+function updateTopic(topicId, change, base) {   // change(topic) edits it in place
+  const list = loadCerts();
+  let t = list.find(x => x.id === topicId);
+  if (!t) { t = { id: topicId, custom: !!(base && base.custom), ...(base && base.custom ? { label: base.label } : {}), entries: [], createdAt: new Date().toISOString() }; list.push(t); }
+  change(t); t.updatedAt = new Date().toISOString();
+  saveCerts(list.filter(x => x.custom || x.entries.length));
+}
 function addDays(date, n) { const d = new Date(date + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
-function certStatus(c) {
-  if (!c.expiresOn) return null;
-  if (c.expiresOn < today()) return { cls: "no", text: R.certifications.expiredMessage };
-  if (c.expiresOn <= addDays(today(), R.certifications.reminderDays)) return { cls: "check", text: R.certifications.expiringMessage };
+function expiryStatus(expiresOn) {
+  if (!expiresOn) return null;
+  if (expiresOn < today()) return { cls: "no", text: R.certifications.expiredMessage };
+  if (expiresOn <= addDays(today(), R.certifications.reminderDays)) return { cls: "check", text: R.certifications.expiringMessage };
   return null;
 }
+// A topic is only due when her newest card has run out (an older expired card doesn't matter)
+const latestExpiry = c => c.entries.map(e => e.expiresOn).filter(Boolean).sort().pop() || null;
+const latestTrained = c => c.entries.map(e => e.trainedOn).filter(Boolean).sort().pop() || null;
 function certAttention() {
   const out = [];
   const certs = allCerts();
   certs.forEach(c => {
-    const st = certStatus(c);
-    if (st) out.push({ cls: st.cls, where: `${c.label} · ${st.cls === "no" ? "expired" : "expires"} ${c.expiresOn}`, text: st.text });
+    const exp = latestExpiry(c), st = expiryStatus(exp);
+    if (st) out.push({ cls: st.cls, where: `${c.label} · ${st.cls === "no" ? "expired" : "expires"} ${exp}`, text: st.text });
   });
   out.sort((a, b) => (a.cls === "no" ? 0 : 1) - (b.cls === "no" ? 0 : 1));   // expired first
   const submission = loadSettings().plannedSubmissionDate || today();
   R.certifications.withinYears.forEach(w => {
-    const c = certs.find(x => x.id === w.id);
-    if (c && c.trainedOn && addDays(c.trainedOn, Math.round(w.years * 365.25)) < submission)
-      out.push({ cls: "check", where: `${c.label} · trained ${c.trainedOn}`, text: w.message });
+    const c = certs.find(x => x.id === w.id), t = c && latestTrained(c);
+    if (t && addDays(t, Math.round(w.years * 365.25)) < submission)
+      out.push({ cls: "check", where: `${c.label} · trained ${t}`, text: w.message });
   });
   return out;
 }
@@ -166,7 +189,7 @@ const KINDS = {
 
 // ---------- Navigation ----------
 let logState = { step: "list" };   // list | choose | form | result
-let meState = { step: "home" };    // home | preceptor (detail) | preceptorForm | checkin | cert
+let meState = { step: "home" };    // home | preceptor (detail) | preceptorForm | checkin | certTopic | certEntry | certNew
 function route() {
   const tab = (location.hash || "#home").slice(1);
   document.querySelectorAll("nav.tabs a").forEach(a => {
@@ -527,10 +550,12 @@ function renderMe() {
   if (meState.step === "preceptor") return renderPreceptorPage(meState.preceptorId);
   if (meState.step === "preceptorForm") return renderPreceptorForm(meState.editing);
   if (meState.step === "checkin") return renderCheckinForm();
-  if (meState.step === "cert") return renderCertForm(meState.certId);
+  if (meState.step === "certTopic") return renderCertTopic(meState.certId);
+  if (meState.step === "certEntry") return renderCertEntry(meState.certId, meState.entryId);
+  if (meState.step === "certNew") return renderCertNew();
   const ps = loadPreceptors();
   const logs = loadLogs();
-  let html = `<h1>Me</h1><div class="card"><h2>Preceptors</h2>`;
+  let html = `<h1>Me</h1>${certsCardHtml()}<div class="card"><h2>Preceptors</h2>`;
   if (!ps.length) html += `<p class="muted">No preceptors added yet.</p>`;
   html += ps.map(p => {
     const n = logs.filter(r => r.preceptorId === p.id).length;
@@ -542,119 +567,171 @@ function renderMe() {
       <span class="muted">${status} · ${n} log${n === 1 ? "" : "s"}${p.endedOn ? " · Ended" : ""}</span> <span class="edit-mark">Open ›</span></button></div>`;
   }).join("");
   html += `<button class="primary" id="add-preceptor" style="margin-top:12px">＋ Add a preceptor</button></div>
-    ${certsCardHtml()}
     <div class="card"><p class="muted">Documents, deadlines and settings will live here too.</p></div>`;
   html += backupCardHtml();
   view.innerHTML = html + disclaimer();
   wireBackupCard();
-  view.querySelectorAll("[data-cert]").forEach(b => b.onclick = () => { meState = { step: "cert", certId: b.dataset.cert }; renderMe(); });
-  document.getElementById("add-cert").onclick = () => { meState = { step: "cert", certId: null }; renderMe(); };
+  view.querySelectorAll("[data-cert]").forEach(b => b.onclick = () => { meState = { step: "certTopic", certId: b.dataset.cert }; renderMe(); });
+  document.getElementById("add-cert").onclick = () => { meState = { step: "certNew" }; renderMe(); };
   document.getElementById("add-preceptor").onclick = () => { meState = { step: "preceptorForm" }; renderMe(); };
   view.querySelectorAll("[data-preceptor]").forEach(b => b.onclick = () => {
     meState = { step: "preceptor", preceptorId: b.dataset.preceptor }; renderMe();
   });
 }
 
-// ---------- Trainings and certifications ----------
+// ---------- Trainings and continuing education ----------
+function entryLine(e) {
+  const bits = [];
+  if (e.trainedOn) bits.push(`Trained ${esc(e.trainedOn)}`);
+  if (e.expiresOn) {
+    const st = expiryStatus(e.expiresOn);
+    bits.push(st ? `<span style="color:var(--${st.cls})">${st.cls === "no" ? "Expired" : "Expires"} ${esc(e.expiresOn)}</span>` : `Expires ${esc(e.expiresOn)}`);
+  }
+  if (e.photo) bits.push("📎");
+  return bits.join(" · ");
+}
 function certsCardHtml() {
   const rows = allCerts().map(c => {
-    const st = certStatus(c);
-    const bits = [];
-    if (c.trainedOn) bits.push(`Trained ${esc(c.trainedOn)}`);
-    if (c.expiresOn) bits.push(st ? `<span style="color:var(--${st.cls === "no" ? "no" : "check"})">${st.cls === "no" ? "Expired" : "Expires"} ${esc(c.expiresOn)}</span>` : `Expires ${esc(c.expiresOn)}`);
-    if (c.photo) bits.push("📎");
+    let summary;
+    if (!c.entries.length) summary = "Not added yet";
+    else if (c.entries.length === 1) summary = entryLine(c.entries[0]) || "1 training";
+    else {
+      const bits = [`${c.entries.length} trainings`];
+      const t = latestTrained(c); if (t) bits.push(`latest ${esc(t)}`);
+      const exp = latestExpiry(c), st = expiryStatus(exp);
+      if (exp) bits.push(st ? `<span style="color:var(--${st.cls})">${st.cls === "no" ? "Expired" : "Expires"} ${esc(exp)}</span>` : `Expires ${esc(exp)}`);
+      if (c.entries.some(e => e.photo)) bits.push("📎");
+      summary = bits.join(" · ");
+    }
     return `<div class="log-item"><button class="log-open" data-cert="${esc(c.id)}">
-      <strong>${esc(c.label)}</strong><br><span class="muted">${bits.length ? bits.join(" · ") : "Not added yet"}</span>
+      <strong>${esc(c.label)}</strong><br><span class="muted">${summary}</span>
       <span class="edit-mark">Open ›</span></button></div>`;
   }).join("");
-  return `<div class="card"><h2>Trainings and certifications</h2>
+  return `<div class="card"><h2>Trainings and continuing education</h2>
     <p class="muted">Type the dates from your card or certificate. Home reminds you ${R.certifications.reminderDays} days before anything expires.</p>
     ${rows}<button class="ghost" id="add-cert" style="width:100%;margin-top:12px">＋ Add your own</button></div>`;
 }
 
-function renderCertForm(id) {
-  const c = id ? allCerts().find(x => x.id === id) : { custom: true };
+// A topic's page: every training she has taken in it
+function renderCertTopic(id) {
+  const c = allCerts().find(x => x.id === id);
   if (!c) { meState = { step: "home" }; return renderMe(); }
-  const goBack = () => { meState = { step: "home" }; renderMe(); };
+  const entries = [...c.entries].sort((a, b) => String(b.trainedOn || "").localeCompare(String(a.trainedOn || "")));
   view.innerHTML = `<button class="back" id="back">‹ Back</button>
-    <h1>${c.custom && !id ? "Add a training" : esc(c.label)}</h1>
+    <h1>${esc(c.label)}</h1>
+    ${c.note ? `<p class="hint">${esc(c.note)}</p>` : ""}
+    <div class="card"><h2>Your trainings</h2>
+      ${entries.length ? entries.map(e => `<div class="log-item"><button class="log-open" data-entry="${esc(e.id)}">
+        <strong>${esc(e.source || "Training")}</strong><br><span class="muted">${entryLine(e) || "No dates yet"}</span>
+        <span class="edit-mark">Edit ›</span></button></div>`).join("") : `<p class="muted">No trainings added yet.</p>`}
+      <button class="primary" id="add-entry" style="margin-top:12px">＋ ${entries.length ? "Add another training" : "Add a training"}</button>
+    </div>
+    ${c.custom ? `<button class="ghost" id="remove-topic" style="width:100%">Remove "${esc(c.label)}" from my list</button>` : ""}` + disclaimer();
+  document.getElementById("back").onclick = () => { meState = { step: "home" }; renderMe(); };
+  document.getElementById("add-entry").onclick = () => { meState = { step: "certEntry", certId: id, entryId: null }; renderMe(); };
+  view.querySelectorAll("[data-entry]").forEach(b => b.onclick = () => { meState = { step: "certEntry", certId: id, entryId: b.dataset.entry }; renderMe(); });
+  const rm = document.getElementById("remove-topic");
+  if (rm) rm.onclick = async () => {
+    if (!confirm(`Remove "${c.label}" from your list, with all its trainings and photos?`)) return;
+    for (const e of c.entries) if (e.photo) await deleteFile(e.photo.key);
+    saveCerts(loadCerts().filter(x => x.id !== id));
+    meState = { step: "home" }; renderMe();
+  };
+}
+
+// Add your own topic: just its name, then she adds trainings inside it
+function renderCertNew() {
+  view.innerHTML = `<button class="back" id="back">‹ Back</button><h1>Add your own</h1>
+    <form id="new-form" class="card" novalidate><p class="error" id="form-error" hidden></p>
+      <fieldset><label class="q" for="label">Topic</label>
+        <input type="text" id="label" autocomplete="off" placeholder="e.g. Herbal medicine"></fieldset>
+      <button class="primary" type="submit">Save and add a training</button></form>` + disclaimer();
+  document.getElementById("back").onclick = () => { meState = { step: "home" }; renderMe(); };
+  document.getElementById("new-form").onsubmit = e => {
+    e.preventDefault();
+    const label = document.getElementById("label").value.trim();
+    if (!label) { const err = document.getElementById("form-error"); err.textContent = "Please give this topic a name."; err.hidden = false; return; }
+    const id = "own-" + crypto.randomUUID();
+    updateTopic(id, () => {}, { custom: true, label });
+    meState = { step: "certEntry", certId: id, entryId: null }; renderMe();
+  };
+}
+
+// One training: where it was from, dates, photo
+function renderCertEntry(topicId, entryId) {
+  const c = allCerts().find(x => x.id === topicId);
+  if (!c) { meState = { step: "home" }; return renderMe(); }
+  const existing = entryId ? c.entries.find(e => e.id === entryId) : null;
+  const e0 = existing || {};
+  const id = existing ? existing.id : crypto.randomUUID();
+  let photo = e0.photo || null;
+  const newPhotoKeys = [];   // photos attached on this screen and not saved yet
+  const goBack = () => { meState = { step: "certTopic", certId: topicId }; renderMe(); };
+  view.innerHTML = `<button class="back" id="back">‹ Back</button>
+    <h1>${esc(c.label)}</h1>
     ${c.note ? `<p class="hint">${esc(c.note)}</p>` : ""}
     <form id="cert-form" class="card" novalidate>
       <p class="error" id="form-error" hidden></p>
-      ${c.custom ? `<fieldset><label class="q" for="label">Name</label><input type="text" id="label" name="label" value="${esc(c.label || "")}" autocomplete="off"></fieldset>` : ""}
+      <fieldset><label class="q" for="source">Course, teacher or organization</label>
+        <input type="text" id="source" value="${esc(e0.source || "")}" autocomplete="off" placeholder="e.g. Spinning Babies, Jane Doe, Red Cross"></fieldset>
       <fieldset><label class="q" for="trainedOn">Date trained <span class="hint">(optional)</span></label>
-        <input type="date" id="trainedOn" name="trainedOn" value="${esc(c.trainedOn || "")}"></fieldset>
+        <input type="date" id="trainedOn" value="${esc(e0.trainedOn || "")}"></fieldset>
       <fieldset><label class="q" for="expiresOn">Expires on <span class="hint">(from your card; leave blank if it doesn't expire)</span></label>
-        <input type="date" id="expiresOn" name="expiresOn" value="${esc(c.expiresOn || "")}"></fieldset>
+        <input type="date" id="expiresOn" value="${esc(e0.expiresOn || "")}"></fieldset>
       <fieldset><span class="q">Photo of card or certificate <span class="hint">(saved only on this phone)</span></span>
         <div id="photo-area"></div></fieldset>
       <button class="primary" type="submit">Save</button>
-      ${id ? `<button type="button" class="ghost" id="clear-cert" style="width:100%;margin-top:10px">${c.custom ? "Remove from my list" : "Clear dates and photo"}</button>` : ""}
+      ${existing ? `<button type="button" class="ghost" id="delete-entry" style="width:100%;margin-top:10px">Delete this training</button>` : ""}
     </form>` + disclaimer();
-  document.getElementById("back").onclick = goBack;
-
-  // A new item gets its id now so a photo can be attached before saving
-  const certId = id || "own-" + crypto.randomUUID();
-  let pendingPhoto = c.photo || null;
   const area = document.getElementById("photo-area");
   const drawPhoto = () => {
-    area.innerHTML = pendingPhoto
-      ? `<p>📎 ${esc(pendingPhoto.fileName)} <span class="muted">(added ${esc(pendingPhoto.fileAddedOn)})</span></p>
+    area.innerHTML = photo
+      ? `<p>📎 ${esc(photo.fileName)} <span class="muted">(added ${esc(photo.fileAddedOn)})</span></p>
          <div class="chips row"><button type="button" class="ghost small" id="photo-open">Open</button><button type="button" class="ghost small" id="photo-remove">Remove</button></div>`
       : `<label class="btn ghost" style="display:block">Attach a photo<input type="file" id="photo-file" accept="image/*,application/pdf" hidden></label>`;
     const inp = document.getElementById("photo-file");
-    if (inp) inp.onchange = async e => {
-      const f = e.target.files[0]; if (!f) return;
-      await putFile("cert:" + certId, f);
-      pendingPhoto = { fileName: f.name, fileType: f.type, fileAddedOn: today() };
-      if (id) storeCert({ ...stripCert(c), photo: pendingPhoto });
+    if (inp) inp.onchange = async ev => {
+      const f = ev.target.files[0]; if (!f) return;
+      const key = "cert:" + id + ":" + Date.now();
+      await putFile(key, f); newPhotoKeys.push(key);
+      photo = { key, fileName: f.name, fileType: f.type, fileAddedOn: today() };
       drawPhoto();
     };
     const op = document.getElementById("photo-open");
-    if (op) op.onclick = async () => { const f = await getFile("cert:" + certId); if (f) window.open(URL.createObjectURL(f), "_blank"); };
+    if (op) op.onclick = async () => { const f = await getFile(photo.key); if (f) window.open(URL.createObjectURL(f), "_blank"); };
     const rm = document.getElementById("photo-remove");
-    if (rm) rm.onclick = async () => {
-      if (!confirm("Remove this photo from the app?")) return;
-      await deleteFile("cert:" + certId); pendingPhoto = null;
-      if (id) storeCert({ ...stripCert(c), photo: null });
-      drawPhoto();
-    };
+    if (rm) rm.onclick = () => { if (confirm("Remove this photo? (It goes when you tap Save.)")) { photo = null; drawPhoto(); } };
   };
   drawPhoto();
+  // Back without saving: throw away photos attached on this screen
+  document.getElementById("back").onclick = async () => { for (const k of newPhotoKeys) await deleteFile(k); goBack(); };
 
-  document.getElementById("cert-form").onsubmit = e => {
-    e.preventDefault();
+  document.getElementById("cert-form").onsubmit = async ev => {
+    ev.preventDefault();
     const err = document.getElementById("form-error");
-    const label = c.custom ? document.getElementById("label").value.trim() : undefined;
+    const source = document.getElementById("source").value.trim();
     const trainedOn = document.getElementById("trainedOn").value || null;
     const expiresOn = document.getElementById("expiresOn").value || null;
-    if (c.custom && !label) { err.textContent = "Please give this training a name."; err.hidden = false; return; }
     if (trainedOn && expiresOn && expiresOn < trainedOn) { err.textContent = "The expiry date is before the training date. Please check your card."; err.hidden = false; return; }
-    storeCert({ id: certId, custom: !!c.custom, ...(c.custom ? { label } : {}), trainedOn, expiresOn, photo: pendingPhoto });
+    // Tidy up photo files that are no longer used
+    const keep = photo && photo.key;
+    for (const k of newPhotoKeys) if (k !== keep) await deleteFile(k);
+    if (e0.photo && e0.photo.key !== keep) await deleteFile(e0.photo.key);
+    const entry = { id, source, trainedOn, expiresOn, photo };
+    updateTopic(topicId, t => {
+      const i = t.entries.findIndex(x => x.id === id);
+      if (i >= 0) t.entries[i] = entry; else t.entries.push(entry);
+    }, c);
     goBack();
   };
-  const clr = document.getElementById("clear-cert");
-  if (clr) clr.onclick = async () => {
-    if (!confirm(c.custom ? `Remove "${c.label}" from your list, with its dates and photo?` : `Clear the dates and photo for ${c.label}?`)) return;
-    await deleteFile("cert:" + certId);
-    saveCerts(loadCerts().filter(x => x.id !== certId));
+  const del = document.getElementById("delete-entry");
+  if (del) del.onclick = async () => {
+    if (!confirm("Delete this training, with its dates and photo?")) return;
+    for (const k of newPhotoKeys) await deleteFile(k);
+    if (e0.photo) await deleteFile(e0.photo.key);
+    updateTopic(topicId, t => { t.entries = t.entries.filter(x => x.id !== id); }, c);
     goBack();
   };
-  // Leaving a new item without saving: drop any photo attached to it
-  if (!id) document.getElementById("back").onclick = async () => { await deleteFile("cert:" + certId); goBack(); };
-}
-function stripCert(c) {   // only what is stored, not the built-in label and note
-  const { note, ...rest } = c;
-  if (!c.custom) delete rest.label;
-  return rest;
-}
-function storeCert(rec) {
-  const list = loadCerts();
-  const i = list.findIndex(x => x.id === rec.id);
-  const now = new Date().toISOString();
-  if (i >= 0) list[i] = { ...list[i], ...rec, updatedAt: now };
-  else list.push({ ...rec, createdAt: now });
-  saveCerts(list);
 }
 
 // ---------- Backup and restore ----------
