@@ -501,7 +501,6 @@ const PROGRESS_GROUPS = [
 ];
 
 function renderProgress() {
-  const settings = loadSettings();
   const list = loadLogs();
   const s = E.summarize(list, engineOptions());
   const reqs = Object.fromEntries(s.requirements.map(r => [r.id, r]));
@@ -523,9 +522,7 @@ function renderProgress() {
   for (const g of PROGRESS_GROUPS) {
     html += `<div class="card"><h2>${esc(g.title)}</h2>${g.ids.map(bar).join("")}`;
     if (g.phase3) {
-      html += `<h3>Planned Phase 3 submission</h3>
-        <input type="date" id="submission" value="${esc(settings.plannedSubmissionDate || "")}">
-        <p class="muted">Used for "within 3 years". Leave empty to use today.</p>`;
+      // The planned Phase 3 submission date is set in the Applying stage (not built yet); until then "within 3 years" uses today.
       if (expiring) html += block("check", "Expiring soon", `${expiring} of your recent Primary birth${expiring === 1 ? "" : "s"} will pass 3 years old within 6 months.`);
     }
     if (g.span) {
@@ -539,8 +536,6 @@ function renderProgress() {
   }
   html += f201CardHtml();
   view.innerHTML = html + disclaimer();
-  const sub = document.getElementById("submission");
-  sub.onchange = () => { const st = loadSettings(); st.plannedSubmissionDate = sub.value || null; saveSettings(st); renderProgress(); };
   wireF201(document.getElementById("f201"));
 }
 
