@@ -134,6 +134,7 @@ const KINDS = {
     title: "Birth", icon: "●",
     fields: [
       { name: "date", type: "date", label: "Date of birth" },
+      { name: "birthTime", type: "time", label: "Time of birth" },
       { name: "clientCode", type: "code", label: "Client code" },
       { name: "role", type: "radio", label: "Your role", options: R.options.role },
       { name: "observerCapacity", type: "radio", label: "You were there as", options: R.options.observerCapacity, show: v => v.role === "observer" },
@@ -182,8 +183,9 @@ const KINDS = {
       { name: "preceptorId", type: "preceptor", label: "Preceptor", optional: true, show: v => v.role === "assistant" || v.role === "primary" },
       { name: "assistTasks", type: "toggles", label: "What did you help with?", hint: "Tick any", options: R.options.assistTasks["newborn-exam"], show: v => v.role === "assistant" },
       { name: "primaryTasks", type: "toggles", label: "Key skills you performed", hint: "Tick any", options: R.options.primaryTasks["newborn-exam"], show: v => v.role === "primary" },
-      { name: "birthDate", type: "date", label: "Baby's birth date" },
-      { name: "birthTime", type: "time", label: "Baby's birth time", hint: "A complete exam within 12 hours of birth counts" }
+      // Taken from her birth log for this client code when there is one with a time (Tiney, Dec 8 2026)
+      { name: "birthDate", type: "date", label: "Baby's birth date", show: v => !loggedBirthFor(v.clientCode) },
+      { name: "birthTime", type: "time", label: "Baby's birth time", hint: "A complete exam within 12 hours of birth counts", show: v => !loggedBirthFor(v.clientCode) }
     ]
   },
   postpartum: {
@@ -464,6 +466,7 @@ function renderForm(kind, editing) {
     });
   }
   form.addEventListener("change", refresh);
+  form.addEventListener("input", e => { if (e.target.name === "clientCode") refresh(); });
   refresh();
   document.getElementById("back").onclick = () => { logState = { step: editing ? "list" : "choose" }; renderLog(); };
 
@@ -474,7 +477,8 @@ function renderForm(kind, editing) {
     const missing = visible.filter(f => !f.optional && f.type !== "toggles" && (v[f.name] === undefined || String(v[f.name]).trim() === ""))
       .map(f => f.label.toLowerCase().replace(/\?$/, ""));
     if (v.date > today()) missing.push("a date that is not in the future");
-    if (kind === "newborn-exam" && v.birthDate && v.birthTime && v.examTime && hoursBetween(v.birthDate, v.birthTime, v.date, v.examTime) < 0)
+    const nbBirth = kind === "newborn-exam" && (loggedBirthFor(v.clientCode) || { date: v.birthDate, birthTime: v.birthTime });
+    if (nbBirth && nbBirth.date && nbBirth.birthTime && v.examTime && hoursBetween(nbBirth.date, nbBirth.birthTime, v.date, v.examTime) < 0)
       missing.push("an exam date and time after the baby's birth");
     visible.filter(f => f.type === "number" && v[f.name] !== "" && v[f.name] !== undefined).forEach(f => {
       const n = Number(v[f.name]);
@@ -500,6 +504,12 @@ function renderForm(kind, editing) {
   });
 }
 
+// The birth she logged for this client code, if it has a time of birth
+function loggedBirthFor(code) {
+  const c = E.normalise(code);
+  return c ? loadLogs().find(r => r.kind === "birth" && E.normalise(r.clientCode) === c && r.birthTime) : null;
+}
+
 // Hours from one date and time to another (newborn exams: birth to exam)
 function hoursBetween(d1, t1, d2, t2) {
   if (!d1 || !t1 || !d2 || !t2) return null;
@@ -516,7 +526,7 @@ function buildRecord(kind, v, visible) {
     assistTasks: shown("assistTasks") ? (R.options.assistTasks[kind] || []).filter(o => v[o.value]).map(o => o.value) : null,
     primaryTasks: shown("primaryTasks") ? (R.options.primaryTasks[kind] || []).filter(o => v[o.value]).map(o => o.value) : null,
     rulesVersion: R.version, createdAt: new Date().toISOString() };
-  if (kind === "birth") return { ...base,
+  if (kind === "birth") return { ...base, birthTime: v.birthTime,
     observerCapacity: shown("observerCapacity") ? v.observerCapacity : null,
     observerOther: shown("observerOther") ? String(v.observerOther).trim() : null,
     caughtBy: shown("caughtBy") ? v.caughtBy : null,
@@ -527,8 +537,10 @@ function buildRecord(kind, v, visible) {
     country: v.country, multiples: !!v.multiples, bornBeforeArrival: !!v.bornBeforeArrival,
     clientIsStudentOrPreceptor: !!v.clientIsStudentOrPreceptor };
   if (kind === "prenatal") return { ...base, prenatalType: v.prenatalType, gestationalWeeks: num("gestationalWeeks") };
-  if (kind === "newborn-exam") return { ...base, examTime: v.examTime, birthDate: v.birthDate, birthTime: v.birthTime,
-    hoursAfterBirth: hoursBetween(v.birthDate, v.birthTime, v.date, v.examTime) };
+  if (kind === "newborn-exam") {
+    const b = loggedBirthFor(v.clientCode), bd = b ? b.date : v.birthDate, bt = b ? b.birthTime : v.birthTime;
+    return { ...base, examTime: v.examTime, birthDate: bd, birthTime: bt, hoursAfterBirth: hoursBetween(bd, bt, v.date, v.examTime) };
+  }
   if (kind === "postpartum") return { ...base, within24Hours: v.within24Hours === "yes", daysAfterBirth: num("daysAfterBirth") };
   if (kind === "study") return { id: base.id, kind, date: v.date, studyType: v.studyType, preceptorId: v.preceptorId || null,
     rulesVersion: R.version, createdAt: base.createdAt };

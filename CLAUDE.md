@@ -115,7 +115,7 @@ Design every early decision so step 4 can be added later without restructuring d
 - Twins count as ONE birth (assist or primary) but TWO newborn exams.
 - Births where the student or preceptor is the client do NOT count.
 - Newborn exam: complete exam within 12 hours of birth.
-- **Newborn exam log (Tiney, Dec 8 2026):** asks exam date and time, and the baby's birth date and time (Form 112d needs both); the app works out hours after birth for the 12-hour rule. Logs saved before this only have hours after birth.
+- **Newborn exam log (Tiney, Dec 8 2026):** asks exam date and time; the app works out hours after birth for the 12-hour rule. The birth log asks "Time of birth". If a birth with the same client code (and a time) is logged, the newborn exam takes the baby's birth date and time from it; otherwise she types them in. Logs saved before this only have hours after birth.
 - Postpartum visit: after 24 hours and up to 6 weeks; does NOT include the immediate postpartum exam.
 - Initial prenatal exam: intake interview, history (medical, gynecological, family) and physical exam. May be spread across more than one early visit.
 - **Decision (confirmed by Tiney, Dec 2026):** each prenatal is logged as Initial, Routine or Urgent. Only "Initial" counts as an initial prenatal exam. The app does not track an initial exam split across visits.
