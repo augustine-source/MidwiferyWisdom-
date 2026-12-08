@@ -48,7 +48,7 @@ Design every early decision so step 4 can be added later without restructuring d
 ### Roles / phases
 | Phase | Role | Requirements |
 |---|---|---|
-| 1 | Observer | 10 births, any setting, any role (observer, doula, family, friend, beginning student). No supervision required. At least 2 must be planned hospital births. Transports and unusual locations count as Phase 1 births, but a planned home birth that transports to hospital does NOT count as a planned hospital birth; a planned hospital birth after antepartum referral does. Any person present at the birth other than the applicant can verify. |
+| 1 | Observer | 10 births, any setting, any role (observer, doula, family, friend, beginning student). No supervision required. Transports and unusual locations count as Phase 1 births, but a planned home birth that transports to hospital does NOT count as a planned hospital birth; a planned hospital birth after antepartum referral does. Any person present at the birth other than the applicant can verify. |
 | 2 | Assistant Under Supervision (AUS) | 20 births, 25 prenatals (at least 3 initial prenatal exams), 20 newborn exams, 10 postpartum visits. Observation alone does not count. |
 | 3 | Primary Under Supervision (PUS) | 20 births, 75 prenatals (20 initial), 20 newborn exams, 40 postpartum exams. |
 | 4 | Primary Under Supervision | 5 additional births. Before the exam, or submitted within 6 months of passing (one 6-month extension allowed). |
@@ -76,6 +76,7 @@ Design every early decision so step 4 can be added later without restructuring d
 
 ### Other clinical requirements
 - At least 5 home births in any qualifying role
+- At least 2 planned hospital births in any role, across Phases 1 to 3 (not only Phase 1). Intrapartum transports don't count; antepartum referrals do. (Corrected by Tiney, Dec 8 2026; source: https://narm.org/req-updates/)
 - Clinical training (Phases 1 to 3) must span a minimum of 2 years and a maximum of 10 years. If under 2 years, a written explanation is required.
 - All documented births must be in the US or Canada.
 
@@ -268,7 +269,7 @@ Every new feature must plug into one of these five. Do not add new top-level nav
 - **Location intended vs actual, and transfer: track it.**
   - UX: student picks the intended location (home, birth center, hospital), then one button: "Gave birth where intended."
   - Yes → done. No → pick actual location (including in transit) and transfer details (client, baby or both; returned to care; her role).
-  - Feeds the rules engine: planned hospital births vs intrapartum transports (Phase 1 hospital requirement) and community-setting counts (Phase 3).
+  - Feeds the rules engine: planned hospital births vs intrapartum transports (planned hospital births requirement) and community-setting counts (Phase 3).
 - **Antenatal flags: track them** (at least VBAC, twins, GBS positive, Rh negative). They support outcome tracking, and practicing midwives need outcome data for publishing statistics and board reporting. Principle: more data makes the app more robust, interesting and complete.
 - **Also track** (EHR-like detail, but valuable for outcomes and stats): labor record including rupture of membranes type and timing; placenta timing; whether she was sutured, and suturing by the student; postpartum outcomes (including at 6 weeks); all baby vital info (GA, Ballard, APGARs, weight, length, circumferences, resuscitation, newborn exam by me). No names anywhere.
 - **"Done by me" events and NARM Form 201 (decided Dec 2026):**
@@ -357,7 +358,7 @@ Build these as automated tests. Each must pass before any new screens are built.
 10. **Postpartum timing:** visit at 20 hours after birth → not a postpartum visit; at 25 hours → counts.
 11. **Newborn exam timing:** exam at 14 hours after birth → does not count as a newborn exam; at 10 hours → counts.
 12. **Client exclusion:** birth where the preceptor (or student) is the client → excluded with explanation.
-13. **Phase 1 hospital rule:** 10 observed births with only 1 planned hospital birth → Phase 1 incomplete. An intrapartum transport (or a birth in the car) still counts as a Phase 1 birth, but does not count toward the 2 planned hospital births; a planned hospital birth after antepartum referral does. (Updated Dec 2026 from NARM Form 110.)
+13. **Planned hospital rule:** 10 observed births with only 1 planned hospital birth → hospital requirement (any role, Phases 1 to 3) incomplete; a planned hospital birth as Assistant counts toward it. An intrapartum transport (or a birth in the car) still counts as a Phase 1 birth, but does not count toward the 2 planned hospital births; a planned hospital birth after antepartum referral does. (Updated Dec 2026 from NARM Form 110.)
 14. **Code reuse:** same client, second pregnancy, same code → warning; a new code is required for each subsequent birth.
 15. **Unregistered preceptor:** experiences signed under a preceptor not confirmed as NARM-registered at the time → flagged as invalid.
 16. **Clinical span:** earliest Phase 1–3 clinical to latest spans under 2 years → flag that a written explanation is required; over 10 years → older clinicals fall outside the window.
