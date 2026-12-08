@@ -269,6 +269,7 @@ function renderHome() {
     html += `<a class="btn primary" href="#log">Log an experience</a></div>`;
     html += `<p class="muted">${list.length} experience${list.length === 1 ? "" : "s"} logged on this phone.</p>`;
   }
+  html += readyForSkillHtml();
   view.innerHTML = html + disclaimer();
   const card = document.getElementById("attention");
   if (card) enableSwipeToHide(card);
@@ -562,6 +563,34 @@ function renderProgress() {
 }
 let progState = { step: "home" };   // home | review
 const phasesOpen = new Set();   // keeps phases open when she comes back to Progress
+
+// ---------- FORM 201: Knowledge → Skill cue (on Home) ----------
+// Items with a Knowledge date and no Skill date yet, grouped the way "Anything new today?" groups them.
+function readyForSkillHtml() {
+  const data = loadF201();
+  const groupOf = {};
+  F201L.groups.forEach(g => g.items.forEach(i => groupOf[i] = g.name));
+  const byGroup = new Map();
+  for (const item of F201.items) {
+    const d = data[item.id];
+    if (!d || !d.k || d.s) continue;
+    const g = groupOf[item.id] || "Other";
+    if (!byGroup.has(g)) byGroup.set(g, []);
+    byGroup.get(g).push(item);
+  }
+  if (!byGroup.size) return "";
+  const groups = [...byGroup].sort((a, b) => b[1].length - a[1].length);
+  const total = groups.reduce((n, [, l]) => n + l.length, 0);
+  const preview = groups.slice(0, 3).map(([g, l]) => `${esc(g)} (${l.length})`).join(" · ") + (groups.length > 3 ? " · …" : "");
+  return `<div class="card"><h2>Ready to practice as a skill</h2>
+    <p>${total} item${total === 1 ? "" : "s"} you've learned but haven't done yet</p>
+    <details class="ready"><summary>${preview} ›</summary>
+      ${groups.map(([g, l]) => `<details class="domain"><summary>${esc(g)}<span class="f-count">${l.length} item${l.length === 1 ? "" : "s"}</span></summary>
+        ${l.map(i => `<div class="f-item"><span class="f-chain">${esc(f201Chain(i.id))}</span>
+          <div><span class="f-num">${esc(i.id)}${i.sim ? "*" : ""}</span> ${esc(i.label)}</div>
+          <div class="hint">Knowledge · ${esc(data[i.id].k)}</div></div>`).join("")}</details>`).join("")}
+    </details></div>`;
+}
 
 // ---------- FORM 201: "Anything new today?" (after a log) ----------
 // Offers the Form 201 items that fit this visit and are not dated yet in the chosen column.
