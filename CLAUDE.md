@@ -228,6 +228,7 @@ Every new feature must plug into one of these five. Do not add new top-level nav
      - Short structured check-ins after experiences and each quarter (e.g. supervision present, sign-offs done at the time, treated with respect, agreement terms kept) plus free notes.
      - Timestamped. Visible ONLY to the student. No client identifiers.
      - Store a copy of her written preceptor-student work agreement alongside (NARM considers breaches of written work agreements).
+     - Work agreement card (Tiney, Dec 8 2026): one intro line, then a link to download MWC's sample agreement (Chapter 21 of the Apprentice Handbook) from MWC's website, and a link to NARM's accountability article (https://info.narm.org/article/63-preceptor-student-accountability). The agreement itself is not shown inside the app (it is signed on paper). The download page isn't built yet: JOURNAL.sampleAgreementUrl is empty and the app shows "coming soon" until it is filled in.
      - One-tap export of the full record.
      - Guide to NARM's complaint process, including the 2-year deadline after the agreement ends. Source: https://narm.org/wp-content/uploads/2026/01/Preceptor-student-Accountability-Policy-Updated-12626.pdf
 2. **Applying:** accounts and sync; form generation (typed text overlaid onto NARM's non-fillable PDFs); per-preceptor signing checklist; signed page capture with count checks; application packet checklist for Certemy; post-submission deadline tracker; certification tracker (CPR/NRP expiry, cultural awareness within 3 years).

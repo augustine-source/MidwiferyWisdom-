@@ -1351,7 +1351,8 @@ const JOURNAL = {
     { id: "fairEval",    text: "Is she giving me fair evaluations that match what I actually did?", on: ["quarterly"] }
   ],
   quarterDays: 91,
-  sampleAgreementUrl: "#",   // PLACEHOLDER: Midwifery Wisdom Collective's sample agreement link goes here
+  sampleAgreementUrl: "",   // PLACEHOLDER: link to the sample agreement download on MWC's website (not built yet). While empty, the app shows "coming soon".
+  accountabilityUrl: "https://info.narm.org/article/63-preceptor-student-accountability",
   policyUrl: "https://narm.org/wp-content/uploads/2026/01/Preceptor-student-Accountability-Policy-Updated-12626.pdf"
 };
 const typeLabel = t => t === "quarterly" ? "Quarterly check-in" : "After an experience";
@@ -1377,12 +1378,18 @@ function renderPreceptorPage(id) {
       <button class="ghost" id="edit-details" style="width:100%">Edit her details</button></div>
 
     <div class="card"><h2>Work agreement</h2>
+      <p class="muted">A written agreement helps you and your preceptor agree on expectations before you start.</p>
+      <ul class="plain">
+        <li>${JOURNAL.sampleAgreementUrl
+          ? `<a href="${esc(JOURNAL.sampleAgreementUrl)}" target="_blank" rel="noopener">Download Midwifery Wisdom's sample agreement ›</a>`
+          : `Midwifery Wisdom's sample agreement <span class="muted">(coming soon)</span>`}</li>
+        <li><a href="${esc(JOURNAL.accountabilityUrl)}" target="_blank" rel="noopener">Read NARM's guidance on preceptor and student accountability ›</a></li>
+      </ul>
       <fieldset><label class="q">Date signed</label><input type="date" id="ag-signed" max="${today()}" value="${esc(ag.signedOn || "")}"></fieldset>
       <fieldset><legend>Signed copy <span class="hint">Photo or PDF. Saved only on this phone.</span></legend>
         ${ag.fileName ? `<p>📎 ${esc(ag.fileName)}</p><div class="stack"><button class="ghost" id="ag-open" style="width:100%">Open agreement</button>
           <button class="ghost small" id="ag-remove">Remove file</button></div>`
         : `<input type="file" id="ag-file" accept="image/*,application/pdf">`}</fieldset>
-      <p class="muted">No agreement yet? <a href="${esc(JOURNAL.sampleAgreementUrl)}" target="_blank" rel="noopener">See Midwifery Wisdom's sample agreement</a> (link coming soon).</p>
     </div>
 
     <div class="card"><h2>My private journal</h2>
