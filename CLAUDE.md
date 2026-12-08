@@ -299,6 +299,10 @@ Every new feature must plug into one of these five. Do not add new top-level nav
     - Not every 201 item comes from a birth: links can point to any log entry (prenatal, postpartum, newborn exam), plus a "study / discussion / simulation" entry type for knowledge items and asterisk items.
     - "Since my last preceptor meeting" view: items dated since a chosen date, for going through the paper form together.
   - **Where and wording (decided by Tiney, Dec 8 2026):** the Form 201 screen lives in **Progress**. The app shows NARM's item numbers (e.g. V.I.5.b) with **our own plain-language labels**, not NARM's wording (copyright), so students can still find each line on the paper form. Labels are in the "Our label (app)" column of the Form 201 Map tab; Tiney reviews them all before the 201 screens are built. Sub-item labels are short and read under their heading (e.g. "Labia: Open").
+  - **Label style (Tiney, Dec 8 2026):** gender neutral: "client"/"client's", never she/her/mother ("Other parent's medical history", not "Father's"). Actions use the -s form ("Spots breech", not "Spotting breech"); -ing words that name a thing stay (Handwashing, Breastfeeding, Rooting).
+  - **How items show (Tiney, Dec 8 2026):**
+    - Progress, Form 201 screen: nested drop-downs like Trainings on Me. Each item line shows only the NARM number and short label, e.g. "IV.D.8.a Baby's estimated weight [date]".
+    - "Anything new today?" after a log: items appear outside the drop-downs, so each shows the full heading chain in small text above, e.g. "Prenatal care › Baby's growth and wellbeing › Feels the baby for:" then "IV.D.8.a Baby's estimated weight".
   - Never store any part of a Social Security number (Form 201 asks for the last four digits).
   - Parked idea: a verified preceptor e-initialing system for Form 201 (identity-checked, timestamped, audit trail) to propose to NARM later.
   - Source: https://narm.org/pdffiles/AppForms/Form201.pdf
