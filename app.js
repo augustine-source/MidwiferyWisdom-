@@ -518,9 +518,11 @@ function renderProgress() {
   const expiring = [...s.results.entries()].filter(([rec, r]) =>
     r.counts.some(c => c.req.id === "p3-recent") && addYears(rec.date, recentReq.withinYears) <= soon).length;
 
-  let html = `<h1>Progress</h1>`;
+  let html = `<h1>Progress</h1><div class="card" id="phases">`;
   for (const g of PROGRESS_GROUPS) {
-    html += `<div class="card"><h2>${esc(g.title)}</h2>${g.ids.map(bar).join("")}`;
+    const doneN = g.ids.filter(([id]) => (s.progress[id] || 0) >= reqs[id].target).length;
+    html += `<details class="domain" data-group="${esc(g.title)}" ${phasesOpen.has(g.title) ? "open" : ""}>
+      <summary>${esc(g.title)}<span class="f-count">${doneN} of ${g.ids.length} complete</span></summary>${g.ids.map(bar).join("")}`;
     if (g.phase3) {
       // The planned Phase 3 submission date is set in the Applying stage (not built yet); until then "within 3 years" uses today.
       if (expiring) html += block("check", "Expiring soon", `${expiring} of your recent Primary birth${expiring === 1 ? "" : "s"} will pass 3 years old within 6 months.`);
@@ -532,12 +534,16 @@ function renderProgress() {
         : `<p class="muted">Nothing logged yet.</p>`;
       sp.messages.forEach(m => html += block("check", "Watch out", m));
     }
-    html += `</div>`;
+    html += `</details>`;
   }
-  html += f201CardHtml();
+  html += `</div>` + f201CardHtml();
   view.innerHTML = html + disclaimer();
+  view.querySelectorAll("#phases > details").forEach(d => d.ontoggle = () => {
+    if (d.open) phasesOpen.add(d.dataset.group); else phasesOpen.delete(d.dataset.group);
+  });
   wireF201(document.getElementById("f201"));
 }
+const phasesOpen = new Set();   // keeps phases open when she comes back to Progress
 
 // ---------- FORM 201 (on Progress) ----------
 // Her own dates for each Form 201 item, in two columns: Knowledge and Skill.

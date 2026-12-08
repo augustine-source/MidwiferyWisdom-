@@ -70,7 +70,10 @@
     border-top: 1px solid var(--line); padding: 10px 0; }
   .log-item:first-child { border-top: 0; }
   .bar-row { margin: 10px 0 14px; }
-  .bar-row.sub { margin-left: 14px; }
+  .bar-row.sub { margin: 0 0 0 6px; padding: 6px 0 10px 12px; border-left: 2px solid var(--line); }
+  .bar-row.sub .bar-label { font-size: .88rem; }
+  .bar-row.sub .bar { height: 6px; }
+  .bar-row:has(+ .bar-row.sub) { margin-bottom: 0; padding-bottom: 8px; }
   .bar-label { display: flex; justify-content: space-between; gap: 8px; font-size: .95rem; }
   .bar-label > span:last-child { white-space: nowrap; }
   .bar { height: 10px; background: var(--line); border-radius: 6px; overflow: hidden; margin-top: 6px; }
@@ -86,6 +89,7 @@
   details.domain { border-top: 1px solid var(--line); padding: 4px 0; }
   details.domain > summary { color: var(--ink); font-weight: 600; padding: 10px 0; min-height: 44px; }
   details.domain[open] > summary { color: var(--accent); }
+  #phases > details:first-child { border-top: 0; }
   details.f201 .f-kids { padding-left: 8px; border-left: 2px solid var(--line); margin-bottom: 6px; }
   .f-num { color: var(--muted); font-weight: 600; font-size: .85rem; margin-right: 2px; }
   .f-count { display: block; color: var(--muted); font-weight: 400; font-size: .82rem; margin-top: 2px; }
@@ -109,10 +113,10 @@
 </nav>
 
 <!-- VERSION: stamp-version.sh changes this on every save, so phones fetch the new files instead of old saved copies -->
-<script>window.APP_VERSION = "20261208043316";</script>
-<script src="rules.js?v=20261208043316"></script>
-<script src="engine.js?v=20261208043316"></script>
-<script src="app.js?v=20261208043316"></script>
+<script>window.APP_VERSION = "20261208043614";</script>
+<script src="rules.js?v=20261208043614"></script>
+<script src="engine.js?v=20261208043614"></script>
+<script src="app.js?v=20261208043614"></script>
 <script>
   // If this page is an old saved copy, load the newest version once.
   fetch("version.json?t=" + Date.now(), { cache: "no-store" })
