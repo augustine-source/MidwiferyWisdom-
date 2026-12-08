@@ -537,9 +537,91 @@ function renderProgress() {
     }
     html += `</div>`;
   }
+  html += f201CardHtml();
   view.innerHTML = html + disclaimer();
   const sub = document.getElementById("submission");
   sub.onchange = () => { const st = loadSettings(); st.plannedSubmissionDate = sub.value || null; saveSettings(st); renderProgress(); };
+  wireF201(document.getElementById("f201"));
+}
+
+// ---------- FORM 201 (on Progress) ----------
+// Her own dates for each Form 201 item, in two columns: Knowledge and Skill.
+// Saved as { "IV.D.8.a": { k: "2026-12-08", s: "2027-01-15" } }.
+const F201_KEY = "mwa:v1:form201";
+function loadF201() { try { return JSON.parse(localStorage.getItem(F201_KEY)) || {}; } catch { return {}; } }
+function saveF201(d) { localStorage.setItem(F201_KEY, JSON.stringify(d)); }
+
+// Builds the tree once: a number with numbers under it is a heading.
+const F201 = (() => {
+  const items = R.form201.items.map(([id, label, sim]) => ({ id, label, sim: sim === "*", kids: [] }));
+  const byId = Object.fromEntries(items.map(i => [i.id, i]));
+  const roots = [];
+  for (const i of items) {
+    const cut = i.id.lastIndexOf(".");
+    i.parent = cut > 0 ? byId[i.id.slice(0, cut)] : null;
+    (i.parent ? i.parent.kids : roots).push(i);
+  }
+  const leaves = n => n.kids.length ? n.kids.flatMap(leaves) : [n];
+  return { items, byId, roots, leaves };
+})();
+const f201Open = new Set();   // keeps drop-downs open when she comes back to Progress
+
+function f201Count(n, data) {
+  const L = F201.leaves(n);
+  const k = L.filter(i => data[i.id]?.k).length, s = L.filter(i => data[i.id]?.s).length;
+  return `Knowledge ${k} · Skill ${s} · of ${L.length}`;
+}
+function f201NodeHtml(n, data) {
+  if (!n.kids.length) {
+    const d = data[n.id] || {};
+    return `<div class="f-item" data-item="${esc(n.id)}">
+      <div class="f-label"><span class="f-num">${esc(n.id)}${n.sim ? "*" : ""}</span> ${esc(n.label)}</div>
+      <div class="f-dates">${R.form201.columns.map(c =>
+        `<label><span>${esc(c.label)}</span><input type="date" data-col="${c.id}" value="${esc(d[c.id] || "")}"></label>`).join("")}</div>
+    </div>`;
+  }
+  const open = f201Open.has(n.id);
+  return `<details class="domain f201" data-node="${esc(n.id)}" ${open ? "open" : ""}>
+    <summary><span class="f-num">${esc(n.id)}</span> ${esc(n.label)}<span class="f-count" data-count="${esc(n.id)}">${f201Count(n, data)}</span></summary>
+    <div class="f-kids">${open ? n.kids.map(k => f201NodeHtml(k, data)).join("") : ""}</div>
+  </details>`;
+}
+function f201CardHtml() {
+  const data = loadF201();
+  return `<div class="card" id="f201"><h2>Form 201 skills</h2>
+    <p class="muted">Your own dates. Your preceptor still initials and dates the paper Form 201. ${esc(R.form201.simNote)}</p>
+    ${F201.roots.map(n => f201NodeHtml(n, data)).join("")}</div>`;
+}
+// Fills a drop-down only when it is opened (645 items would be slow to draw all at once).
+function wireF201(root) {
+  root.querySelectorAll("details.f201:not([data-wired])").forEach(det => {
+    det.dataset.wired = "1";
+    det.ontoggle = e => {
+      if (e.target !== det) return;
+      const n = F201.byId[det.dataset.node];
+      if (det.open) {
+        f201Open.add(n.id);
+        const box = det.querySelector(":scope > .f-kids");
+        if (!box.children.length) { const data = loadF201(); box.innerHTML = n.kids.map(k => f201NodeHtml(k, data)).join(""); }
+        wireF201(box);
+      } else f201Open.delete(n.id);
+    };
+  });
+  root.querySelectorAll(".f-item input[type=date]:not([data-wired])").forEach(inp => {
+    inp.dataset.wired = "1";
+    inp.onchange = () => {
+      const id = inp.closest(".f-item").dataset.item, col = inp.dataset.col;
+      const data = loadF201();
+      const rec = data[id] || {};
+      if (inp.value) rec[col] = inp.value; else delete rec[col];
+      if (rec.k || rec.s) data[id] = rec; else delete data[id];
+      saveF201(data);
+      for (let p = F201.byId[id].parent; p; p = p.parent) {
+        const el = document.querySelector(`[data-count="${CSS.escape(p.id)}"]`);
+        if (el) el.textContent = f201Count(p, data);
+      }
+    };
+  });
 }
 
 // ---------- LEARN and ME (coming next) ----------
@@ -817,7 +899,7 @@ async function makeBackup() {
   settings.lastBackupOn = today();
   saveSettings(settings);
   const backup = { ...BACKUP_FORMAT, exportedAt: new Date().toISOString(),
-    data: { logs: loadLogs(), settings, preceptors: loadPreceptors(), checkins: loadCheckins(), trainings: loadTrainings() }, files };
+    data: { logs: loadLogs(), settings, preceptors: loadPreceptors(), checkins: loadCheckins(), trainings: loadTrainings(), form201: loadF201() }, files };
   const blob = new Blob([JSON.stringify(backup)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
@@ -835,6 +917,7 @@ async function restoreBackup(backup) {
   localStorage.removeItem(TRAININGS_KEY); localStorage.removeItem(OLD_CERTS_KEY);
   if (d.trainings) saveTrainings(d.trainings);
   else if (Array.isArray(d.certifications)) localStorage.setItem(OLD_CERTS_KEY, JSON.stringify(d.certifications));
+  saveF201(d.form201 && typeof d.form201 === "object" ? d.form201 : {});
   await fileOp("readwrite", st => st.clear());
   for (const [key, f] of Object.entries(backup.files || {})) {
     const blob = await (await fetch(f.dataUrl)).blob();

@@ -86,6 +86,14 @@
   details.domain { border-top: 1px solid var(--line); padding: 4px 0; }
   details.domain > summary { color: var(--ink); font-weight: 600; padding: 10px 0; min-height: 44px; }
   details.domain[open] > summary { color: var(--accent); }
+  details.f201 .f-kids { padding-left: 8px; border-left: 2px solid var(--line); margin-bottom: 6px; }
+  .f-num { color: var(--muted); font-weight: 600; font-size: .85rem; margin-right: 2px; }
+  .f-count { display: block; color: var(--muted); font-weight: 400; font-size: .82rem; margin-top: 2px; }
+  .f-item { border-top: 1px solid var(--line); padding: 10px 0; }
+  .f-label { margin-bottom: 8px; }
+  .f-dates { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8px; }
+  .f-dates label > span { display: block; font-size: .8rem; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+  .f-dates input[type=date] { padding: 8px 6px; min-height: 44px; min-width: 0; width: 100%; box-sizing: border-box; font-size: .95rem; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -101,10 +109,10 @@
 </nav>
 
 <!-- VERSION: stamp-version.sh changes this on every save, so phones fetch the new files instead of old saved copies -->
-<script>window.APP_VERSION = "20261208041322";</script>
-<script src="rules.js?v=20261208041322"></script>
-<script src="engine.js?v=20261208041322"></script>
-<script src="app.js?v=20261208041322"></script>
+<script>window.APP_VERSION = "20261208041837";</script>
+<script src="rules.js?v=20261208041837"></script>
+<script src="engine.js?v=20261208041837"></script>
+<script src="app.js?v=20261208041837"></script>
 <script>
   // If this page is an old saved copy, load the newest version once.
   fetch("version.json?t=" + Date.now(), { cache: "no-store" })
