@@ -522,11 +522,13 @@ const PEP_RULES = {
   blankForms: [
     { id: "202",  title: "Form 202",  name: "Preceptor verification of skills, knowledge and abilities", file: "forms/narm-form202-2025-06.pdf" },
     { id: "205a", title: "Form 205a", name: "Document verification (your preceptor fills this in)",     file: "forms/narm-form205a-2025-06.pdf" },
-    { id: "205b", title: "Form 205b", name: "Document verification (you fill this in)",                 file: "forms/narm-form205b-2025-06.pdf" },
-    { id: "700",  title: "Form 700",  name: "Preceptor registration",                                   file: "forms/narm-form700.pdf" }
+    { id: "205b", title: "Form 205b", name: "Document verification (you fill this in)",                 file: "forms/narm-form205b-2025-06.pdf" }
   ],
+  // Form 700 is how a midwife registers with NARM as a preceptor. Linked on the Add preceptor screen and on her
+  // page in Me while her registration isn't confirmed (Tiney, Dec 8 2026). Not part of "Print every form".
+  preceptorRegistrationForm: { id: "700", title: "Form 700", name: "NARM's preceptor registration form", file: "forms/narm-form700.pdf" },
   // "Print every form": one PDF, in this order (filled forms use her picks on each form's screen).
-  printAllOrder: ["102", "110", "111", "112", "113", "200", "202", "205a", "205b", "700"],
+  printAllOrder: ["102", "110", "111", "112", "113", "200", "202", "205a", "205b"],
   formText: { fontSize: 9, minFontSize: 5.5 },
   siteCodes: { home: "HM", "birth-center": "FBC", hospital: "HL" },   // anything else: O (Other: car, outside, etc.)
   otherSiteCode: "O",

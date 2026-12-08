@@ -1791,7 +1791,8 @@ function renderPreceptorForm(editing) {
       <fieldset><legend>NARM Registered Preceptor</legend>
         ${block("info", "Before you log with her", P.reminder)}
         <label class="toggle"><input type="checkbox" name="verifiedRegistered" ${p.verifiedRegistered ? "checked" : ""}>
-          <span>I verified she is a NARM Registered Preceptor</span></label></fieldset>
+          <span>I verified she is a NARM Registered Preceptor</span></label>
+        <p class="muted" style="margin-top:10px">Not registered yet? <a href="${esc(R.preceptorRegistrationForm.file)}" target="_blank" rel="noopener">${esc(R.preceptorRegistrationForm.title)}: ${esc(R.preceptorRegistrationForm.name)} ›</a></p></fieldset>
       <div id="reg-dates">
         <fieldset><label class="q">Date her registration began</label><input type="date" name="registeredSince" max="${today()}" value="${esc(p.registeredSince)}"></fieldset>
         <fieldset><label class="q">Date I checked</label><input type="date" name="checkedOn" max="${today()}" value="${esc(p.checkedOn || today())}"></fieldset>
@@ -1885,6 +1886,7 @@ function renderPreceptorPage(id) {
   let html = `<button class="back" id="back">‹ Back</button><h1>${esc(p.name)}</h1>
     <div class="card stack"><p>${p.credentialType ? esc(labelOf("credentialType", p.credentialType)) : ""}${p.credentialNumber ? ` · ${esc(p.credentialNumber)}` : ""}<br>${status}<br>
       <span class="muted">${logs.length} log${logs.length === 1 ? "" : "s"} with her</span></p>
+      ${p.verifiedRegistered && p.registeredSince ? "" : `<p class="muted">Not registered yet? <a href="${esc(R.preceptorRegistrationForm.file)}" target="_blank" rel="noopener">${esc(R.preceptorRegistrationForm.title)}: ${esc(R.preceptorRegistrationForm.name)} ›</a></p>`}
       <button class="ghost" id="edit-details" style="width:100%">Edit her details</button></div>
 
     <div class="card"><h2>Work agreement</h2>
