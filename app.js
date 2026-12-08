@@ -590,7 +590,7 @@ function renderResult() {
 const PROGRESS_GROUPS = [
   { title: "Phase 1 · Observer", ids: [["p1-births"], ["p1-planned-hospital", "sub"]], form: "110" },
   { title: "Phase 2 · Assistant", form: "111", ids: [["p2-births"], ["p2-prenatals"], ["p2-initial-prenatals", "sub"], ["p2-newborn-exams"], ["p2-postpartums"]] },
-  { title: "Phase 3 · Primary", form: "112", ids: [["p3-births"], ["p3-prenatal-before-labor", "sub"], ["p3-coc", "sub"], ["p3-community", "sub"], ["p3-recent", "sub"],
+  { title: "Phase 3 · Primary", form: ["112", "200"], ids: [["p3-births"], ["p3-prenatal-before-labor", "sub"], ["p3-coc", "sub"], ["p3-community", "sub"], ["p3-recent", "sub"],
       ["p3-prenatals"], ["p3-initial-prenatals", "sub"], ["p3-newborn-exams"], ["p3-postpartums"]], phase3: true },
   { title: "Phase 4 · Primary", form: "113", ids: [["p4-births"]] },
   { title: "Across all phases", form: "102", ids: [["home-births"]], span: true }
@@ -628,7 +628,7 @@ function renderProgress() {
       // The planned Phase 3 submission date is set in the Applying stage (not built yet); until then "within 3 years" uses today.
       if (expiring) html += block("check", "Expiring soon", `${expiring} of your recent Primary birth${expiring === 1 ? "" : "s"} will pass 3 years old within 6 months.`);
     }
-    if (g.form) html += `<button class="ghost" data-form="${esc(g.form)}" style="width:100%;margin-top:12px">Fill ${esc(R.forms[g.form].title)} ›</button>`;
+    if (g.form) for (const f of [].concat(g.form)) html += `<button class="ghost" data-form="${esc(f)}" style="width:100%;margin-top:12px">Fill ${esc(R.forms[f].title)}${f === "200" ? " (Continuity of Care)" : ""} ›</button>`;
     if (g.span) {
       const sp = s.span;
       html += `<div class="bar-label" style="margin-top:10px"><span>Clinical span (Phases 1 to 3)</span></div>`;
@@ -698,6 +698,24 @@ function clientVisits(rec) {
   };
 }
 
+// Form 200: her visits as Primary for this client (the ones that make it Continuity of Care), in date order.
+function cocVisits(rec) {
+  const code = E.normalise(rec.clientCode);
+  const s = E.summarize(clinicalLogs(), engineOptions());
+  const mine = [...s.results.entries()].filter(([r, x]) => r !== rec && E.normalise(r.clientCode) === code && x.effectiveRole === "primary").map(([r]) => r)
+    .sort((a, b) => (a.date + (a.examTime || "")).localeCompare(b.date + (b.examTime || "")));
+  return {
+    prenatals: mine.filter(r => r.kind === "prenatal" && r.date < rec.date),
+    newborns: mine.filter(r => r.kind === "newborn-exam" && r.date >= rec.date),
+    postpartums: mine.filter(r => r.kind === "postpartum" && r.date >= rec.date)
+  };
+}
+// Five prenatals for the detail page: all of them if 5 or fewer, else first, last and 3 spread in between.
+function fivePrenatals(list) {
+  if (list.length <= 5) return list;
+  return [0, 1, 2, 3, 4].map(k => list[Math.round(k * (list.length - 1) / 4)]);
+}
+
 // What goes in each cell, per form and table.
 const FORM_CELLS = {
   "110": {
@@ -723,8 +741,25 @@ const FORM_CELLS = {
   },
   "113": {
     births: rec => FORM_CELLS["111"].births(rec)
+  },
+  "200": {
+    births: rec => { const v = cocVisits(rec), pn = v.prenatals;
+      return { clientCode: rec.clientCode, visits: String(pn.length), first: pn.length ? shortDate(pn[0].date) : "",
+        last: pn.length ? shortDate(pn[pn.length - 1].date) : "", site: siteCode(rec.actualSetting || rec.intendedSetting),
+        date: shortDate(rec.date), newborn: yn(v.newborns.length), pp: String(v.postpartums.length) }; }
   }
 };
+// Form 200 pages 2 and 3: chart details of one COC birth.
+function cocDetail(rec) {
+  const v = cocVisits(rec), at = (d, t) => usDate(d) + (t ? ` at ${t}` : "");
+  const nb = v.newborns[0], pp = v.postpartums;
+  return {
+    clientCode: rec.clientCode,
+    prenatals: fivePrenatals(v.prenatals).map(p => usDate(p.date) + (typeof p.gestationalWeeks === "number" ? ` · ${p.gestationalWeeks} weeks` : "")),
+    birth: at(rec.date, rec.birthTime), site: siteCode(rec.actualSetting || rec.intendedSetting), tasks: skillsText(rec),
+    newborn: nb ? at(nb.date, nb.examTime) : "", pp1: pp[0] ? usDate(pp[0].date) : "", pp2: pp[1] ? usDate(pp[1].date) : ""
+  };
+}
 
 // Form 102: every birth she logged, by the role it counts as and where the baby was born.
 function birthTotals() {
@@ -796,16 +831,32 @@ function renderFormPicker(formId) {
       html += block("check", "Watch out", `NARM needs at least ${t.minInitial} initial prenatal exams on this form.`);
     if (t.maxTransports && chosen.filter(r => clientVisits(r).transport).length > t.maxTransports)
       html += block("check", "Watch out", `NARM allows no more than ${t.maxTransports} transports on this form.`);
+    if (t.noTransports && chosen.some(r => clientVisits(r).transport))
+      html += block("check", "Watch out", "NARM doesn't accept transports as Continuity of Care births. Untick any birth that was a transport.");
     if (t.minOutOfHospital && chosen.length) {
       const ooh = items.filter(b => picked.has(b.rec.id) && b.reqs.has("p3-community")).length;
       if (ooh < t.minOutOfHospital) html += block("check", "Watch out", `${ooh} out-of-hospital birth${ooh === 1 ? "" : "s"} picked. NARM needs at least ${t.minOutOfHospital} on this form.`);
     }
     html += `</div>`;
   }
+  let detailRecs = [];
+  if (F.details) {
+    const D = F.details, onPage1 = tables[0].items.filter(b => tables[0].picked.has(b.rec.id) && !b.outside).map(b => b.rec);
+    if (!progState.detail) progState.detail = new Set(onPage1.slice(0, D.count).map(r => r.id));
+    const det = progState.detail;
+    [...det].forEach(id => { if (!onPage1.some(r => r.id === id)) det.delete(id); });
+    detailRecs = onPage1.filter(r => det.has(r.id));
+    const full = det.size >= D.count;
+    html += `<div class="card"><h2>${esc(D.label)}</h2><p class="muted">Pick ${D.count} of the births above for the chart details. ${det.size} picked.</p>`;
+    if (!onPage1.length) html += `<p class="muted">Pick births above first.</p>`;
+    html += onPage1.map(r => `<label class="toggle f110-row"><input type="checkbox" data-detail="${esc(r.id)}" ${det.has(r.id) ? "checked" : ""} ${full && !det.has(r.id) ? "disabled" : ""}>
+      <span><strong>${esc(r.date)} · ${esc(r.clientCode)}</strong></span></label>`).join("");
+    html += `</div>`;
+  }
   const any = F.summary ? true : tables.some(x => x.picked.size);
   html += `<div class="card"><button class="primary" id="make-form" ${any ? "" : "disabled"}>Make my ${esc(F.title)} (PDF)</button>
       <p class="error" id="form-error" hidden></p>
-      <p class="muted">The whole form is included, filled in where the app can. Left for you and your preceptors to fill in by hand: your name, email and phone, the last four digits of your Social Security number, every initial and signature${formId === "110" ? ", and page 2 (your witnesses)" : formId === "102" ? ", and the death rows (with a separate sheet if needed)" : ", and anything the app doesn't know"}.</p></div>`;
+      <p class="muted">The whole form is included, filled in where the app can. Left for you and your preceptors to fill in by hand: your name, email and phone, the last four digits of your Social Security number, every initial and signature${formId === "110" ? ", and page 2 (your witnesses)" : formId === "102" ? ", and the death rows (with a separate sheet if needed)" : formId === "200" ? ", and the arrival and departure times at each birth (from the chart)" : ", and anything the app doesn't know"}.</p></div>`;
   view.innerHTML = html + disclaimer();
   document.getElementById("back").onclick = () => { progState = { step: "home" }; renderProgress(); };
   view.querySelectorAll("[data-pick]").forEach(c => c.onchange = () => {
@@ -813,12 +864,16 @@ function renderFormPicker(formId) {
     if (c.checked) set.add(c.dataset.pick); else set.delete(c.dataset.pick);
     const y = window.scrollY; renderFormPicker(formId); window.scrollTo(0, y);
   });
+  view.querySelectorAll("[data-detail]").forEach(c => c.onchange = () => {
+    if (c.checked) progState.detail.add(c.dataset.detail); else progState.detail.delete(c.dataset.detail);
+    const y = window.scrollY; renderFormPicker(formId); window.scrollTo(0, y);
+  });
   document.getElementById("make-form").onclick = async e => {
     const btn = e.currentTarget, err = document.getElementById("form-error");
     btn.disabled = true; btn.textContent = "Making your form…"; err.hidden = true;
     try {
       const rows = Object.fromEntries(tables.map(({ t, items, picked }) => [t.key, items.filter(b => picked.has(b.rec.id) && !b.outside)]));
-      const bytes = await fillForm(formId, rows);
+      const bytes = await fillForm(formId, rows, detailRecs);
       const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
       const a = document.createElement("a");
       a.href = url; a.download = `Form${formId}-filled-${today()}.pdf`;
@@ -842,7 +897,7 @@ function loadPdfLib() {
   });
 }
 
-async function fillForm(formId, rowsByTable) {
+async function fillForm(formId, rowsByTable, detailRecs = []) {
   const F = R.forms[formId], T = R.formText;
   const { PDFDocument, StandardFonts, rgb } = await loadPdfLib();
   const pdf = await PDFDocument.load(await (await fetch(F.file)).arrayBuffer(), { ignoreEncryption: true });
@@ -854,7 +909,8 @@ async function fillForm(formId, rowsByTable) {
     const text = String(raw).replace(/\s+/g, " ").trim();
     if (!text) return;
     const put = (t, size, lineTop) => page.drawText(t, { x, y: H - lineTop - size * 0.78, size, font, color: rgb(0, 0, 0) });
-    for (let size = T.fontSize; size >= 7; size -= 0.5)
+    const tall = h >= 2 * T.fontSize * 1.15 + 2;   // room for 2+ lines at full size: wrap before shrinking
+    for (let size = T.fontSize; size >= (tall ? T.fontSize : 7); size -= 0.5)
       if (font.widthOfTextAtSize(text, size) <= w) return put(text, size, top + (h - size) / 2);
     const lines = (size, n) => {
       const words = text.split(" "), out = [""];
@@ -867,7 +923,7 @@ async function fillForm(formId, rowsByTable) {
       return out;
     };
     const maxLines = Math.max(1, Math.floor(h / (T.minFontSize * 1.15)));
-    for (let size = 7.5; size >= T.minFontSize; size -= 0.5) {
+    for (let size = tall ? T.fontSize : 7.5; size >= T.minFontSize; size -= 0.5) {
       const n = Math.min(maxLines, Math.floor((h - 2) / (size * 1.15)));
       const ls = n > 1 && lines(size, n);
       if (ls) { const start = top + (h - ls.length * size * 1.15) / 2; ls.forEach((l, i) => put(l, size, start + i * size * 1.15)); return; }
@@ -910,6 +966,15 @@ async function fillForm(formId, rowsByTable) {
       const [fy, fm] = b.first.split("-"), [ly, lm] = b.last.split("-"), D = S.dates;
       [[fm, D.fromMonth], [fy, D.fromYear], [lm, D.toMonth], [ly, D.toYear]].forEach(([v, d]) => draw(page, v, d.x, d.top, d.w, 12));
     }
+  }
+  if (F.details) {
+    const D = F.details;
+    detailRecs.slice(0, D.count).forEach((rec, i) => {
+      const page = pages[D.pages[i]], x = D.x[i], d = cocDetail(rec), rw = D.rows;
+      const put = (v, [top, h]) => draw(page, v, x, top, D.w, h);
+      ["clientCode", "birth", "site", "tasks", "newborn", "pp1", "pp2"].forEach(k => put(d[k], rw[k]));
+      d.prenatals.forEach((v, j) => put(v, rw.prenatals[j]));
+    });
   }
   if (F.preceptorList) {
     const L = F.preceptorList, page = pages[L.page], ps = loadPreceptors();

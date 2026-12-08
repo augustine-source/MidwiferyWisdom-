@@ -490,6 +490,29 @@ const PEP_RULES = {
       preceptorList: { page: 2, rows: 10, firstRowTop: 268.1, rowHeight: 47.2, x: 58, w: 406 },
       perPreceptorPage: 3
       // Her signature on 113a and the instructions page are left as they are.
+    },
+    "200": {
+      title: "Form 200", name: "Continuity of Care", version: "June 2025",
+      file: "forms/narm-form200-2025-06.pdf",
+      // Page 1: her 5 COC births. Visits counted are the ones she did as Primary for that client
+      // (prenatals before the birth; newborn exam and postpartums on or after it).
+      tables: [
+        { key: "births", label: "Continuity of Care births (page 1)", from: "p3-coc", page: 0, rows: 5, noTransports: true,
+          firstRowTop: 330.7, rowHeight: 16.3,
+          columns: { clientCode: { x: 92, w: 52 }, visits: { x: 149, w: 41 }, first: { x: 195, w: 50 },
+                     last: { x: 250, w: 51 }, site: { x: 306, w: 32 }, date: { x: 343, w: 42 },
+                     newborn: { x: 390, w: 45 }, pp: { x: 440, w: 36 } } }
+      ],
+      preceptorList: { page: 0, rows: 3, firstRowTop: 515, rowHeight: 41.1, x: 80, w: 260 },
+      // Pages 2 and 3: the chart details of 2 of those births. Page 3 sits 18pt further right than page 2.
+      // Arrival and departure times are left blank (Tiney, Dec 8 2026: they're in the chart, simple to fill in).
+      details: {
+        label: "Detail pages (pages 2 and 3)", count: 2, pages: [1, 2], x: [165, 183], w: 274,
+        rows: { clientCode: [170.6, 22.5],
+                prenatals: [[193.1, 31.4], [224.5, 31.4], [255.9, 31.3], [287.2, 31.4], [318.6, 31.3]],
+                birth: [412.7, 22.5], site: [435.2, 22.5], tasks: [457.7, 73.3],
+                newborn: [593.7, 31.4], pp1: [625.1, 22.5], pp2: [647.6, 22.5] }
+      }
     }
   },
   formText: { fontSize: 9, minFontSize: 5.5 },
