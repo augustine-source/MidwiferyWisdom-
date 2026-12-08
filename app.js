@@ -703,6 +703,7 @@ function renderProgress() {
   html += `<details class="domain" data-group="${allForms}" ${phasesOpen.has(allForms) ? "open" : ""}><summary>${allForms}</summary>
     <p class="muted">Blank forms to print. The forms the app fills in are inside each phase above.</p>
     <ul class="plain">${R.blankForms.map(f => `<li><a href="${esc(f.file)}" target="_blank" rel="noopener">${esc(f.title)}: ${esc(f.name)} ›</a></li>`).join("")}</ul>
+    <button class="ghost" data-f201-ref style="width:100%;margin-top:12px">Print my dates on Form 201 (reference copy) ›</button>
     <button class="primary" id="print-all" style="width:100%;margin-top:12px">Print every form (one PDF)</button>
     <p class="error" id="print-all-error" hidden></p>
     <p class="muted">Every NARM form in one file: ${R.printAllOrder.map(id => (R.forms[id] || R.blankForms.find(f => f.id === id)).title.replace("Form ", "")).join(", ")}. The forms the app fills in use what you picked on each form's screen (or the first ones in date order if you haven't picked).</p>
@@ -715,6 +716,7 @@ function renderProgress() {
   wireF201(document.getElementById("f201"));
   document.getElementById("f201-review").onclick = () => { progState = { step: "review" }; renderProgress(); window.scrollTo(0, 0); };
   view.querySelectorAll("[data-form]").forEach(b => b.onclick = () => { progState = { step: "form", formId: b.dataset.form }; renderProgress(); window.scrollTo(0, 0); });
+  view.querySelectorAll("[data-f201-ref]").forEach(b => b.onclick = f201ReferenceConfirm);
   document.getElementById("print-all").onclick = async e => {
     const btn = e.currentTarget, err = document.getElementById("print-all-error");
     btn.disabled = true; btn.textContent = "Making your forms…"; err.hidden = true;
@@ -722,6 +724,55 @@ function renderProgress() {
     catch (ex) { err.textContent = "Sorry, the forms couldn't be made. Please try again."; err.hidden = false; }
     btn.disabled = false; btn.textContent = "Print every form (one PDF)";
   };
+}
+
+// Form 201 reference copy: NARM's rule first, then her dates on a stamped copy plus a clean blank Form 201.
+function f201ReferenceConfirm() {
+  const C = R.form201Reference;
+  const box = document.createElement("div");
+  box.className = "popup";
+  box.innerHTML = `<div class="card stack" role="dialog" aria-modal="true"><h2>Before you print</h2><p>${esc(C.warning)}</p>
+    <p class="error" hidden></p>
+    <button class="primary" type="button" data-ok>I understand, print the reference copy</button>
+    <button class="ghost" type="button" data-cancel style="width:100%">Cancel</button></div>`;
+  document.body.appendChild(box);
+  box.querySelector("[data-cancel]").onclick = () => box.remove();
+  box.querySelector("[data-ok]").onclick = async e => {
+    const btn = e.currentTarget, err = box.querySelector(".error");
+    btn.disabled = true; btn.textContent = "Making your reference copy…";
+    try { downloadPdf(await f201ReferencePdf(), `Form201-REFERENCE-COPY-${today()}.pdf`); box.remove(); }
+    catch (ex) { err.textContent = "Sorry, it couldn't be made. Please try again."; err.hidden = false; btn.disabled = false; btn.textContent = "I understand, print the reference copy"; }
+  };
+}
+async function f201ReferencePdf() {
+  const C = R.form201Reference;
+  const { PDFDocument, StandardFonts, rgb, degrees } = await loadPdfLib();
+  const blank = await (await fetch(C.file)).arrayBuffer();
+  const pos = await (await fetch(C.positions)).json();
+  const pdf = await PDFDocument.load(blank, { ignoreEncryption: true });
+  const font = await pdf.embedFont(StandardFonts.Helvetica), bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+  const pages = pdf.getPages();
+  const data = loadF201();
+  for (const [id, d] of Object.entries(data)) {
+    const at = pos[id]; if (!at) continue;
+    const [pi, top, bottom, kx] = at, page = pages[pi], H = page.getHeight();
+    [["k", kx], ["s", kx + C.skillOffset]].forEach(([c, x]) => {
+      if (d[c]) page.drawText(usDate(d[c]), { x: x + 4, y: H - (top + bottom) / 2 - C.dateSize * 0.35, size: C.dateSize, font, color: rgb(0, 0, 0) });
+    });
+  }
+  const red = rgb(0.75, 0.1, 0.1);
+  for (const page of pages) {
+    const { width: W, height: H } = page.getSize();
+    const top = `${C.stamp}. ${C.stampNote}`;
+    let size = 9; while (size > 6 && bold.widthOfTextAtSize(top, size) > W - 40) size -= 0.5;
+    page.drawText(top, { x: (W - bold.widthOfTextAtSize(top, size)) / 2, y: H - 18, size, font: bold, color: red });
+    const big = 34, wBig = bold.widthOfTextAtSize(C.stamp, big);
+    page.drawText(C.stamp, { x: W / 2 - wBig / 2 * Math.SQRT1_2, y: H / 2 - wBig / 2 * Math.SQRT1_2, size: big, font: bold, color: red, opacity: 0.18, rotate: degrees(45) });
+  }
+  // A clean blank Form 201 after the reference copy, for the preceptor to date and initial by hand.
+  const clean = await PDFDocument.load(blank, { ignoreEncryption: true });
+  (await pdf.copyPages(clean, clean.getPageIndices())).forEach(pg => pdf.addPage(pg));
+  return pdf.save();
 }
 
 // Every NARM form in one PDF: filled forms with her picks, then the blank ones.
@@ -1431,6 +1482,7 @@ function f201CardHtml() {
   return `<div class="card" id="f201"><h2>Form 201 skills</h2>
     <p class="muted">Your own dates. Your preceptor still initials and dates the paper Form 201. ${esc(R.form201.simNote)}</p>
     <button class="ghost" id="f201-review" style="width:100%;margin-bottom:8px">Go over with a preceptor ›</button>
+    <button class="ghost" data-f201-ref style="width:100%;margin-bottom:8px">Print my dates on Form 201 (reference copy) ›</button>
     ${F201.roots.map(n => f201NodeHtml(n, data)).join("")}</div>`;
 }
 // Fills a drop-down only when it is opened (645 items would be slow to draw all at once).

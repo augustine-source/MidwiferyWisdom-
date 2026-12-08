@@ -528,6 +528,17 @@ const PEP_RULES = {
   // Form 700 is how a midwife registers with NARM as a preceptor. Linked on the Add preceptor screen and on her
   // page in Me while her registration isn't confirmed (Tiney, Dec 8 2026). Not part of "Print every form".
   preceptorRegistrationForm: { id: "700", title: "Form 700", name: "NARM's preceptor registration form", file: "forms/narm-form700.pdf" },
+  // Form 201 reference copy (Tiney, Dec 8 2026). NARM: "Students should not fill in or pre-populate these dates.
+  // Preceptors are required to individually complete all initials and dates." So her dates are printed only on a copy
+  // stamped on every page as not for submission, followed by a clean blank Form 201 for the preceptor to fill in by hand.
+  // positions: for each dateable item, [page index, box top, box bottom, Knowledge column x] (Skill column is 102pt right).
+  form201Reference: {
+    file: "forms/narm-form201-2025-06.pdf", positions: "forms/narm-form201-2025-06.positions.json",
+    skillOffset: 102, dateSize: 8,
+    stamp: "REFERENCE COPY — NOT FOR SUBMISSION",
+    stampNote: "Your preceptor must date and initial a blank Form 201 by hand.",
+    warning: "NARM's Form 201 instructions say: “Students should not fill in or pre-populate these dates. Preceptors are required to individually complete all initials and dates.” This printout shows where each of your dates goes, as a guide for you and your preceptor. Every page is stamped “Reference copy — not for submission.” A clean blank Form 201 is included at the end for your preceptor to date and initial by hand. Never send the reference copy to NARM."
+  },
   // "Print every form": one PDF, in this order (filled forms use her picks on each form's screen).
   printAllOrder: ["102", "110", "111", "112", "113", "200", "201", "202", "205a", "205b"],
   formText: { fontSize: 9, minFontSize: 5.5 },
