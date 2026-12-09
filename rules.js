@@ -365,6 +365,9 @@ const PEP_RULES = {
     label: "Phase 4 (Primary) additional births",
     target: 5,
     afterRequirement: "p3-births",   // Primary births beyond the 20 count here
+    // Credentialing on, Apprenticing off: every Primary birth she logs counts as Phase 4 and goes on Form 113,
+    // so a student who submitted Phases 1–3 before finding the app can print just Phase 4 (Tiney, Dec 9 2026).
+    onlyMode: { role: "primary", dropPrefix: /^Not counted yet: /, note: "Counted as a Phase 4 birth because Apprenticing is off. Turn Apprenticing on in Me to count your births phase by phase." },
     dueMonthsAfterExam: 6,
     extensionMonths: 6
   },

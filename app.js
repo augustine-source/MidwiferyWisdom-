@@ -109,7 +109,7 @@ function engineOptions() {
   const s = loadSettings();
   // Only preceptors the student confirmed as registered carry a registration date into the checks
   const preceptors = loadPreceptors().map(p => ({ id: p.id, registeredSince: p.verifiedRegistered ? p.registeredSince : null }));
-  return { plannedSubmissionDate: s.plannedSubmissionDate || undefined, preceptors };
+  return { plannedSubmissionDate: s.plannedSubmissionDate || undefined, preceptors, phase4Only: primaryOnlyLog() };
 }
 
 // ---------- Helpers ----------
@@ -815,7 +815,9 @@ function renderProgress() {
   if (shows("reading")) html += readingProgressHtml();
   if (!births && !narmForms && !shows("myPath") && !shows("reading")) html += `<div class="card"><p>Nothing to track yet for the life cycles you've chosen.</p><p class="muted">You can change your life cycles anytime in Me.</p></div>`;
   if (births || narmForms) html += `<div class="card" id="phases"><h2>Clinical experience</h2>`;
-  if (births) for (const g of PROGRESS_GROUPS) {
+  // Credentialing without Apprenticing sees only Phase 4, with its Form 113 button (Tiney, Dec 9 2026).
+  const groups = births ? PROGRESS_GROUPS : primaryOnlyLog() ? PROGRESS_GROUPS.filter(g => g.form === "113") : [];
+  for (const g of groups) {
     // The clinical span counts as one more item to complete: done when it sits within NARM's 2 to 10 years
     const spanOk = g.span && s.span.earliest && s.span.years >= R.clinicalSpan.minYears && s.span.years <= R.clinicalSpan.maxYears;
     const doneN = g.ids.filter(([id]) => (s.progress[id] || 0) >= reqs[id].target).length + (spanOk ? 1 : 0);
@@ -1149,8 +1151,10 @@ function pickerLine(formId, t, rec) {
 function formPicks(formId) {
   const F = R.forms[formId], saved = (loadSettings().formPicks || {})[formId] || {};
   const tables = F.tables.map(t => {
-    let items = formCandidates(t.from, t.exclude);
-    if (t.after) items = items.filter(b => !b.outside).slice(t.after);   // e.g. Phase 4: Primary births after the first 20
+    // Phase 4 only (Credentialing without Apprenticing): Form 113 takes every Phase 4 birth, not those after the first 20.
+    const p4only = t.after && primaryOnlyLog();
+    let items = formCandidates(p4only ? R.phase4.id : t.from, t.exclude);
+    if (t.after && !p4only) items = items.filter(b => !b.outside).slice(t.after);   // e.g. Phase 4: Primary births after the first 20
     const ok = items.filter(b => !b.outside).map(b => b.rec.id);
     const picked = new Set(saved[t.key] ? saved[t.key].filter(id => ok.includes(id)).slice(0, t.rows) : ok.slice(0, t.rows));
     return { t, items, picked };

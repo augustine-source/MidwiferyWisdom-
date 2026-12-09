@@ -55,6 +55,7 @@
   // ---------- The main check: all logs together ----------
   // options.plannedSubmissionDate: planned Phase 3 submission (defaults to today)
   // options.preceptors: [{ id, registeredSince }]  (registeredSince = date she became a NARM Registered Preceptor)
+  // options.phase4Only: Credentialing without Apprenticing: every Primary birth counts as Phase 4 (rules.js → phase4.onlyMode)
   function summarize(list, options = {}) {
     const submission = options.plannedSubmissionDate || todayStr();
     const preceptors = Object.fromEntries((options.preceptors || []).map(p => [p.id, p]));
@@ -156,9 +157,23 @@
       results.set(original, out);
     }
 
+    // Phase 4 only: each Primary birth without a blocker counts toward Phase 4 alone; warnings stay (Tiney, Dec 9 2026).
+    const phase4Births = new Set();
+    if (options.phase4Only) {
+      for (const out of results.values()) {
+        if (out.kind !== "birth" || out.effectiveRole !== R.phase4.onlyMode.role || out.blockers.length) continue;
+        out.counts = [{ req: reqById[R.phase4.id], note: "" }];
+        out.notes.push(R.phase4.onlyMode.note);
+        // The order warnings still show, without "Not counted yet", since the birth does count for Phase 4
+        out.warnings = out.warnings.map(w => { const t = w.replace(R.phase4.onlyMode.dropPrefix, ""); return t.charAt(0).toUpperCase() + t.slice(1); });
+        if (!counted.includes(out)) counted.push(out);
+        phase4Births.add(out);
+      }
+    }
+
     // 8. Births that need several logs: Continuity of Care and prenatal-before-labor
     const coc = R.continuityOfCare, pbl = R.prenatalBeforeLabor;
-    const primaryBirths = counted.filter(c => c.kind === "birth" && c.effectiveRole === coc.role);
+    const primaryBirths = counted.filter(c => c.kind === "birth" && c.effectiveRole === coc.role && !phase4Births.has(c));
     const sameClient = (code, kind) => counted.filter(c => c.clientCode === code && c.kind === kind && c.effectiveRole === coc.role);
     let cocCount = 0;
     const withPrenatal = [];
@@ -184,7 +199,7 @@
     withPrenatal.forEach(b => b.counts.push({ req: reqById[pbl.id], note: "" }));
     // Phase 4: Primary births beyond the 20 for Phase 3
     const p3 = reqById[R.phase4.afterRequirement];
-    progress[R.phase4.id] = Math.max(0, progress[p3.id] - p3.target);
+    progress[R.phase4.id] = options.phase4Only ? phase4Births.size : Math.max(0, progress[p3.id] - p3.target);
 
     return { results, progress, requirements: ALL_REQUIREMENTS, span: clinicalSpan(list, options) };
   }
