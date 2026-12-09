@@ -497,7 +497,7 @@ function renderLog() {
   const list = loadLogs().slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
   const note = logState.note; logState.note = null;
   let html = `<h1>Log</h1>${note ? block("yes", "✓ Form 201", note) : ""}<button class="primary" id="new-log">＋ Log an experience</button>
-    <div class="card" style="margin-top:16px"><h2>Experience logs</h2>`;
+    <div class="card" style="margin-top:16px"><details class="library" data-logcard="logs" ${logCardsOpen.has("logs") ? "open" : ""}><summary>Experience logs <span class="muted">(${list.length})</span></summary>`;
   if (!list.length) html += `<p class="muted">Nothing logged yet.</p>`;
   html += list.map(r => `
     <div class="log-item">
@@ -507,7 +507,7 @@ function renderLog() {
           <button class="link-btn delete-link" data-delete="${esc(r.id)}">Delete</button></div></div>
       <button class="ghost small" data-edit="${esc(r.id)}">Edit</button>
     </div>`).join("");
-  html += `<p class="muted">Saved only on this phone, in this browser.</p></div>`;
+  html += `<p class="muted">Saved only on this phone, in this browser.</p></details></div>`;
   if (shows("reading")) html += readingCardHtml();
   view.innerHTML = html + disclaimer();
   wireReadingCard();
@@ -1683,19 +1683,21 @@ function bookItemHtml(b, read) {
     <label class="book-read"><input type="checkbox" data-book="${esc(b.title)}" ${read[k] ? "checked" : ""}> Read</label></li>`;
 }
 
+const logCardsOpen = new Set();   // Log's drop-downs start closed (Tiney, Dec 9 2026); remembered while the app is open
 // ---------- Exploring reading list on Log: MWC Section 1, a bar toward all 18 (Tiney, Dec 9 2026) ----------
 function readingCardHtml() {
   const list = R.readingLists.mwcBeginning, read = booksRead();
   const starred = new Set(R.readingLists.mwcLibrary.books.filter(b => b.star).map(b => bookKey(b.title)));
   const books = list.books.map(b => ({ ...b, star: starred.has(bookKey(b.title)) })).sort((a, b) => a.title.localeCompare(b.title));
   const have = books.filter(b => read[bookKey(b.title)]).length, total = books.length;
-  return `<div class="card" id="reading-card"><h2>Recommended reading</h2>
+  return `<div class="card" id="reading-card"><details class="library" data-logcard="reading" ${logCardsOpen.has("reading") ? "open" : ""}><summary>Recommended reading <span class="muted">(${have} of ${total} read)</span></summary>
     <p class="muted">Midwifery Wisdom's Beginning Midwifery list. ★ marks a top pick.</p>
     <div class="bar-row${have >= total ? " done" : ""}"><div class="bar-label"><span>Books read</span><span>${have >= total ? `<span class="done-mark">✓</span> ` : ""}${have} of ${total}</span></div>
       <div class="bar"><div style="width:${Math.round(have / total * 100)}%"></div></div></div>
-    <ul class="plain books">${books.map(b => bookItemHtml(b, read)).join("")}</ul></div>`;
+    <ul class="plain books">${books.map(b => bookItemHtml(b, read)).join("")}</ul></details></div>`;
 }
 function wireReadingCard() {
+  view.querySelectorAll("details[data-logcard]").forEach(d => d.ontoggle = () => { if (d.open) logCardsOpen.add(d.dataset.logcard); else logCardsOpen.delete(d.dataset.logcard); });
   const card = document.getElementById("reading-card"); if (!card) return;
   card.addEventListener("change", e => {
     const box = e.target.closest("input[data-book]"); if (!box) return;
