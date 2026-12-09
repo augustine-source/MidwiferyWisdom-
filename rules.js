@@ -382,6 +382,20 @@ const PEP_RULES = {
       { id: "letter", label: "Letter of Completion of PEP Phases 1–3 received" }
     ]
   },
+  // Credentialing → Testing: NARM's Step 2 "Written Examination" (Application, June 2025, page 13) plus the Intent Form
+  // and scheduling from page 7 (Tiney, Dec 9 2026).
+  testing: {
+    title: "Testing",
+    source: "NARM Certification Application, June 2025, pages 7 and 13",
+    steps: [
+      { id: "intentForm", label: "Intent Form received in Certemy", dateNote: "You have one year from this date to schedule the exam (one 6-month extension can be requested)." },
+      { id: "testFee", label: "Required forms submitted and test fee paid in Certemy" },
+      { id: "letterSent", label: "Letter of Completion of PEP sent to NARM" },
+      { id: "scheduled", label: "Exam scheduled", parts: [ { id: "examDate", label: "My exam date", future: true } ], doneWhen: ["examDate"] },
+      { id: "taken", label: "Exam taken" },
+      { id: "passed", label: "Passed the NARM Exam" }
+    ]
+  },
   phase4: {
     id: "p4-births",
     label: "Phase 4 (Primary) additional births",
