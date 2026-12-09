@@ -264,7 +264,7 @@ Education, Bedside Tools and other tools are filtered by the life cycles a user 
 - **Log:** one big button; a few taps to record an experience.
 - **Progress:** each phase as a fill-up view; what's missing and what's expiring.
 - **Learn:** study tied to what's been logged and where she's weak; also Bedside Tools.
-- **Me:** preceptors, certifications, documents, deadlines, settings.
+- **Me:** preceptors, certifications, documents, deadlines, settings. The "Documents, deadlines and settings will live here too" note on Me shows only for Credentialing (Tiney, Dec 9 2026).
 Every new feature must plug into one of these five. Do not add new top-level navigation.
 
 ### Phase map

@@ -232,6 +232,7 @@ const SHOWS = {
   myPath: ["exploring"],
   birthWork: ["exploring"],
   schools: ["exploring"],                                     // "School comparisons" worksheet (Log)                                   // doula and childbirth education trainings (Me)
+  docsNote: ["credentialing"],                                // "Documents, deadlines and settings" note on Me (Tiney, Dec 9 2026)
   reading: ["exploring", "apprenticing", "credentialing", "practicing"]   // reading log (Log) and reading lists (Progress)
 };
 function lifeCycles() { return loadSettings().lifeCycles || []; }
@@ -1919,7 +1920,8 @@ function renderMe() {
   if (shows("application")) html += applicationCardHtml();
   html += `<div class="card" id="my-cycles"><h2>My midwifery life cycle</h2><div id="cycle-picker">${cyclePickerHtml(lifeCycles())}</div>
     <p class="error" id="cycle-error" hidden>Keep at least one ticked.</p></div>
-    <div class="card"><p class="muted">Documents, deadlines and settings will live here too.</p></div>`;
+`;
+  if (shows("docsNote")) html += `<div class="card"><p class="muted">Documents, deadlines and settings will live here too.</p></div>`;
   html += backupCardHtml();
   view.innerHTML = html + disclaimer();
   wireBackupCard();
