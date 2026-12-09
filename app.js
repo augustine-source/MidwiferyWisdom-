@@ -1519,9 +1519,55 @@ function wireF201(root) {
   });
 }
 
-// ---------- LEARN and ME (coming next) ----------
+// ---------- Reading: one "Read" mark per book, shared by every list it appears on ----------
+// Key = the full title, lowercased, letters and numbers only, so the same book matches across lists.
+function bookKey(title) { return String(title).toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, ""); }
+function booksRead() { return loadSettings().booksRead || {}; }
+function setBookRead(title, read) {
+  const s = loadSettings(); s.booksRead = s.booksRead || {};
+  if (read) s.booksRead[bookKey(title)] = true; else delete s.booksRead[bookKey(title)];
+  saveSettings(s);
+}
+function bookItemHtml(b, read) {
+  const k = bookKey(b.title);
+  return `<li class="book" data-search="${esc((b.title + " " + b.authors).toLowerCase())}">
+    <div class="book-text"><strong>${esc(b.title)}</strong>${b.star ? ` <span class="star" title="Top pick">★</span>` : ""}
+      <div class="muted">${esc(b.authors)}${b.edition ? ` · ${esc(b.edition)}` : ""}</div></div>
+    <label class="book-read"><input type="checkbox" data-book="${esc(b.title)}" ${read[k] ? "checked" : ""}> Read</label></li>`;
+}
+
+// ---------- LEARN ----------
 function renderLearn() {
-  view.innerHTML = `<h1>Learn</h1><div class="card"><p>Study tied to what you log, and Bedside Tools, will live here.</p></div>` + disclaimer();
+  const lib = R.readingLists.mwcLibrary, read = booksRead();
+  const byTitle = (a, b) => a.title.localeCompare(b.title);
+  const topics = [...new Set(lib.books.map(b => b.topic))].sort((a, b) => a.localeCompare(b));
+  view.innerHTML = `<h1>Learn</h1>
+    <div class="card" id="lib-card"><h2>${esc(lib.title)}</h2>
+      <p class="muted">${lib.books.length} books in ${topics.length} topics. ★ marks a top pick from Midwifery Wisdom.</p>
+      <input type="search" id="lib-search" placeholder="Search by title or author" aria-label="Search the library">
+      <div id="lib-topics">${topics.map(t => {
+        const books = lib.books.filter(b => b.topic === t).sort(byTitle);
+        return `<details class="domain"><summary>${esc(t)} <span class="muted">(${books.length})</span></summary>
+          <ul class="plain books">${books.map(b => bookItemHtml(b, read)).join("")}</ul></details>`;
+      }).join("")}</div>
+      <ul class="plain books" id="lib-results" hidden>${[...lib.books].sort(byTitle).map(b => bookItemHtml(b, read)).join("")}</ul>
+      <p class="muted" id="lib-none" hidden>No books match.</p>
+    </div>
+    <div class="card"><p>Study tied to what you log, and Bedside Tools, will live here.</p></div>` + disclaimer();
+  const search = view.querySelector("#lib-search"), results = view.querySelector("#lib-results");
+  search.addEventListener("input", () => {
+    const q = search.value.trim().toLowerCase();
+    view.querySelector("#lib-topics").hidden = !!q;
+    results.hidden = !q;
+    let shown = 0;
+    results.querySelectorAll(".book").forEach(li => { const on = !!q && li.dataset.search.includes(q); li.hidden = !on; if (on) shown++; });
+    view.querySelector("#lib-none").hidden = !q || shown > 0;
+  });
+  view.querySelector("#lib-card").addEventListener("change", e => {
+    const box = e.target.closest("input[data-book]"); if (!box) return;
+    setBookRead(box.dataset.book, box.checked);
+    view.querySelectorAll("input[data-book]").forEach(other => { if (other.dataset.book === box.dataset.book) other.checked = box.checked; });
+  });
 }
 function renderMe() {
   if (meState.step === "preceptor") return renderPreceptorPage(meState.preceptorId);
