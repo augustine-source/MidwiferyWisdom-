@@ -195,16 +195,18 @@ Universal adoption by US midwives (and eventually beyond). Anyone, at any point 
 3. Founders (birth centers and practices; some founders are not midwives)
 
 ### Life cycles (independent and concurrent)
-Exploring · Apprenticing · Applying · Testing · Credentialing · Practicing · Precepting · Founding
+Exploring · Apprenticing · Credentialing · Practicing · Precepting · Founding
 
-Credentialing covers: Phase 4 completion, CPM issued by NARM, and state licensure only where a state has it.
+**Six, not eight (Tiney, Dec 9 2026):** Applying, Testing and Credentialing are combined into one life cycle, **Credentialing**: "I'm applying & testing for my CPM and/or state license." They are steps in one process, each lasts about 3 months at most, and they are deeply connected; one life cycle also simplifies the wireframe and includes UK midwives or CNMs who are only credentialing. The Applying and Testing notes below are now parts of Credentialing.
+
+Credentialing covers: the NARM application, the NARM exam, Phase 4 completion, CPM issued by NARM, and state licensure only where a state has it.
 
 - Each life cycle is **independent**. A user can be in any combination at the same time, and can enter at any one of them.
 - They are NOT a required sequence. Do not build anything that assumes a user passed through earlier life cycles.
 - Examples the data model must support:
   - A student who is Apprenticing and also Practicing (with her own clients, where state law doesn't prevent it).
   - A student who is Apprenticing and also Founding a birth center.
-  - A user who starts in Testing and never back-enters any clinical data.
+  - A user who starts in Credentialing (e.g. at the exam) and never back-enters any clinical data.
   - A practicing midwife who never precepts.
   - A founder who is not a midwife at all (Founding only).
 - Constraint: a student cannot be Precepting (NARM Registered Preceptors must hold a credential and meet experience requirements).
@@ -222,9 +224,9 @@ Education, Bedside Tools and other tools are filtered by the life cycles a user 
   - **Skeleton first (Tiney, Dec 9 2026):** Exploring starts with three choices, in any order, each showing her a written result: (1) where she wants to practice (community, hospital, both), (2) her state's laws (state picker + link to MWC's map), (3) how she learns best (ticks → paths that may fit: PEP apprenticeship, MEAC school, nursing to CNM, graduate midwifery to CM, naturopathic midwife). Approved wording: docs/exploring-copy.md. They live in **Progress**, in a "My path" section, each showing her result once she's done it (Tiney, Dec 9 2026).
   - Still to decide: which of these sit in Log, Progress and Me.
 - **Apprenticing.** Log: births, prenatals, newborn exams, postpartums by role; skills practiced. Progress: Phase 1–3 counts, sequencing, COC, expiring primaries, clinical span. Learn: study linked to logs, skills guides, student-level Bedside Tools. Me: preceptors, client codes, CPR/NRP cards.
-- **Applying.** Planned Phase 3 submission date lives here (moved off Progress by Tiney, Dec 8 2026; until built, "within 3 years" counts from today). Log: forms completed, signatures obtained, submissions, corrections received. Progress: packet checklist per phase; correction and reactivation deadlines. Learn: completing each form, audit prep. Me: document vault (ID, certification cards, cultural awareness certificate).
-- **Testing.** Log: exam date, practice exam scores, study sessions. Progress: scheduling deadline, countdown, readiness by domain, retake window. Learn: exam content outline, practice questions, test-taking strategy. Me: exam dates and attempts.
-- **Credentialing.** Log: Phase 4 births. Progress: Phase 4 count and 6-month deadline, CPM issuance checklist, state licensure steps where they apply. Learn: state licensure guide, what changes once credentialed. Me: credential number and dates, license if any.
+- **Credentialing: applying part (was Applying).** Planned Phase 3 submission date lives here (moved off Progress by Tiney, Dec 8 2026; until built, "within 3 years" counts from today). Log: forms completed, signatures obtained, submissions, corrections received. Progress: packet checklist per phase; correction and reactivation deadlines. Learn: completing each form, audit prep. Me: document vault (ID, certification cards, cultural awareness certificate).
+- **Credentialing: exam part (was Testing).** Log: exam date, practice exam scores, study sessions. Progress: scheduling deadline, countdown, readiness by domain, retake window. Learn: exam content outline, practice questions, test-taking strategy. Me: exam dates and attempts.
+- **Credentialing: Phase 4, CPM and license part.** Log: Phase 4 births. Progress: Phase 4 count and 6-month deadline, CPM issuance checklist, state licensure steps where they apply. Learn: state licensure guide, what changes once credentialed. Me: credential number and dates, license if any.
 - **Practicing.** Log: **due date tracker (one of the most useful functions): due date and current gestational age for every client in her practice, by client code only, no names**; births attended (counts), CEUs, peer review hours. Progress: recertification (30 contact hours in 3 years, 5 peer review hours, CPR/NRP expiry); progress toward preceptor eligibility. Learn: full Bedside Tools, clinical updates, CEU content. Me: credentials, licenses, renewal dates.
 - **Precepting.** Log: students supervised, quarterly evaluations. Progress: NARM preceptor registration renewal; each student's progress (with the student's permission). Learn: NARM preceptor rules, teaching and evaluation skills. Me: registration status, current students, work agreements.
 - **Founding.** Log: business milestones (entity, licenses, accreditation steps), staff. Progress: founding roadmap. Learn: business fundamentals, birth center regulations by state. Me: business profile, license and staff credential renewal dates.
@@ -236,14 +238,15 @@ Education, Bedside Tools and other tools are filtered by the life cycles a user 
 - Log's big button only offers entry types for life cycles she has on (a non-midwife founder never sees "log a birth").
 - Each life cycle has its own color and icon, used consistently on every screen.
 - Me holds the switches to turn life cycles on or off anytime. Precepting is unavailable while Apprenticing is on.
+- **Welcome screen life cycle question (draft, Dec 9 2026; Tiney approved the combined Credentialing line):** "Where are you in your midwifery journey? Tick all that apply. You can change these anytime in Me." All six shown; "Coming soon" on Practicing, Precepting and Founding (Tiney: show all with Coming soon). Credentialing has no "Coming soon" because its application pieces are built (Tiney). Precepting greyed out while Apprenticing is ticked: "Not available while you're Apprenticing."
 - **Choosing life cycles (Tiney, Dec 9 2026):** the welcome screen asks which life cycles she's in. Students who already passed the welcome screen are asked once. Built before "My path" (Exploring) so it only shows for students who turn Exploring on.
 - **What shows for which life cycle (Tiney, Dec 9 2026).** Each piece of the app shows only when one of its life cycles is on:
   - Logging births, prenatals, newborn exams, postpartums: Apprenticing.
   - Progress phase counts, Form 201 skills, the forms the app fills in: Apprenticing.
   - Preceptors and quarterly evaluations (Me): Apprenticing.
-  - CPR, NRP and all trainings (Me): Apprenticing, Applying, Testing and Practicing.
-  - My NARM application uploads (Me): Applying.
-  - "All NARM forms" printing (Progress): Apprenticing and Applying.
+  - CPR, NRP and all trainings (Me): Apprenticing, Credentialing and Practicing.
+  - My NARM application uploads (Me): Credentialing.
+  - "All NARM forms" printing (Progress): Apprenticing and Credentialing.
   - Learn (the library): everyone.
   - With only Exploring on, she sees "My path" (Progress) and Learn.
   - Doula training logged while Exploring shows in "My path", and also in Trainings once a life cycle that shows Trainings is on (Tiney, Dec 9 2026).
@@ -272,7 +275,7 @@ Every new feature must plug into one of these five. Do not add new top-level nav
      - **Quarterly evaluation reminder, built Dec 8 2026 (Tiney):** each preceptor's evaluation is due 3 months after she added that preceptor, then 3 months after each meeting. A Home card ("Time for your quarterly evaluation with [name]") links to the Form 201 "Go over with a preceptor" view for that preceptor and stays until she taps "We met". "We met" on Home and "We went over these today" on Progress both count as the meeting (settings.f201Meetings) and restart the 3 months. After either, the app offers her private quarterly check-in (combined, Tiney); the separate "check-in due" note on the preceptor page was removed. Each preceptor's page in Me shows the next due date and a link to print NARM's blank Quarterly Evaluation form (forms/narm-quarterly-evaluation-2021.pdf, from the 2021 Registered Preceptor Handbook).
      - One-tap export of the full record.
      - Guide to NARM's complaint process, including the 2-year deadline after the agreement ends. Source: https://narm.org/wp-content/uploads/2026/01/Preceptor-student-Accountability-Policy-Updated-12626.pdf
-2. **Applying:** accounts and sync; form generation (typed text overlaid onto NARM's non-fillable PDFs); per-preceptor signing checklist; signed page capture with count checks; application packet checklist for Certemy; post-submission deadline tracker; certification tracker (CPR/NRP expiry, cultural awareness within 3 years).
+2. **Credentialing (applying part):** accounts and sync; form generation (typed text overlaid onto NARM's non-fillable PDFs); per-preceptor signing checklist; signed page capture with count checks; application packet checklist for Certemy; post-submission deadline tracker; certification tracker (CPR/NRP expiry, cultural awareness within 3 years).
 3. **Learning layers:** study prompts triggered by logged experiences; skills map mirroring Form 201; practice exams with results by domain; readiness view; daily question and flashcards; practice documents builder.
 4. **Preceptor mode (Precepting life cycle):** invite-only; preceptor claims her profile (verified by email + credential number); shared client codes across her students; quarterly evaluation and work agreement templates; attended-versus-initialed view (NARM's quarterly evaluation compares clinicals attended with clinicals initialed on NARM forms).
    - **Shared preceptor ratings** (built on the private journal):
