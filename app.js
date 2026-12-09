@@ -213,12 +213,73 @@ const KINDS = {
   }
 };
 
+// ---------- Life cycles (Tiney, Dec 9 2026): six, independent, chosen on the welcome screen and in Me ----------
+// settings.lifeCycles = ["exploring", "apprenticing", ...]. Each part of the app shows only when one of its life cycles is on.
+const LIFE_CYCLES = [
+  { id: "exploring", name: "Exploring", line: "I'm learning about midwifery and choosing a path." },
+  { id: "apprenticing", name: "Apprenticing", line: "I'm a student logging births with a preceptor." },
+  { id: "credentialing", name: "Credentialing", line: "I'm applying and testing for my CPM and/or state license." },
+  { id: "practicing", name: "Practicing", line: "I'm a midwife with my own clients.", soon: true },
+  { id: "precepting", name: "Precepting", line: "I'm a NARM Registered Preceptor teaching students.", soon: true },
+  { id: "founding", name: "Founding", line: "I'm starting a birth center or practice.", soon: true }
+];
+const SHOWS = {
+  births: ["apprenticing"],                                   // logging, phase counts, Form 201, filled forms
+  preceptors: ["apprenticing"],                               // preceptors and quarterly evaluations
+  trainings: ["apprenticing", "credentialing", "practicing"], // CPR, NRP and all trainings
+  application: ["credentialing"],                             // My NARM application uploads
+  narmForms: ["apprenticing", "credentialing"],               // "All NARM forms" printing
+  myPath: ["exploring"]
+};
+function lifeCycles() { return loadSettings().lifeCycles || []; }
+function shows(part) { const on = lifeCycles(); return SHOWS[part].some(c => on.includes(c)); }
+// Precepting needs Practicing on and Apprenticing off (Tiney, Dec 9 2026).
+function preceptingBlock(picked) {
+  if (picked.includes("apprenticing")) return "Not available while you're Apprenticing.";
+  if (!picked.includes("practicing")) return "Tick Practicing to choose this.";
+  return "";
+}
+function cyclePickerHtml(picked) {
+  const block = preceptingBlock(picked);
+  return `<div class="chips cycles">${LIFE_CYCLES.map(c => {
+    const off = c.id === "precepting" && block;
+    return `<label class="${off ? "disabled" : ""}"><input type="checkbox" name="cycle" value="${c.id}" ${picked.includes(c.id) && !off ? "checked" : ""} ${off ? "disabled" : ""}>
+      <span><strong>${esc(c.name)}</strong>${c.soon ? ` <span class="soon">Coming soon</span>` : ""}<br><span class="muted">${esc(c.line)}</span>
+      ${off ? `<br><span class="muted"><em>${esc(block)}</em></span>` : ""}</span></label>`;
+  }).join("")}</div>`;
+}
+// Redraws the picker as she ticks (so Precepting greys out or opens) and returns a function giving the ticks.
+function wireCyclePicker(holder, onChange) {
+  const picked = () => [...holder.querySelectorAll('input[name="cycle"]:checked')].map(i => i.value);
+  holder.addEventListener("change", () => {
+    const p = picked().filter(id => id !== "precepting" || !preceptingBlock(picked()));
+    holder.innerHTML = cyclePickerHtml(p);
+    if (onChange) onChange(p);
+  });
+  return picked;
+}
+const CYCLE_QUESTION = `<h2>Where are you in your midwifery journey?</h2><p class="muted">Tick all that apply. You can change these anytime in Me.</p>`;
+
+// Asked once of students who passed the welcome screen before life cycles existed.
+function renderCyclesAsk() {
+  view.innerHTML = `<h1 class="brand-title"><img src="logo.png" alt="Midwifery Wisdom Collective logo">Midwifery Wisdom App</h1>
+    <div class="card">${CYCLE_QUESTION}<div id="cycle-picker">${cyclePickerHtml([])}</div>
+    <p class="error" id="cycle-error" hidden>Tick at least one.</p></div>
+    <button class="primary" id="cycles-ok">Save</button>`;
+  const picked = wireCyclePicker(document.getElementById("cycle-picker"));
+  document.getElementById("cycles-ok").onclick = () => {
+    const p = picked(); if (!p.length) { document.getElementById("cycle-error").hidden = false; return; }
+    const st = loadSettings(); st.lifeCycles = p; saveSettings(st); route();
+  };
+}
+
 // ---------- Navigation ----------
 let logState = { step: "list" };   // list | choose | form | result
 let meState = { step: "home" };    // home | preceptor (detail) | preceptorForm | checkin | required | course
 let nextProgState = null;          // set before going to #progress to open a screen there
 function route() {
   if (!loadSettings().welcomedOn) return renderWelcome();
+  if (!loadSettings().lifeCycles) return renderCyclesAsk();
   const tab = (location.hash || "#home").slice(1);
   document.querySelectorAll("nav.tabs a").forEach(a => {
     if (a.getAttribute("href") === "#" + tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
@@ -252,9 +313,13 @@ function renderWelcome() {
     <div class="card"><h2>About this app</h2><ul class="plain">
       <li>Not affiliated with or endorsed by NARM.</li>
       <li>A study and tracking companion, not a midwifery education program. It never signs or verifies anything. Your preceptor still signs NARM's forms.</li></ul></div>
+    <div class="card">${CYCLE_QUESTION}<div id="cycle-picker">${cyclePickerHtml([])}</div>
+    <p class="error" id="cycle-error" hidden>Tick at least one.</p></div>
     <button class="primary" id="welcome-ok">I understand, let's start</button>`;
+  const picked = wireCyclePicker(document.getElementById("cycle-picker"));
   document.getElementById("welcome-ok").onclick = () => {
-    const st = loadSettings(); st.welcomedOn = today(); saveSettings(st);
+    const p = picked(); if (!p.length) { const e = document.getElementById("cycle-error"); e.hidden = false; e.scrollIntoView({ block: "center" }); return; }
+    const st = loadSettings(); st.welcomedOn = today(); st.lifeCycles = p; saveSettings(st);
     route();
   };
 }
@@ -317,6 +382,7 @@ function wireQuarterly(rerender) {
 }
 
 function renderHome() {
+  if (!shows("births")) return renderSimpleHome();
   const list = clinicalLogs();
   const s = E.summarize(list, engineOptions());
   const reqs = Object.fromEntries(s.requirements.map(r => [r.id, r]));
@@ -329,7 +395,7 @@ function renderHome() {
     r.checks.forEach(m => attention.push({ date: rec.date, cls: "check", text: m, where }));
   }
   attention.sort((a, b) => b.date.localeCompare(a.date));
-  attention.unshift(...certAttention());
+  if (shows("trainings")) attention.unshift(...certAttention());
   // (Clinical span messages show on Progress, not here: early on every student is "under 2 years".)
 
   // Next step: first unmet requirement in the furthest phase she has logged
@@ -367,6 +433,25 @@ function renderHome() {
   if (card) enableSwipeToHide(card);
 }
 
+// Home for someone not Apprenticing: training reminders (if Trainings shows) and where to go.
+function renderSimpleHome() {
+  const attention = shows("trainings") ? certAttention() : [];
+  const names = LIFE_CYCLES.filter(c => lifeCycles().includes(c.id)).map(c => c.name);
+  let html = `<h1 class="brand-title"><img src="logo.png" alt="Midwifery Wisdom Collective logo">Midwifery Wisdom App</h1>`;
+  const snoozed = (loadSettings().attentionHiddenUntil || 0) > Date.now();
+  if (attention.length && !snoozed) {
+    const [first, ...rest] = attention;
+    html += `<div class="card swipe" id="attention"><h2>Needs your attention</h2>${block(first.cls, first.where, first.text)}
+      ${rest.length ? `<details><summary>${rest.length} more</summary>${rest.map(a => block(a.cls, a.where, a.text)).join("")}</details>` : ""}
+      <p class="muted swipe-hint">‹ Swipe left to hide for 24 hours</p></div>`;
+  }
+  html += `<div class="card stack"><h2>Welcome</h2><p class="muted">You're ${esc(names.join(", "))}.</p>
+    <p>Browse the Midwifery Wisdom Library in Learn.</p><a class="btn primary" href="#learn">Go to Learn</a></div>`;
+  view.innerHTML = html + disclaimer();
+  const card = document.getElementById("attention");
+  if (card) enableSwipeToHide(card);
+}
+
 // Swipe the "Needs your attention" card left to hide it for 24 hours.
 const HIDE_FOR_MS = 24 * 60 * 60 * 1000;
 function enableSwipeToHide(card) {
@@ -399,6 +484,13 @@ function renderLog() {
   if (logState.step === "form") return renderForm(logState.kind, logState.editing);
   if (logState.step === "result") return renderResult();
   if (logState.step === "f201") return renderF201Today();
+  if (!shows("births")) {
+    const kept = loadLogs().length;
+    view.innerHTML = `<h1>Log</h1><div class="card"><p>Nothing to log yet for the life cycles you've chosen.</p>
+      ${kept ? `<p class="muted">Your ${kept} earlier log${kept === 1 ? " is" : "s are"} kept. Turn Apprenticing on in Me to see ${kept === 1 ? "it" : "them"}.</p>` : ""}
+      <p class="muted">You can change your life cycles anytime in Me.</p></div>` + disclaimer();
+    return;
+  }
 
   const list = loadLogs().slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
   const note = logState.note; logState.note = null;
@@ -676,8 +768,12 @@ function renderProgress() {
   const expiring = [...s.results.entries()].filter(([rec, r]) =>
     r.counts.some(c => c.req.id === "p3-recent") && addYears(rec.date, recentReq.withinYears) <= soon).length;
 
-  let html = `<h1>Progress</h1><div class="card" id="phases">`;
-  for (const g of PROGRESS_GROUPS) {
+  const births = shows("births"), narmForms = shows("narmForms");
+  let html = `<h1>Progress</h1>`;
+  if (shows("myPath")) html += `<div class="card"><h2>My path</h2><p class="muted">Coming next: where you want to practice, what's legal in your state, and how you learn best.</p></div>`;
+  if (!births && !narmForms && !shows("myPath")) html += `<div class="card"><p>Nothing to track yet for the life cycles you've chosen.</p><p class="muted">You can change your life cycles anytime in Me.</p></div>`;
+  if (births || narmForms) html += `<div class="card" id="phases">`;
+  if (births) for (const g of PROGRESS_GROUPS) {
     // The clinical span counts as one more item to complete: done when it sits within NARM's 2 to 10 years
     const spanOk = g.span && s.span.earliest && s.span.years >= R.clinicalSpan.minYears && s.span.years <= R.clinicalSpan.maxYears;
     const doneN = g.ids.filter(([id]) => (s.progress[id] || 0) >= reqs[id].target).length + (spanOk ? 1 : 0);
@@ -700,7 +796,7 @@ function renderProgress() {
     html += `</details>`;
   }
   const allForms = "All NARM forms";
-  html += `<details class="domain" data-group="${allForms}" ${phasesOpen.has(allForms) ? "open" : ""}><summary>${allForms}</summary>
+  if (narmForms) html += `<details class="domain" data-group="${allForms}" ${phasesOpen.has(allForms) ? "open" : ""}><summary>${allForms}</summary>
     <p class="muted">Blank forms to print. The forms the app fills in are inside each phase above.</p>
     <ul class="plain">${R.blankForms.map(f => `<li><a href="${esc(f.file)}" target="_blank" rel="noopener">${esc(f.title)}: ${esc(f.name)} ›</a></li>`).join("")}</ul>
     <button class="ghost" data-f201-ref style="width:100%;margin-top:12px">Print my dates on Form 201 (reference copy) ›</button>
@@ -708,16 +804,19 @@ function renderProgress() {
     <p class="error" id="print-all-error" hidden></p>
     <p class="muted">Every NARM form in one file: ${R.printAllOrder.map(id => (R.forms[id] || R.blankForms.find(f => f.id === id)).title.replace("Form ", "")).join(", ")}. The forms the app fills in use what you picked on each form's screen (or the first ones in date order if you haven't picked).</p>
   </details>`;
-  html += `</div>` + f201CardHtml();
+  if (births || narmForms) html += `</div>`;
+  if (births) html += f201CardHtml();
   view.innerHTML = html + disclaimer();
   view.querySelectorAll("#phases > details").forEach(d => d.ontoggle = () => {
     if (d.open) phasesOpen.add(d.dataset.group); else phasesOpen.delete(d.dataset.group);
   });
-  wireF201(document.getElementById("f201"));
-  document.getElementById("f201-review").onclick = () => { progState = { step: "review" }; renderProgress(); window.scrollTo(0, 0); };
+  if (births) {
+    wireF201(document.getElementById("f201"));
+    document.getElementById("f201-review").onclick = () => { progState = { step: "review" }; renderProgress(); window.scrollTo(0, 0); };
+  }
   view.querySelectorAll("[data-form]").forEach(b => b.onclick = () => { progState = { step: "form", formId: b.dataset.form }; renderProgress(); window.scrollTo(0, 0); });
   view.querySelectorAll("[data-f201-ref]").forEach(b => b.onclick = f201ReferenceConfirm);
-  document.getElementById("print-all").onclick = async e => {
+  if (narmForms) document.getElementById("print-all").onclick = async e => {
     const btn = e.currentTarget, err = document.getElementById("print-all-error");
     btn.disabled = true; btn.textContent = "Making your forms…"; err.hidden = true;
     try { downloadPdf(await allFormsPdf(), `NARM-forms-${today()}.pdf`); }
@@ -1577,7 +1676,9 @@ function renderMe() {
   if (meState.step === "course") return renderCourseForm(meState.courseId, meState.domain, meState.name);
   const ps = loadPreceptors();
   const logs = loadLogs();
-  let html = `<h1>Me</h1>${certsCardHtml()}<div class="card"><h2>Preceptors</h2>`;
+  let html = `<h1>Me</h1>${shows("trainings") ? certsCardHtml() : ""}`;
+  if (shows("preceptors")) {
+  html += `<div class="card"><h2>Preceptors</h2>`;
   if (!ps.length) html += `<p class="muted">No preceptors added yet.</p>`;
   html += ps.map(p => {
     const n = logs.filter(r => r.preceptorId === p.id).length;
@@ -1588,15 +1689,25 @@ function renderMe() {
       <strong>${esc(p.name)}</strong>${p.credentialType ? ` · ${esc(labelOf("credentialType", p.credentialType))}` : ""}<br>
       <span class="muted">${status} · ${n} log${n === 1 ? "" : "s"}${p.endedOn ? " · Ended" : ""}</span> <span class="edit-mark">Open ›</span></button></div>`;
   }).join("");
-  html += `<button class="primary" id="add-preceptor" style="margin-top:12px">＋ Add a preceptor</button></div>
-    ${applicationCardHtml()}
+  html += `<button class="primary" id="add-preceptor" style="margin-top:12px">＋ Add a preceptor</button></div>`;
+  }
+  if (shows("application")) html += applicationCardHtml();
+  html += `<div class="card" id="my-cycles"><h2>My life cycles</h2><div id="cycle-picker">${cyclePickerHtml(lifeCycles())}</div>
+    <p class="error" id="cycle-error" hidden>Keep at least one ticked.</p></div>
     <div class="card"><p class="muted">Documents, deadlines and settings will live here too.</p></div>`;
   html += backupCardHtml();
   view.innerHTML = html + disclaimer();
   wireBackupCard();
   wireTrainingsCard();
   wireApplicationCard();
-  document.getElementById("add-preceptor").onclick = () => { meState = { step: "preceptorForm" }; renderMe(); };
+  wireCyclePicker(document.getElementById("cycle-picker"), p => {
+    const err = document.getElementById("cycle-error");
+    if (!p.length) { err.hidden = false; document.getElementById("cycle-picker").innerHTML = cyclePickerHtml(lifeCycles()); return; }
+    const st = loadSettings(); st.lifeCycles = p; saveSettings(st);
+    const y = window.scrollY; renderMe(); window.scrollTo(0, y);
+  });
+  const add = document.getElementById("add-preceptor");
+  if (add) add.onclick = () => { meState = { step: "preceptorForm" }; renderMe(); };
   view.querySelectorAll("[data-preceptor]").forEach(b => b.onclick = () => {
     meState = { step: "preceptor", preceptorId: b.dataset.preceptor }; renderMe();
   });
