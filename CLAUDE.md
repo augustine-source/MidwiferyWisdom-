@@ -236,6 +236,7 @@ Education, Bedside Tools and other tools are filtered by the life cycles a user 
 - Log's big button only offers entry types for life cycles she has on (a non-midwife founder never sees "log a birth").
 - Each life cycle has its own color and icon, used consistently on every screen.
 - Me holds the switches to turn life cycles on or off anytime. Precepting is unavailable while Apprenticing is on.
+- **Choosing life cycles (Tiney, Dec 9 2026):** the welcome screen asks which life cycles she's in. Students who already passed the welcome screen are asked once. Built before "My path" (Exploring) so it only shows for students who turn Exploring on.
 
 ### UX skeleton (five places only)
 - **Home:** where you are, what's next, one clear next step, warnings.
