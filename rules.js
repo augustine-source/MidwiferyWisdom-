@@ -752,6 +752,22 @@ const PEP_RULES = {
   // ---------- Exploring: "My path" on Progress (wording approved by Tiney, Dec 9 2026; docs/exploring-copy.md) ----------
   myPath: {
     mapUrl: "",
+    // Fifth drop-down: life readiness (wording approved by Tiney, Dec 9 2026).
+    readiness: {
+      question: "Is my life ready for midwifery?",
+      intro: "Births don't keep office hours. Think through what you'll need in place.",
+      answers: ["Ready", "Working on it", "Not yet"],
+      items: [
+        { id: "childcare", label: "Childcare I can call on day or night, at short notice" },
+        { id: "support", label: "Support from my family or partner for long, unpredictable hours" },
+        { id: "work", label: "Work that can be rescheduled when I'm on call for a birth" },
+        { id: "money", label: "Money to cover training and time away from paid work" },
+        { id: "transport", label: "Reliable transportation to get to births quickly" },
+        { id: "phone", label: "A cell phone with good service, so I can be on call everywhere I go" },
+        { id: "away", label: "The ability to be gone for 1 to 3 days at a time for births" },
+        { id: "rest", label: "A plan for my own rest and self-care" }
+      ]
+    },
     // Fourth drop-down: MWC's Skool community (Tiney, Dec 9 2026). Wording approved by Tiney.
     community: {
       question: "Join the Midwifery Wisdom community",

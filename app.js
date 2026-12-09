@@ -889,6 +889,12 @@ function myPathHtml() {
     ${ranked.length ? `<div class="path-result"><h3>${esc(P.learning.resultsTitle)}</h3>${ranked.map(({ p, hit }) => `<div class="path-option"><p><strong>${esc(p.title)}</strong></p><p>${esc(p.text)}</p>
       <p class="muted">Matches you: ${esc(hit.map(id => shortOf(p, id)).join(", "))}.</p></div>`).join("")}
       <p class="muted"><em>${esc(P.learning.note)}</em></p></div>` : ""}`);
+  const Q = P.readiness, ready = m.readiness || {};
+  const answered = Q.items.filter(i => ready[i.id]).length, readyN = Q.items.filter(i => ready[i.id] === Q.answers[0]).length;
+  html += part("readiness", Q.question, answered ? `${readyN} of ${Q.items.length} ready` : "", `
+    <p class="muted">${esc(Q.intro)}</p>
+    ${Q.items.map(i => `<fieldset class="ready-item"><span class="q">${esc(i.label)}</span><div class="chips row">${Q.answers.map(ans =>
+      `<label><input type="radio" name="ready-${i.id}" value="${esc(ans)}" data-ready="${i.id}" ${ready[i.id] === ans ? "checked" : ""}><span>${esc(ans)}</span></label>`).join("")}</div></fieldset>`).join("")}`);
   const C = P.community;
   html += part("community", C.question, m.joinedOn ? `Joined ${m.joinedOn}` : "", `
     <p>${esc(C.text)}</p><p><a href="${esc(C.url)}" target="_blank" rel="noopener">${esc(C.linkLabel)}</a></p>
@@ -900,6 +906,7 @@ function wireMyPath() {
   const redraw = () => { const y = window.scrollY; renderProgress(); window.scrollTo(0, y); };
   card.querySelectorAll("details[data-path]").forEach(d => d.ontoggle = () => { if (d.open) myPathOpen.add(d.dataset.path); else myPathOpen.delete(d.dataset.path); });
   card.querySelectorAll('input[name="path-setting"]').forEach(r => r.onchange = () => { const m = myPath(); m.setting = r.value; saveMyPath(m); redraw(); });
+  card.querySelectorAll("input[data-ready]").forEach(r => r.onchange = () => { const m = myPath(); m.readiness = { ...(m.readiness || {}), [r.dataset.ready]: r.value }; saveMyPath(m); redraw(); });
   card.querySelector("#path-joined").onchange = e => { const m = myPath(); if (e.target.checked) m.joinedOn = today(); else delete m.joinedOn; saveMyPath(m); redraw(); };
   card.querySelector("#path-state").onchange = e => { const m = myPath(); m.state = e.target.value; saveMyPath(m); redraw(); };
   card.querySelectorAll('input[name="path-style"]').forEach(c => c.onchange = () => {
