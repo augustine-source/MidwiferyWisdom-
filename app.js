@@ -1716,14 +1716,19 @@ function setBookRead(title, read) {
   if (read) s.booksRead[bookKey(title)] = true; else delete s.booksRead[bookKey(title)];
   saveSettings(s);
 }
-// A book's Read mark: a NARM book that's also in the MWC library ("sameAs") shares the library book's mark.
-const readTitle = b => b.sameAs || b.title;
+// One library (Tiney, Dec 9 2026): ★ = Midwifery Wisdom recommends, ● = on NARM's exam list; a book on both gets both.
+function bookMarks(b) {
+  if (b.mine) return "";
+  return (b.mwc !== false ? ` <span class="star" title="Midwifery Wisdom recommends">★</span>` : "")
+    + (b.narm ? ` <span class="narm-mark" title="NARM exam list">●</span>` : "");
+}
+const MARKS_LEGEND = "★ Midwifery Wisdom recommends · ● NARM exam list";
 function bookItemHtml(b, read) {
-  const k = bookKey(readTitle(b));
+  const k = bookKey(b.title);
   return `<li class="book" data-search="${esc((b.title + " " + b.authors).toLowerCase())}">
-    <div class="book-text"><strong>${esc(b.title)}</strong>${b.star ? ` <span class="star" title="Top pick">★</span>` : ""}
+    <div class="book-text"><strong>${esc(b.title)}</strong>${bookMarks(b)}
       <div class="muted">${esc(b.authors)}${b.edition ? ` · ${esc(b.edition)}` : ""}</div></div>
-    <label class="book-read"><input type="checkbox" data-book="${esc(readTitle(b))}" ${read[k] ? "checked" : ""}> Read</label></li>`;
+    <label class="book-read"><input type="checkbox" data-book="${esc(b.title)}" ${read[k] ? "checked" : ""}> Read</label></li>`;
 }
 
 const logCardsOpen = new Set();   // Log's drop-downs start closed (Tiney, Dec 9 2026); remembered while the app is open
@@ -1732,8 +1737,8 @@ const logCardsOpen = new Set();   // Log's drop-downs start closed (Tiney, Dec 9
 // Progress: each section's list for her life cycles, with a bar and ✓ (see only). Learn: the library to browse.
 function myBooks() { return loadSettings().myBooks || []; }
 function readingSections() { const on = lifeCycles(); return R.readingLists.mwcLibrary.sections.filter(sec => on.includes(sec.lifeCycle)); }
-function allBooks() { return [...R.readingLists.mwcLibrary.books, ...R.readingLists.narmExam.books.filter(b => !b.sameAs), ...myBooks().map(b => ({ ...b, mine: true }))]; }
-function readCount() { const read = booksRead(); return new Set(allBooks().map(b => bookKey(readTitle(b))).filter(k => read[k])).size; }
+function allBooks() { return [...R.readingLists.mwcLibrary.books, ...myBooks().map(b => ({ ...b, mine: true }))]; }
+function readCount() { const read = booksRead(); return new Set(allBooks().map(b => bookKey(b.title)).filter(k => read[k])).size; }
 function readingCardHtml() {
   const read = booksRead(), byTitle = (a, b) => a.title.localeCompare(b.title);
   const all = allBooks().sort(byTitle);
@@ -1829,17 +1834,11 @@ function renderSchoolForm(id) {
 // Progress: her sections' lists, each with a bar and a ✓ beside books she's read, then books she added herself.
 function readingProgressHtml() {
   const lib = R.readingLists.mwcLibrary, read = booksRead(), byTitle = (a, b) => a.title.localeCompare(b.title);
-  let html = `<div class="card" id="reading-progress"><h2>Reading</h2>`;
-  // NARM's exam list sits right after Learning, both Apprenticing (Tiney, Dec 9 2026).
-  const narm = R.readingLists.narmExam, tabs = [];
-  for (const sec of readingSections()) {
-    tabs.push({ id: sec.id, name: sec.name, books: lib.books.filter(b => b.section === sec.id) });
-    if (sec.id === "learning") tabs.push({ id: "narm", name: narm.name, books: narm.books });
-  }
-  if (lifeCycles().includes(narm.lifeCycle) && !tabs.some(t => t.id === "narm")) tabs.push({ id: "narm", name: narm.name, books: narm.books });
+  let html = `<div class="card" id="reading-progress"><h2>Reading</h2><p class="muted">${MARKS_LEGEND}</p>`;
+  const tabs = readingSections().map(sec => ({ id: sec.id, name: sec.name, books: lib.books.filter(b => b.section === sec.id) }));
   html += tabs.map(sec => {
     const books = sec.books.slice().sort(byTitle);
-    const have = books.filter(b => read[bookKey(readTitle(b))]).length, total = books.length, key = "read-" + sec.id;
+    const have = books.filter(b => read[bookKey(b.title)]).length, total = books.length, key = "read-" + sec.id;
     return `<details class="domain" data-group="${key}" ${phasesOpen.has(key) ? "open" : ""}><summary>${esc(sec.name)}<span class="f-count">${have >= total ? `<span class="done-mark">✓</span> ` : ""}${have} of ${total} read</span></summary>
       <div class="bar-row${have >= total ? " done" : ""}"><div class="bar"><div style="width:${Math.round(have / total * 100)}%"></div></div></div>
       <ul class="plain books">${books.map(b => bookItemHtml(b, read)).join("")}</ul></details>`;
@@ -1868,7 +1867,7 @@ function renderLearn() {
   view.innerHTML = `<h1>Learn</h1>
     <div class="card"><p>Study tied to what you log, and Bedside Tools, will live here.</p></div>
     <div class="card" id="lib-card"><details class="library"><summary>${esc(lib.title)}</summary>
-      <p class="muted">${lib.books.length} books in ${topics.length} topics. ★ marks a top pick from Midwifery Wisdom.</p>
+      <p class="muted">${lib.books.length} books in ${topics.length} topics. ${MARKS_LEGEND}</p>
       <input type="search" id="lib-search" placeholder="Search by title or author" aria-label="Search the library">
       <div id="lib-topics">${topics.map(t => {
         const books = lib.books.filter(b => b.topic === t).sort(byTitle);

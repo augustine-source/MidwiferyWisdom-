@@ -556,38 +556,14 @@ const PEP_RULES = {
     ],
     all: { id: "packet", label: "My whole signed application" }
   },
-  // Reading lists (Tiney, Dec 9 2026). Not shown in the app yet: for Exploring's "Books and reading".
-  // NARM's current Examination Reference List (info.narm.org/article/66, updated Oct 28 2026). NARM says an updated
-  // list for the revised exam outline is at info.narm.org/article/90-exam-updates; swap it in when that exam takes effect.
+  // Reading (Tiney, Dec 9 2026). NARM says an updated exam list for the revised exam outline is at
+  // info.narm.org/article/90-exam-updates; update the "narm" marks when that exam takes effect.
   readingLists: {
-    // NARM's Examination Reference List: shown on Progress → Reading as its own tab while Apprenticing (Tiney, Dec 9 2026).
-    // "sameAs" = the same book in the MWC library (another edition or title), so one Read tick marks both.
-    narmExam: {
-      title: "NARM Examination Reference List", name: "NARM exam list", lifeCycle: "apprenticing",
-      source: "https://info.narm.org/article/66-narm-examination-reference-list", checkedOn: "2026-12-09",
-      books: [
-        {"title": "Anatomy & Physiology for Midwives", "authors": "Jane Coad", "edition": "3rd ed., Churchill Livingstone, 2011"},
-        {"title": "Heart and Hands: A Midwife's Guide to Pregnancy and Birth", "authors": "Elizabeth Davis", "edition": "5th ed., Ten Speed Press, 2012"},
-        {"title": "Professional Ethics in Midwifery Practice", "authors": "Illysa Foster, Jon Lasser", "edition": "Jones and Bartlett, 2010", "sameAs": "Professional Ethics in Midwifery Practice"},
-        {"title": "Holistic Midwifery, Vol. I: Care During Pregnancy", "authors": "Anne Frye", "edition": "rev. ed., Labrys Press, 2010", "sameAs": "Holistic Midwifery: A Comprehensive Textbook for Midwives in Homebirth Practice, Vol. 1: Care During Pregnancy"},
-        {"title": "Holistic Midwifery, Vol. II: Care During Labor and Birth", "authors": "Anne Frye", "edition": "2nd ed., Labrys Press, 2013", "sameAs": "Holistic Midwifery: A Comprehensive Textbook for Midwives in Homebirth Practice, Vol. 2: Care of the Mother and Baby from the Onset of Labor Through the First Hours After Birth"},
-        {"title": "Healing Passage", "authors": "Anne Frye", "edition": "6th ed., Labrys Press, 2010", "sameAs": "Healing Passage: A Midwife's Guide to the Care and Repair of the Tissues Involved in Birth"},
-        {"title": "Understanding Diagnostic Tests in the Childbearing Year", "authors": "Anne Frye", "edition": "7th ed., Labrys Press, 2007", "sameAs": "Understanding Diagnostic Tests in the Childbearing Year: A Holistic Approach"},
-        {"title": "Spiritual Midwifery", "authors": "Ina May Gaskin", "edition": "4th ed., The Book Publishing Company, 2002"},
-        {"title": "Birth Emergency Skills Training", "authors": "Bonnie Gruenberg", "edition": "Birth Guru Publications, 2009", "sameAs": "Birth Emergencies for Community Midwives"},
-        {"title": "Myles Textbook for Midwives", "authors": "Margaret Myles (Fraser, Cooper, eds.)", "edition": "16th ed., Elsevier, 2014", "sameAs": "Myles Textbook for Midwives"},
-        {"title": "Human Labor and Birth", "authors": "Oxorn and Foote", "edition": "6th ed., McGraw Hill, 2013"},
-        {"title": "Williams Obstetrics", "authors": "", "edition": "23rd ed., McGraw Hill, 2014"},
-        {"title": "Breastfeeding Answers Made Simple", "authors": "Nancy Mohrbacher", "edition": "Hale Publishing, 2010"},
-        {"title": "A Midwife's Handbook", "authors": "Constance Sinclair", "edition": "Saunders, 2004"},
-        {"title": "Care of the Well Newborn", "authors": "BJ Snell, Sandra Gardner", "edition": "Jones and Bartlett, 2017"},
-        {"title": "Varney's Midwifery", "authors": "Helen Varney", "edition": "5th ed., Jones and Bartlett, 2014"},
-        {"title": "Practical Skills Guide for Midwifery", "authors": "Pam Weaver, Sharon Evans", "edition": "5th ed., Morningstar Publishing, 2012"},
-        {"title": "Neonatal Resuscitation Textbook", "authors": "American Academy of Pediatrics", "edition": "7th ed., 2016"}
-      ]
-    },
-    // The full Midwifery Wisdom library (113 books, 15 topics), shown in Learn (Tiney, Dec 9 2026).
-    // From the "MWC Recommended Reading Masterlist" sheet (title, authors, edition, library topic; star = Tiney's top pick).
+    // One Midwifery Wisdom library (Tiney, Dec 9 2026): the 113 Masterlist books plus NARM's 11 others = 124.
+    // From the "MWC Recommended Reading Masterlist" sheet (title, authors, edition, library topic; topPick = Tiney's top pick, not shown).
+    // ★ = Midwifery Wisdom recommends (every book unless "mwc": false). ● = on NARM's Examination Reference List ("narm": true),
+    // info.narm.org/article/66 (updated Oct 28 2026, checked Dec 9 2026). Myles 16th ed. (NARM) and 18th ed. (MWC) count as one book;
+    // so do Birth Emergency Skills Training (NARM) and Birth Emergencies for Community Midwives (MWC).
     mwcLibrary: {
       title: "Midwifery Wisdom Library", checkedOn: "2026-12-09",
       // Each book's stage of learning (the Masterlist sheet's Section column). Each section is shown on Progress
@@ -600,15 +576,15 @@ const PEP_RULES = {
       ],
       books: [
         {"section": "beginning", "title": "Simkin's Labor Progress Handbook: Early Interventions to Prevent and Treat Dystocia", "authors": "Penny Simkin, Lisa Hanson, Ruth Ancheta", "edition": "5th (2024)", "topic": "Labor & Birth Skills"},
-        {"section": "beginning", "title": "Birthing from Within: An Extra-Ordinary Guide to Childbirth Preparation", "authors": "Pam England, Rob Horowitz", "edition": "1st", "topic": "Birth Philosophy & Physiologic Birth", "star": true},
+        {"section": "beginning", "title": "Birthing from Within: An Extra-Ordinary Guide to Childbirth Preparation", "authors": "Pam England, Rob Horowitz", "edition": "1st", "topic": "Birth Philosophy & Physiologic Birth", "topPick": true},
         {"section": "beginning", "title": "Baby Catcher: Chronicles of a Modern Midwife", "authors": "Peggy Vincent", "edition": "", "topic": "Midwifery Stories & History"},
         {"section": "beginning", "title": "Killing the Black Body: Race, Reproduction, and the Meaning of Liberty", "authors": "Dorothy Roberts", "edition": "", "topic": "Birth Justice & Equity"},
-        {"section": "beginning", "title": "Call the Midwife: A True Story of the East End in the 1950s", "authors": "Jennifer Worth", "edition": "", "topic": "Midwifery Stories & History", "star": true},
-        {"section": "beginning", "title": "Becoming a Student Midwife: The Survival Guide for Passionate Applicants", "authors": "Ellie Durant", "edition": "", "topic": "Becoming a Midwife", "star": true},
+        {"section": "beginning", "title": "Call the Midwife: A True Story of the East End in the 1950s", "authors": "Jennifer Worth", "edition": "", "topic": "Midwifery Stories & History", "topPick": true},
+        {"section": "beginning", "title": "Becoming a Student Midwife: The Survival Guide for Passionate Applicants", "authors": "Ellie Durant", "edition": "", "topic": "Becoming a Midwife", "topPick": true},
         {"section": "beginning", "title": "Fundamentals of Midwifery: A Textbook for Students", "authors": "Louise Lewis", "edition": "1st", "topic": "Becoming a Midwife"},
         {"section": "beginning", "title": "Ina May's Guide to Childbirth", "authors": "Ina May Gaskin", "edition": "", "topic": "Birth Philosophy & Physiologic Birth"},
         {"section": "beginning", "title": "Birthsong Midwifery Workbook", "authors": "Daphne Singingtree, Ellen Klowden", "edition": "6th", "topic": "Becoming a Midwife"},
-        {"section": "beginning", "title": "The First Forty Days: The Essential Art of Nourishing the New Mother", "authors": "Heng Ou, Amely Greeven, Marisa Belger", "edition": "", "topic": "Postpartum & Newborn", "star": true},
+        {"section": "beginning", "title": "The First Forty Days: The Essential Art of Nourishing the New Mother", "authors": "Heng Ou, Amely Greeven, Marisa Belger", "edition": "", "topic": "Postpartum & Newborn", "topPick": true},
         {"section": "beginning", "title": "Paths to Becoming a Midwife: Getting an Education", "authors": "Jan Tritten, Kelly Moye", "edition": "", "topic": "Becoming a Midwife"},
         {"section": "beginning", "title": "Birth Matters: A Midwife's Manifesta", "authors": "Ina May Gaskin", "edition": "", "topic": "Birth Philosophy & Physiologic Birth"},
         {"section": "beginning", "title": "Pushed: The Painful Truth About Childbirth and Modern Maternity Care", "authors": "Jennifer Block", "edition": "", "topic": "Birth Philosophy & Physiologic Birth"},
@@ -619,15 +595,15 @@ const PEP_RULES = {
         {"section": "beginning", "title": "Unfit Parent: A Disabled Mother Challenges an Inaccessible World", "authors": "Jessica Slice", "edition": "2025", "topic": "Inclusive Care: LGBTQ+ & Disability"},
         {"section": "learning", "title": "Physical Assessment of the Newborn: A Comprehensive Approach to the Art of Physical Examination", "authors": "Ellen P. Tappero, Mary Ellen Honeyfield", "edition": "6th", "topic": "Postpartum & Newborn"},
         {"section": "learning", "title": "A Pocket Guide to Clinical Midwifery: The Efficient Midwife", "authors": "Lauren A. Dutton, Jessica E. Densmore, Meredith B. Turner", "edition": "2nd", "topic": "Clinical Textbooks & References"},
-        {"section": "learning", "title": "Myles Textbook for Midwives", "authors": "Jayne E. Marshall, Maureen D. Raynor", "edition": "18th (2026)", "topic": "Clinical Textbooks & References"},
+        {"section": "learning", "title": "Myles Textbook for Midwives", "authors": "Jayne E. Marshall, Maureen D. Raynor", "edition": "18th (2026)", "topic": "Clinical Textbooks & References", "narm": true},
         {"section": "learning", "title": "The Fourth Trimester: A Postpartum Guide to Healing Your Body, Balancing Your Emotions, and Restoring Your Vitality", "authors": "Kimberly Ann Johnson", "edition": "", "topic": "Postpartum & Newborn"},
-        {"section": "learning", "title": "Men, Love & Birth", "authors": "Mark Harris", "edition": "", "topic": "Birth Philosophy & Physiologic Birth", "star": true},
+        {"section": "learning", "title": "Men, Love & Birth", "authors": "Mark Harris", "edition": "", "topic": "Birth Philosophy & Physiologic Birth", "topPick": true},
         {"section": "learning", "title": "Clinical Practice Guidelines for Midwifery & Women's Health", "authors": "Nell L. Tharpe, Laura Manns-James, et al.", "edition": "7th (2026)", "topic": "Clinical Textbooks & References"},
         {"section": "learning", "title": "Before We Are Born: Essentials of Embryology and Birth Defects", "authors": "Keith L. Moore, T.V.N. Persaud, Mark G. Torchia", "edition": "9th", "topic": "Clinical Textbooks & References"},
         {"section": "learning", "title": "Supporting a Physiologic Approach to Pregnancy and Birth: A Practical Guide", "authors": "Melissa D. Avery", "edition": "1st", "topic": "Birth Philosophy & Physiologic Birth"},
         {"section": "learning", "title": "Empowering Decision-Making in Midwifery: A Global Perspective", "authors": "Elaine Jefford, Julie Jomeen", "edition": "", "topic": "Ethics, Decisions & Communication"},
-        {"section": "learning", "title": "Battling Over Birth: Black Women and the Maternal Health Care Crisis", "authors": "Julia Chinyere Oparah, Helen Arega, Dantia Hudson, Linda Jones, Talita Oseguera", "edition": "1st", "topic": "Birth Justice & Equity", "star": true},
-        {"section": "learning", "title": "The Scientification of Love", "authors": "Michel Odent", "edition": "", "topic": "Birth Philosophy & Physiologic Birth", "star": true},
+        {"section": "learning", "title": "Battling Over Birth: Black Women and the Maternal Health Care Crisis", "authors": "Julia Chinyere Oparah, Helen Arega, Dantia Hudson, Linda Jones, Talita Oseguera", "edition": "1st", "topic": "Birth Justice & Equity", "topPick": true},
+        {"section": "learning", "title": "The Scientification of Love", "authors": "Michel Odent", "edition": "", "topic": "Birth Philosophy & Physiologic Birth", "topPick": true},
         {"section": "learning", "title": "Birth as an American Rite of Passage", "authors": "Robbie E. Davis-Floyd", "edition": "2nd", "topic": "Birth Philosophy & Physiologic Birth"},
         {"section": "learning", "title": "Midwifery Continuity of Care", "authors": "Caroline Homer, Pat Brodie, Jane Sandall, Nicky Leap", "edition": "2nd", "topic": "Midwifery Models, Law & Politics"},
         {"section": "learning", "title": "Emergencies Around Childbirth: A Handbook for Midwives", "authors": "Maureen Boyle", "edition": "3rd", "topic": "Emergencies"},
@@ -635,24 +611,24 @@ const PEP_RULES = {
         {"section": "learning", "title": "Aromatherapy in Midwifery Practice", "authors": "Denise Tiran", "edition": "1st", "topic": "Nutrition, Herbs & Holistic Care"},
         {"section": "learning", "title": "Bailliere's Midwives' Dictionary", "authors": "Denise Tiran", "edition": "12th", "topic": "Clinical Textbooks & References"},
         {"section": "learning", "title": "Understanding and Teaching Optimal Foetal Positioning", "authors": "Jean Sutton, Pauline Scott", "edition": "", "topic": "Labor & Birth Skills"},
-        {"section": "learning", "title": "The Midwife-Mother Relationship", "authors": "Mavis Kirkham", "edition": "", "topic": "Ethics, Decisions & Communication", "star": true},
+        {"section": "learning", "title": "The Midwife-Mother Relationship", "authors": "Mavis Kirkham", "edition": "", "topic": "Ethics, Decisions & Communication", "topPick": true},
         {"section": "learning", "title": "The Water Birth Book", "authors": "Janet Balaskas, Cathy Meeus", "edition": "", "topic": "Labor & Birth Skills"},
         {"section": "learning", "title": "Optimal Care in Childbirth: The Case for a Physiologic Approach", "authors": "Henci Goer, Amy Romano", "edition": "", "topic": "Birth Philosophy & Physiologic Birth"},
         {"section": "learning", "title": "Mosby's Pocket Guide to Fetal Monitoring: A Multidisciplinary Approach", "authors": "Lisa A. Miller, David Miller, Rebecca L. Cypher", "edition": "8th", "topic": "Labor & Birth Skills"},
         {"section": "learning", "title": "Top 100 Drugs in Midwifery & Women's Health", "authors": "Heidi Collins Fantasia", "edition": "", "topic": "Clinical Textbooks & References"},
-        {"section": "learning", "title": "Managing Childbirth Emergencies in the Community and Low-Tech Settings", "authors": "Karen Bates, Kenda Crozier", "edition": "", "topic": "Emergencies", "star": true},
+        {"section": "learning", "title": "Managing Childbirth Emergencies in the Community and Low-Tech Settings", "authors": "Karen Bates, Kenda Crozier", "edition": "", "topic": "Emergencies", "topPick": true},
         {"section": "learning", "title": "The Birth Partner: A Complete Guide to Childbirth for Dads, Partners, Doulas, and All Other Labor Companions", "authors": "Penny Simkin, Melissa Cheyney", "edition": "6th (2024)", "topic": "Birth Philosophy & Physiologic Birth"},
         {"section": "learning", "title": "Babies Are Not Pizzas: They're Born, Not Delivered", "authors": "Rebecca Dekker", "edition": "", "topic": "Birth Philosophy & Physiologic Birth"},
         {"section": "learning", "title": "Witches, Midwives, and Nurses: A History of Women Healers", "authors": "Barbara Ehrenreich, Deirdre English", "edition": "", "topic": "Midwifery Stories & History"},
         {"section": "learning", "title": "A Book for Midwives: Care for Pregnancy, Birth, and Women's Health", "authors": "Susan Klein, Suellen Miller, Fiona Thomson", "edition": "2026 printing", "topic": "Clinical Textbooks & References"},
         {"section": "learning", "title": "Delivered by Midwives: African American Midwifery in the Twentieth-Century South", "authors": "Jenny M. Luke", "edition": "", "topic": "Midwifery Stories & History"},
-        {"section": "learning", "title": "Birth Emergencies for Community Midwives", "authors": "Bonnie Urquhart Gruenberg", "edition": "2nd (2024)", "topic": "Emergencies"},
+        {"section": "learning", "title": "Birth Emergencies for Community Midwives", "authors": "Bonnie Urquhart Gruenberg", "edition": "2nd (2024)", "topic": "Emergencies", "narm": true},
         {"section": "learning", "title": "Pregnant While Black", "authors": "Monique Rainford, MD", "edition": "2023", "topic": "Birth Justice & Equity"},
         {"section": "learning", "title": "Home Birth", "authors": "Anna-Marie Madeley (ed.)", "edition": "1st (2023)", "topic": "Clinical Textbooks & References"},
-        {"section": "learning", "title": "Holistic Midwifery: A Comprehensive Textbook for Midwives in Homebirth Practice, Vol. 1: Care During Pregnancy", "authors": "Anne Frye", "edition": "Revised", "topic": "Clinical Textbooks & References"},
-        {"section": "learning", "title": "Holistic Midwifery: A Comprehensive Textbook for Midwives in Homebirth Practice, Vol. 2: Care of the Mother and Baby from the Onset of Labor Through the First Hours After Birth", "authors": "Anne Frye", "edition": "2nd", "topic": "Clinical Textbooks & References"},
-        {"section": "learning", "title": "Understanding Diagnostic Tests in the Childbearing Year: A Holistic Approach", "authors": "Anne Frye", "edition": "7th", "topic": "Clinical Textbooks & References"},
-        {"section": "learning", "title": "Healing Passage: A Midwife's Guide to the Care and Repair of the Tissues Involved in Birth", "authors": "Anne Frye", "edition": "", "topic": "Labor & Birth Skills"},
+        {"section": "learning", "title": "Holistic Midwifery: A Comprehensive Textbook for Midwives in Homebirth Practice, Vol. 1: Care During Pregnancy", "authors": "Anne Frye", "edition": "Revised", "topic": "Clinical Textbooks & References", "narm": true},
+        {"section": "learning", "title": "Holistic Midwifery: A Comprehensive Textbook for Midwives in Homebirth Practice, Vol. 2: Care of the Mother and Baby from the Onset of Labor Through the First Hours After Birth", "authors": "Anne Frye", "edition": "2nd", "topic": "Clinical Textbooks & References", "narm": true},
+        {"section": "learning", "title": "Understanding Diagnostic Tests in the Childbearing Year: A Holistic Approach", "authors": "Anne Frye", "edition": "7th", "topic": "Clinical Textbooks & References", "narm": true},
+        {"section": "learning", "title": "Healing Passage: A Midwife's Guide to the Care and Repair of the Tissues Involved in Birth", "authors": "Anne Frye", "edition": "", "topic": "Labor & Birth Skills", "narm": true},
         {"section": "learning", "title": "Listen to Me Good: The Life Story of an Alabama Midwife", "authors": "Margaret Charles Smith, Linda Janet Holmes", "edition": "1996", "topic": "Midwifery Stories & History"},
         {"section": "learning", "title": "La Partera: Story of a Midwife", "authors": "Fran Leeper Buss", "edition": "2001", "topic": "Midwifery Stories & History"},
         {"section": "learning", "title": "Under the Skin: The Hidden Toll of Racism on American Lives and on the Health of Our Nation", "authors": "Linda Villarosa", "edition": "2022", "topic": "Birth Justice & Equity"},
@@ -676,13 +652,13 @@ const PEP_RULES = {
         {"section": "mastering", "title": "Midwifery Management of Twin Gestations: An Evidence-Based Approach", "authors": "B. Maria Cranford", "edition": "1st", "topic": "Labor & Birth Skills"},
         {"section": "mastering", "title": "Birth Without Fear: The Judgment-Free Guide to Taking Charge of Your Pregnancy, Birth, and Postpartum", "authors": "January Harshe", "edition": "", "topic": "Birth Philosophy & Physiologic Birth"},
         {"section": "mastering", "title": "Birthing Justice: Black Women, Pregnancy, and Childbirth", "authors": "Julia Oparah, Alicia Bonaparte", "edition": "1st", "topic": "Birth Justice & Equity"},
-        {"section": "mastering", "title": "Ancient Map for Modern Birth: Preparation, Passage, and Personal Growth for the Childbearing Year", "authors": "Pam England", "edition": "", "topic": "Birth Philosophy & Physiologic Birth", "star": true},
-        {"section": "mastering", "title": "Mainstreaming Midwives: The Politics of Change", "authors": "Robbie Davis-Floyd", "edition": "1st", "topic": "Midwifery Models, Law & Politics", "star": true},
-        {"section": "mastering", "title": "Ghostbelly", "authors": "Elizabeth Heineman", "edition": "", "topic": "Perinatal Mental Health, Trauma & Loss", "star": true},
-        {"section": "mastering", "title": "Comprehensive Handbook: Obstetrics and Gynecology", "authors": "Thomas Zheng", "edition": "3rd", "topic": "Clinical Textbooks & References", "star": true},
+        {"section": "mastering", "title": "Ancient Map for Modern Birth: Preparation, Passage, and Personal Growth for the Childbearing Year", "authors": "Pam England", "edition": "", "topic": "Birth Philosophy & Physiologic Birth", "topPick": true},
+        {"section": "mastering", "title": "Mainstreaming Midwives: The Politics of Change", "authors": "Robbie Davis-Floyd", "edition": "1st", "topic": "Midwifery Models, Law & Politics", "topPick": true},
+        {"section": "mastering", "title": "Ghostbelly", "authors": "Elizabeth Heineman", "edition": "", "topic": "Perinatal Mental Health, Trauma & Loss", "topPick": true},
+        {"section": "mastering", "title": "Comprehensive Handbook: Obstetrics and Gynecology", "authors": "Thomas Zheng", "edition": "3rd", "topic": "Clinical Textbooks & References", "topPick": true},
         {"section": "mastering", "title": "Empty Cradle, Broken Heart: Surviving the Death of Your Baby", "authors": "Deborah L. Davis", "edition": "", "topic": "Perinatal Mental Health, Trauma & Loss"},
         {"section": "mastering", "title": "Motherhood, Spirituality and Culture", "authors": "Noelia Molina", "edition": "1st", "topic": "Birth Philosophy & Physiologic Birth"},
-        {"section": "mastering", "title": "Transformed by Birth: Cultivating Openness, Resilience, and Strength for the Life-Changing Journey from Pregnancy to Parenthood", "authors": "Britta Bushnell", "edition": "", "topic": "Birth Philosophy & Physiologic Birth", "star": true},
+        {"section": "mastering", "title": "Transformed by Birth: Cultivating Openness, Resilience, and Strength for the Life-Changing Journey from Pregnancy to Parenthood", "authors": "Britta Bushnell", "edition": "", "topic": "Birth Philosophy & Physiologic Birth", "topPick": true},
         {"section": "mastering", "title": "This Isn't What I Expected: Overcoming Postpartum Depression", "authors": "Karen R. Kleiman, Valerie Davis Raskin", "edition": "", "topic": "Perinatal Mental Health, Trauma & Loss"},
         {"section": "mastering", "title": "The Politics of Breastfeeding: When Breasts Are Bad for Business", "authors": "Gabrielle Palmer", "edition": "", "topic": "Lactation"},
         {"section": "mastering", "title": "Mothering the Mother: African American Postpartum Traditions, Recipes and Healing", "authors": "Shafia Monroe", "edition": "2026", "topic": "Postpartum & Newborn"},
@@ -704,14 +680,26 @@ const PEP_RULES = {
         {"section": "practicing", "title": "Freestanding Birth Centers: Innovation, Evidence, Optimal Outcomes", "authors": "Linda Cole, Melissa Avery", "edition": "", "topic": "Practice, Business & Wellbeing"},
         {"section": "practicing", "title": "The Roar Behind the Silence: Why Kindness, Compassion and Respect Matter in Maternity Care", "authors": "Sheena Byrom, Soo Downe", "edition": "", "topic": "Ethics, Decisions & Communication"},
         {"section": "practicing", "title": "Nurse Practitioner's Business Practice and Legal Guide", "authors": "Carolyn Buppert", "edition": "6th", "topic": "Practice, Business & Wellbeing"},
-        {"section": "practicing", "title": "Medical Bondage: Race, Gender, and the Origins of American Gynecology", "authors": "Deirdre Cooper Owens", "edition": "", "topic": "Birth Justice & Equity", "star": true},
-        {"section": "practicing", "title": "Birthing Outside the System: The Canary in the Coal Mine", "authors": "Hannah Dahlen, Bashi Kumar-Hazard, Virginia Schmied", "edition": "", "topic": "Midwifery Models, Law & Politics", "star": true},
+        {"section": "practicing", "title": "Medical Bondage: Race, Gender, and the Origins of American Gynecology", "authors": "Deirdre Cooper Owens", "edition": "", "topic": "Birth Justice & Equity", "topPick": true},
+        {"section": "practicing", "title": "Birthing Outside the System: The Canary in the Coal Mine", "authors": "Hannah Dahlen, Bashi Kumar-Hazard, Virginia Schmied", "edition": "", "topic": "Midwifery Models, Law & Politics", "topPick": true},
         {"section": "practicing", "title": "An Administrative Manual for Midwifery Practices", "authors": "Joan Slager", "edition": "4th", "topic": "Practice, Business & Wellbeing"},
         {"section": "practicing", "title": "Flourish", "authors": "Kate Greenstock", "edition": "2023", "topic": "Practice, Business & Wellbeing"},
         {"section": "practicing", "title": "Birthing a Movement: Midwives, Law, and the Politics of Reproductive Care", "authors": "Renée Ann Cramer", "edition": "2021", "topic": "Midwifery Models, Law & Politics"},
         {"section": "practicing", "title": "Birth Justice: From Obstetric Violence to Abolitionist Care", "authors": "Amsterdam University Press (essay collection)", "edition": "2025", "topic": "Birth Justice & Equity"},
         {"section": "practicing", "title": "Communication in Midwifery: Theory and Practice", "authors": "Tania Staras", "edition": "2023", "topic": "Ethics, Decisions & Communication"},
-        {"section": "practicing", "title": "Professional Ethics in Midwifery Practice", "authors": "Illysa R. Foster, Jon Lasser", "edition": "1st", "topic": "Ethics, Decisions & Communication"}
+        {"section": "practicing", "title": "Professional Ethics in Midwifery Practice", "authors": "Illysa R. Foster, Jon Lasser", "edition": "1st", "topic": "Ethics, Decisions & Communication", "narm": true},
+        // NARM exam list books that aren't in the Masterlist (Tiney, Dec 9 2026)
+        {"section": "learning", "title": "Anatomy & Physiology for Midwives", "authors": "Jane Coad", "edition": "3rd ed., Churchill Livingstone, 2011", "topic": "Clinical Textbooks & References", "mwc": false, "narm": true},
+        {"section": "learning", "title": "Heart and Hands: A Midwife's Guide to Pregnancy and Birth", "authors": "Elizabeth Davis", "edition": "5th ed., Ten Speed Press, 2012", "topic": "Clinical Textbooks & References", "mwc": false, "narm": true},
+        {"section": "learning", "title": "Spiritual Midwifery", "authors": "Ina May Gaskin", "edition": "4th ed., The Book Publishing Company, 2002", "topic": "Birth Philosophy & Physiologic Birth", "mwc": false, "narm": true},
+        {"section": "learning", "title": "Human Labor and Birth", "authors": "Oxorn and Foote", "edition": "6th ed., McGraw Hill, 2013", "topic": "Labor & Birth Skills", "mwc": false, "narm": true},
+        {"section": "learning", "title": "Williams Obstetrics", "authors": "", "edition": "23rd ed., McGraw Hill, 2014", "topic": "Clinical Textbooks & References", "mwc": false, "narm": true},
+        {"section": "learning", "title": "Breastfeeding Answers Made Simple", "authors": "Nancy Mohrbacher", "edition": "Hale Publishing, 2010", "topic": "Lactation", "mwc": false, "narm": true},
+        {"section": "learning", "title": "A Midwife's Handbook", "authors": "Constance Sinclair", "edition": "Saunders, 2004", "topic": "Clinical Textbooks & References", "mwc": false, "narm": true},
+        {"section": "learning", "title": "Care of the Well Newborn", "authors": "BJ Snell, Sandra Gardner", "edition": "Jones and Bartlett, 2017", "topic": "Postpartum & Newborn", "mwc": false, "narm": true},
+        {"section": "learning", "title": "Varney's Midwifery", "authors": "Helen Varney", "edition": "5th ed., Jones and Bartlett, 2014", "topic": "Clinical Textbooks & References", "mwc": false, "narm": true},
+        {"section": "learning", "title": "Practical Skills Guide for Midwifery", "authors": "Pam Weaver, Sharon Evans", "edition": "5th ed., Morningstar Publishing, 2012", "topic": "Clinical Textbooks & References", "mwc": false, "narm": true},
+        {"section": "learning", "title": "Neonatal Resuscitation Textbook", "authors": "American Academy of Pediatrics", "edition": "7th ed., 2016", "topic": "Emergencies", "mwc": false, "narm": true}
       ]
     }
   },
