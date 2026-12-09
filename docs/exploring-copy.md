@@ -48,7 +48,7 @@ You learn at births alongside a qualified preceptor, at her pace and yours, and 
 Matches: hands-on, one mentor, own pace, flexible.
 
 **Midwifery school (MEAC-accredited, to the CPM)**
-A set program with classes, deadlines and teachers, online or in person, plus clinical training. Some schools give a degree. It fits learners who want structure and classmates.
+A set program with classes, deadlines and teachers, online or in person. You still complete a clinical apprenticeship with a preceptor, so you get both structured study and hands-on training. It's very thorough, but costs a lot more than NARM's PEP route. Some schools give a degree. Some states require a MEAC-accredited education to be licensed, so check your state.
 Matches: curriculum, classmates, degree, flexible (online schools).
 
 **Nursing, then graduate midwifery (to the CNM)**
