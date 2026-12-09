@@ -742,7 +742,7 @@ const PEP_RULES = {
   // ---------- Exploring: "My path" on Progress (wording approved by Tiney, Dec 9 2026; docs/exploring-copy.md) ----------
   myPath: {
     mapUrl: "",
-    // Fourth drop-down: MWC's Skool community (Tiney, Dec 9 2026). Wording drafted by Claude for Tiney's review.
+    // Fourth drop-down: MWC's Skool community (Tiney, Dec 9 2026). Wording approved by Tiney.
     community: {
       question: "Join the Midwifery Wisdom community",
       text: "Meet other student midwives, ask questions and learn together in Midwifery Wisdom's Skool community.",
