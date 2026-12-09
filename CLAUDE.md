@@ -246,6 +246,7 @@ Education, Bedside Tools and other tools are filtered by the life cycles a user 
   - "All NARM forms" printing (Progress): Apprenticing and Applying.
   - Learn (the library): everyone.
   - With only Exploring on, she sees "My path" (Progress) and Learn.
+  - Doula training logged while Exploring shows in "My path", and also in Trainings once a life cycle that shows Trainings is on (Tiney, Dec 9 2026).
 
 ### UX skeleton (five places only)
 - **Home:** where you are, what's next, one clear next step, warnings.
