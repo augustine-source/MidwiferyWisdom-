@@ -814,6 +814,7 @@ function renderProgress() {
   const births = shows("births"), narmForms = shows("narmForms");
   let html = `<h1>Progress</h1>`;
   if (shows("myPath")) html += myPathHtml();
+  if (shows("applying")) html += checklistProgressHtml();
   if (shows("reading")) html += readingProgressHtml();
   if (!births && !narmForms && !shows("myPath") && !shows("reading")) html += `<div class="card"><p>Nothing to track yet for the life cycles you've chosen.</p><p class="muted">You can change your life cycles anytime in Me.</p></div>`;
   if (births || narmForms) html += `<div class="card" id="phases"><h2>Clinical experience</h2>`;
@@ -1820,6 +1821,15 @@ function checklistCardHtml(key) {
       ${st.print ? `<button class="ghost" data-print-all type="button" style="width:100%;margin-top:8px">Print every form (one PDF)</button>
         <p class="error" data-print-error hidden></p><p class="muted">Fill each form first on Progress, inside its phase.</p>` : ""}</li>`).join("")}</ol>
     <p class="muted">From NARM's application (${esc(A.source)}).</p></details></div>`;
+}
+// Progress: one bar per Credentialing checklist; the ticks and dates stay in Log (Tiney, Dec 9 2026).
+function checklistProgressHtml() {
+  const st = loadSettings();
+  return `<div class="card" id="credentialing-progress"><h2>Credentialing</h2>${CHECKLISTS.map(key => {
+    const A = R[key], d = st[key] || {}, total = A.steps.length, have = A.steps.filter(x => checklistDone(x, d)).length, done = have >= total;
+    return `<div class="bar-row${done ? " done" : ""}"><div class="bar-label"><span>${esc(A.title)}</span><span>${done ? `<span class="done-mark">✓</span> ` : ""}${have} of ${total} done</span></div>
+      <div class="bar"><div style="width:${Math.round(have / total * 100)}%"></div></div></div>`;
+  }).join("")}<p class="muted">Tick each step in Log.</p></div>`;
 }
 function wireChecklistCards() {
   document.querySelectorAll(".checklist-card").forEach(card => {
