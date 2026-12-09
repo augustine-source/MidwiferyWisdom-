@@ -861,7 +861,8 @@ const PEP_RULES = {
     // Shown in Me only while Exploring is on: related to midwifery but not midwifery training (Tiney, Dec 9 2026).
     birthWork: [
       { id: "doula", label: "Doula training" },
-      { id: "cbe", label: "Childbirth education training" }
+      { id: "cbe", label: "Childbirth education training" },
+      { id: "wicPeer", label: "WIC peer counselor training" }
     ],
     reminderDays: 60,   // Home warns this many days before a required card expires
     expiringMessage: "Expires soon. Book a renewal class.",
