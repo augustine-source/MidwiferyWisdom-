@@ -406,6 +406,23 @@ const PEP_RULES = {
       { id: "cpmReceived", label: "CPM certificate received" }
     ]
   },
+  // Credentialing → Licensing (Tiney, Dec 9 2026): her own generic steps, for any state. Starts with a yes/no question;
+  // No keeps the card grey, Yes shows the steps. The renewal date drives a Home reminder 3 months ahead.
+  licensing: {
+    title: "Licensing",
+    gate: { id: "plan", question: "I plan to get a state license", noText: "Not planning a state license. You can change this anytime." },
+    steps: [
+      { id: "readLaws", label: "Read my state's midwifery laws and rules" },
+      { id: "downloaded", label: "Downloaded the state license application" },
+      { id: "gathered", label: "Verified and gathered all needed documents" },
+      { id: "sent", label: "Sent the application, paperwork and fee" },
+      { id: "licensed", label: "Licensed", parts: [
+        { id: "licensedOn", label: "Date licensed" },
+        { id: "renewBy", label: "License renewal needed by", future: true } ], doneWhen: ["licensedOn"] }
+    ],
+    // Home reminder: shows from 3 months before renewBy; swiping hides it for a week; it stays until she records the renewal.
+    reminder: { monthsAhead: 3, hideDays: 7 }
+  },
   phase4: {
     id: "p4-births",
     label: "Phase 4 (Primary) additional births",

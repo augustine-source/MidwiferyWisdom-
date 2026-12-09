@@ -423,6 +423,7 @@ function renderHome() {
       ${rest.length ? `<details><summary>${rest.length} more</summary>${rest.map(a => block(a.cls, a.where, a.text)).join("")}</details>` : ""}
       <p class="muted swipe-hint">‹ Swipe left to hide for 24 hours</p></div>`;
   }
+  html += licenseReminderHtml();
   if (!list.length) {
     html += `<div class="card stack"><h2>Welcome</h2><p>Log each clinical experience as it happens. The app shows what it counts toward and warns you about NARM rule mistakes.</p>
       <a class="btn primary" href="#log">Log your first experience</a></div>`;
@@ -439,6 +440,7 @@ function renderHome() {
   wireQuarterly(renderHome);
   const card = document.getElementById("attention");
   if (card) enableSwipeToHide(card);
+  wireLicenseReminder(renderHome);
 }
 
 // Home for someone not Apprenticing: training reminders (if Trainings shows) and where to go.
@@ -453,16 +455,49 @@ function renderSimpleHome() {
       ${rest.length ? `<details><summary>${rest.length} more</summary>${rest.map(a => block(a.cls, a.where, a.text)).join("")}</details>` : ""}
       <p class="muted swipe-hint">‹ Swipe left to hide for 24 hours</p></div>`;
   }
+  html += licenseReminderHtml();
   html += `<div class="card stack"><h2>Welcome</h2><p class="muted">You're ${esc(names.join(", "))}.</p>
     <p>Browse the Midwifery Wisdom Library in Learn.</p><a class="btn primary" href="#learn">Go to Learn</a></div>`;
   view.innerHTML = html + disclaimer();
   const card = document.getElementById("attention");
   if (card) enableSwipeToHide(card);
+  wireLicenseReminder(renderSimpleHome);
+}
+
+// State license renewal reminder (Tiney, Dec 9 2026): on Home from 3 months before the renewal date, whatever her
+// life cycles. Swiping hides it for a week; it comes back until she records the new license and renewal dates.
+function licenseReminderHtml() {
+  const L = loadSettings().licensing || {}, cfg = R.licensing.reminder;
+  if (L.plan !== "yes" || !L.renewBy) return "";
+  const start = new Date(L.renewBy + "T00:00:00"); start.setMonth(start.getMonth() - cfg.monthsAhead);
+  const startIso = `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, "0")}-${String(start.getDate()).padStart(2, "0")}`;
+  if (today() < startIso || (L.reminderHiddenUntil || 0) > Date.now()) return "";
+  const when = new Date(L.renewBy + "T00:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+  return `<div class="card swipe stack" id="license-reminder"><h2>State license renewal</h2>
+    <p>${L.renewBy < today() ? `Your license renewal was due <strong>${esc(when)}</strong>.` : `Your license needs renewing by <strong>${esc(when)}</strong>.`}</p>
+    <button class="primary" id="renewed-btn" type="button">I renewed</button>
+    <div id="renewed-form" class="stack" hidden>
+      <label>New license date<input type="date" id="new-licensed" max="${today()}" value="${today()}"></label>
+      <label>Next renewal needed by<input type="date" id="new-renew"></label>
+      <p class="error" id="renewed-error" hidden>Add both dates.</p>
+      <button class="primary" id="renewed-save" type="button">Save</button></div>
+    <p class="muted swipe-hint">‹ Swipe left to hide for a week</p></div>`;
+}
+function wireLicenseReminder(rerender) {
+  const card = document.getElementById("license-reminder"); if (!card) return;
+  enableSwipeToHide(card, () => { const st = loadSettings(); st.licensing.reminderHiddenUntil = Date.now() + R.licensing.reminder.hideDays * 24 * 60 * 60 * 1000; saveSettings(st); });
+  card.querySelector("#renewed-btn").onclick = e => { e.target.hidden = true; card.querySelector("#renewed-form").hidden = false; };
+  card.querySelector("#renewed-save").onclick = () => {
+    const on = card.querySelector("#new-licensed").value, by = card.querySelector("#new-renew").value;
+    if (!on || !by) { card.querySelector("#renewed-error").hidden = false; return; }
+    const st = loadSettings(); Object.assign(st.licensing, { licensedOn: on, renewBy: by }); delete st.licensing.reminderHiddenUntil; saveSettings(st);
+    rerender();
+  };
 }
 
 // Swipe the "Needs your attention" card left to hide it for 24 hours.
 const HIDE_FOR_MS = 24 * 60 * 60 * 1000;
-function enableSwipeToHide(card) {
+function enableSwipeToHide(card, onHide = () => { const st = loadSettings(); st.attentionHiddenUntil = Date.now() + HIDE_FOR_MS; saveSettings(st); }) {
   let startX = null, startY = null, dx = 0, swiping = false;
   card.addEventListener("pointerdown", e => { startX = e.clientX; startY = e.clientY; dx = 0; swiping = false; });
   card.addEventListener("pointermove", e => {
@@ -478,7 +513,7 @@ function enableSwipeToHide(card) {
     card.style.transition = "transform .25s ease, opacity .25s ease";
     if (swiping && dx < -card.offsetWidth * 0.3) {
       card.style.transform = "translateX(-110%)"; card.style.opacity = "0";
-      const st = loadSettings(); st.attentionHiddenUntil = Date.now() + HIDE_FOR_MS; saveSettings(st);
+      onHide();
       setTimeout(() => card.remove(), 250);
     } else { card.style.transform = ""; card.style.opacity = ""; }
   };
@@ -1807,26 +1842,32 @@ function saveSchools(list) { const st = loadSettings(); st.schools = list; saveS
 // ---------- Credentialing checklists: Applying and Testing (Tiney, Dec 9 2026) ----------
 // NARM's steps (rules.js → applying, testing). Each tick saves today's date, which she can change.
 // settings[key] = { stepId: "YYYY-MM-DD" }; a step with "parts" has a date per part.
-const CHECKLISTS = ["applying", "testing", "phase4Steps"];
+const CHECKLISTS = ["applying", "testing", "phase4Steps", "licensing"];
 function checklistDone(step, d) { return step.doneWhen ? step.doneWhen.some(id => d[id]) : !!d[step.id]; }
 function checklistCardHtml(key) {
   const A = R[key], d = loadSettings()[key] || {};
   const done = A.steps.filter(st => checklistDone(st, d)).length;
+  const gate = A.gate ? d[A.gate.id] : "yes";
+  const gateHtml = A.gate ? `<p><strong>${esc(A.gate.question)}</strong></p><div class="choice-row gate-row">${["yes", "no"].map(v =>
+      `<label class="toggle"><input type="radio" name="gate-${key}" data-gate="${v}" ${gate === v ? "checked" : ""}><span>${v === "yes" ? "Yes" : "No"}</span></label>`).join("")}</div>` : "";
+  const count = gate === "no" ? "not planning" : gate === "yes" ? `${done} of ${A.steps.length} done` : "not answered yet";
   const row = (id, label, future) => `<div class="apply-row"><label class="toggle"><input type="checkbox" data-check="${id}" ${d[id] ? "checked" : ""}><span>${esc(label)}</span></label>
       ${d[id] ? `<input type="date" data-check-date="${id}" value="${esc(d[id])}" ${future ? "" : `max="${today()}"`} aria-label="Date for ${esc(label)}">` : ""}</div>`;
-  return `<div class="card checklist-card" data-checklist="${key}"><details class="library" data-logcard="${key}" ${logCardsOpen.has(key) ? "open" : ""}><summary>${esc(A.title)} <span class="muted">(${done} of ${A.steps.length} done)</span></summary>
-    <ol class="apply-steps">${A.steps.map(st => `<li>${st.parts ? `<strong>${esc(st.label)}</strong>${st.parts.map(p => row(p.id, p.label, p.future)).join("")}` : row(st.id, st.label, st.future)}
+  return `<div class="card checklist-card${gate === "no" ? " greyed" : ""}" data-checklist="${key}"><details class="library" data-logcard="${key}" ${logCardsOpen.has(key) ? "open" : ""}><summary>${esc(A.title)} <span class="muted">(${count})</span></summary>
+    ${gateHtml}${gate === "no" ? `<p class="muted">${esc(A.gate.noText)}</p>` : ""}
+    ${gate !== "yes" ? "</details></div>" : `<ol class="apply-steps">${A.steps.map(st => `<li>${st.parts ? `<strong>${esc(st.label)}</strong>${st.parts.map(p => row(p.id, p.label, p.future)).join("")}` : row(st.id, st.label, st.future)}
       ${st.hint ? `<p class="muted">${esc(st.hint)}</p>` : ""}
       ${st.dateNote && d[st.id] ? `<p class="muted">${esc(st.dateNote)}</p>` : ""}
       ${st.print ? `<button class="ghost" data-print-all type="button" style="width:100%;margin-top:8px">Print every form (one PDF)</button>
         <p class="error" data-print-error hidden></p><p class="muted">Fill each form first on Progress, inside its phase.</p>` : ""}</li>`).join("")}</ol>
-    <p class="muted">From NARM's application (${esc(A.source)}).</p></details></div>`;
+    ${A.source ? `<p class="muted">From NARM's application (${esc(A.source)}).</p>` : ""}</details></div>`}`;
 }
 // Progress: one bar per Credentialing checklist; the ticks and dates stay in Log (Tiney, Dec 9 2026).
 function checklistProgressHtml() {
   const st = loadSettings();
   return `<div class="card" id="credentialing-progress"><h2>Credentialing</h2>${CHECKLISTS.map(key => {
     const A = R[key], d = st[key] || {}, total = A.steps.length, have = A.steps.filter(x => checklistDone(x, d)).length, done = have >= total;
+    if (A.gate && d[A.gate.id] === "no") return `<div class="bar-row greyed"><div class="bar-label"><span>${esc(A.title)}</span><span>Not planning a state license</span></div><div class="bar"><div style="width:0"></div></div></div>`;
     return `<div class="bar-row${done ? " done" : ""}"><div class="bar-label"><span>${esc(A.title)}</span><span>${done ? `<span class="done-mark">✓</span> ` : ""}${have} of ${total} done</span></div>
       <div class="bar"><div style="width:${Math.round(have / total * 100)}%"></div></div></div>`;
   }).join("")}<p class="muted">Tick each step in Log.</p></div>`;
@@ -1837,6 +1878,7 @@ function wireChecklistCards() {
     const save = (id, val) => { const st = loadSettings(); st[key] = st[key] || {}; if (val) st[key][id] = val; else delete st[key][id]; saveSettings(st); };
     const redraw = () => { const y = window.scrollY; renderLog(); window.scrollTo(0, y); };
     card.querySelectorAll("[data-check]").forEach(b => b.onchange = () => { save(b.dataset.check, b.checked ? today() : null); redraw(); });
+    card.querySelectorAll("[data-gate]").forEach(b => b.onchange = () => { save(R[key].gate.id, b.dataset.gate); logCardsOpen.add(key); redraw(); });
     card.querySelectorAll("[data-check-date]").forEach(i => i.onchange = () => { if (i.value) { save(i.dataset.checkDate, i.value); redraw(); } });
     card.querySelectorAll("[data-print-all]").forEach(btn => btn.onclick = async () => {
       const err = btn.parentElement.querySelector("[data-print-error]");
