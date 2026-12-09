@@ -41,7 +41,7 @@ Tick everything that sounds like you.
 - I want a college degree
 - I do well with lectures, textbooks and exams
 
-**Paths that may fit you** [the paths her ticks point to, best match first]
+**Paths that may fit you** [the paths her ticks point to, best match first. Under each path the app shows "Matches you:" with only her matching ticks, not the full Matches list below (Tiney, Dec 9 2026).]
 
 **Apprenticeship (NARM's PEP route to the CPM)**
 You learn at births alongside a qualified preceptor, at her pace and yours, and study on your own. It fits hands-on, self-directed learners who need flexibility. You'll need to find a preceptor.
