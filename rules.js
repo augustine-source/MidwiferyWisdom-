@@ -396,6 +396,16 @@ const PEP_RULES = {
       { id: "passed", label: "Passed the NARM Exam" }
     ]
   },
+  // Credentialing → Phase 4: NARM's Step 3 "Certification" (Application, June 2025, page 13), deadline from page 7 (Tiney, Dec 9 2026).
+  phase4Steps: {
+    title: "Phase 4",
+    source: "NARM Certification Application, June 2025, pages 7 and 13",
+    steps: [
+      { id: "phase4Submitted", label: "Phase 4 (Form 113) submitted in Certemy", hint: "Due within 6 months of passing the exam (one 6-month extension can be requested)." },
+      { id: "outstanding", label: "Any outstanding documents, or updated CPR and neonatal resuscitation cards, submitted" },
+      { id: "cpmReceived", label: "CPM certificate received" }
+    ]
+  },
   phase4: {
     id: "p4-births",
     label: "Phase 4 (Primary) additional births",

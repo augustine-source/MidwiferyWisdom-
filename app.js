@@ -1806,7 +1806,7 @@ function saveSchools(list) { const st = loadSettings(); st.schools = list; saveS
 // ---------- Credentialing checklists: Applying and Testing (Tiney, Dec 9 2026) ----------
 // NARM's steps (rules.js → applying, testing). Each tick saves today's date, which she can change.
 // settings[key] = { stepId: "YYYY-MM-DD" }; a step with "parts" has a date per part.
-const CHECKLISTS = ["applying", "testing"];
+const CHECKLISTS = ["applying", "testing", "phase4Steps"];
 function checklistDone(step, d) { return step.doneWhen ? step.doneWhen.some(id => d[id]) : !!d[step.id]; }
 function checklistCardHtml(key) {
   const A = R[key], d = loadSettings()[key] || {};
@@ -1815,6 +1815,7 @@ function checklistCardHtml(key) {
       ${d[id] ? `<input type="date" data-check-date="${id}" value="${esc(d[id])}" ${future ? "" : `max="${today()}"`} aria-label="Date for ${esc(label)}">` : ""}</div>`;
   return `<div class="card checklist-card" data-checklist="${key}"><details class="library" data-logcard="${key}" ${logCardsOpen.has(key) ? "open" : ""}><summary>${esc(A.title)} <span class="muted">(${done} of ${A.steps.length} done)</span></summary>
     <ol class="apply-steps">${A.steps.map(st => `<li>${st.parts ? `<strong>${esc(st.label)}</strong>${st.parts.map(p => row(p.id, p.label, p.future)).join("")}` : row(st.id, st.label, st.future)}
+      ${st.hint ? `<p class="muted">${esc(st.hint)}</p>` : ""}
       ${st.dateNote && d[st.id] ? `<p class="muted">${esc(st.dateNote)}</p>` : ""}
       ${st.print ? `<button class="ghost" data-print-all type="button" style="width:100%;margin-top:8px">Print every form (one PDF)</button>
         <p class="error" data-print-error hidden></p><p class="muted">Fill each form first on Progress, inside its phase.</p>` : ""}</li>`).join("")}</ol>
