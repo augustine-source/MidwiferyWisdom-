@@ -589,7 +589,8 @@ const PEP_RULES = {
     { id: "201",  title: "Form 201",  name: "Skills verification (your preceptor initials and dates each item)", file: "forms/narm-form201-2025-06.pdf" },
     { id: "202",  title: "Form 202",  name: "Preceptor verification of skills, knowledge and abilities", file: "forms/narm-form202-2025-06.pdf" },
     { id: "205a", title: "Form 205a", name: "Document verification (your preceptor fills this in)",     file: "forms/narm-form205a-2025-06.pdf" },
-    { id: "205b", title: "Form 205b", name: "Document verification (you fill this in)",                 file: "forms/narm-form205b-2025-06.pdf" }
+    { id: "205b", title: "Form 205b", name: "Document verification (you fill this in)",                 file: "forms/narm-form205b-2025-06.pdf" },
+    { id: "206",  title: "Form 206",  name: "Second verification of skills (a second preceptor checks and signs; not one who signed Form 201)", file: "forms/narm-form206-2025-06.pdf" }
   ],
   // Form 700 is how a midwife registers with NARM as a preceptor. Linked on the Add preceptor screen and on her
   // page in Me while her registration isn't confirmed (Tiney, Dec 8 2026). Not part of "Print every form".
@@ -618,7 +619,8 @@ const PEP_RULES = {
       { id: "201",  label: "Form 201: Skills verification" },
       { id: "202",  label: "Form 202: Preceptor verification" },
       { id: "205a", label: "Form 205a: Document verification (preceptor)" },
-      { id: "205b", label: "Form 205b: Document verification (you)" }
+      { id: "205b", label: "Form 205b: Document verification (you)" },
+      { id: "206", label: "Form 206: Second verification of skills" }
     ],
     all: { id: "packet", label: "My whole signed application" }
   },
@@ -924,7 +926,7 @@ const PEP_RULES = {
     ]
   },
   // "Print every form": one PDF, in this order (filled forms use her picks on each form's screen).
-  printAllOrder: ["102", "110", "111", "112", "113", "200", "201", "202", "205a", "205b"],
+  printAllOrder: ["102", "110", "111", "112", "113", "200", "201", "202", "205a", "205b", "206"],
   formText: { fontSize: 9, minFontSize: 5.5 },
   siteCodes: { home: "HM", "birth-center": "FBC", hospital: "HL" },   // anything else: O (Other: car, outside, etc.)
   otherSiteCode: "O",
