@@ -1542,7 +1542,8 @@ function renderLearn() {
   const byTitle = (a, b) => a.title.localeCompare(b.title);
   const topics = [...new Set(lib.books.map(b => b.topic))].sort((a, b) => a.localeCompare(b));
   view.innerHTML = `<h1>Learn</h1>
-    <div class="card" id="lib-card"><h2>${esc(lib.title)}</h2>
+    <div class="card"><p>Study tied to what you log, and Bedside Tools, will live here.</p></div>
+    <div class="card" id="lib-card"><details class="library"><summary>${esc(lib.title)}</summary>
       <p class="muted">${lib.books.length} books in ${topics.length} topics. ★ marks a top pick from Midwifery Wisdom.</p>
       <input type="search" id="lib-search" placeholder="Search by title or author" aria-label="Search the library">
       <div id="lib-topics">${topics.map(t => {
@@ -1552,8 +1553,7 @@ function renderLearn() {
       }).join("")}</div>
       <ul class="plain books" id="lib-results" hidden>${[...lib.books].sort(byTitle).map(b => bookItemHtml(b, read)).join("")}</ul>
       <p class="muted" id="lib-none" hidden>No books match.</p>
-    </div>
-    <div class="card"><p>Study tied to what you log, and Bedside Tools, will live here.</p></div>` + disclaimer();
+    </details></div>` + disclaimer();
   const search = view.querySelector("#lib-search"), results = view.querySelector("#lib-results");
   search.addEventListener("input", () => {
     const q = search.value.trim().toLowerCase();
