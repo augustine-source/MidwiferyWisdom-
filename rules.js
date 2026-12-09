@@ -556,6 +556,35 @@ const PEP_RULES = {
     ],
     all: { id: "packet", label: "My whole signed application" }
   },
+  // Reading lists (Tiney, Dec 9 2026). Not shown in the app yet: for Exploring's "Books and reading".
+  // NARM's current Examination Reference List (info.narm.org/article/66, updated Oct 28 2026). NARM says an updated
+  // list for the revised exam outline is at info.narm.org/article/90-exam-updates; swap it in when that exam takes effect.
+  readingLists: {
+    narmExam: {
+      title: "NARM Examination Reference List", source: "https://info.narm.org/article/66-narm-examination-reference-list", checkedOn: "2026-12-09",
+      books: [
+        "Coad, Jane. Anatomy & Physiology for Midwives, 3rd ed., Churchill Livingstone, 2011",
+        "Davis, Elizabeth. Heart and Hands: A Midwife's Guide to Pregnancy and Birth, 5th ed., Ten Speed Press, 2012",
+        "Foster, Illysa & Lasser, Jon. Professional Ethics in Midwifery Practice, Jones and Bartlett, 2010",
+        "Frye, Anne. Holistic Midwifery, Vol. I: Care During Pregnancy, Labrys Press, rev. 2010",
+        "Frye, Anne. Holistic Midwifery, Vol. II: Care During Labor and Birth, 2nd ed., Labrys Press, 2013",
+        "Frye, Anne. Healing Passage, 6th ed., Labrys Press, 2010",
+        "Frye, Anne. Understanding Diagnostic Tests in the Childbearing Year, 7th ed., Labrys Press, 2007",
+        "Gaskin, Ina May. Spiritual Midwifery, 4th ed., The Book Publishing Company, 2002",
+        "Gruenberg, Bonnie. Birth Emergency Skills Training, Birth Guru Publications, 2009",
+        "Myles, Margaret. Myles Textbook for Midwives (Fraser/Cooper), 16th ed., Elsevier, 2014",
+        "Oxorn and Foote. Human Labor and Birth, 6th ed., McGraw Hill, 2013",
+        "Williams Obstetrics, 23rd ed., McGraw Hill, 2014",
+        "Mohrbacher, Nancy. Breastfeeding Answers Made Simple, Hale Publishing, 2010",
+        "Sinclair, Constance. A Midwife's Handbook, Saunders, 2004",
+        "Snell, BJ and Gardner, Sandra. Care of the Well Newborn, Jones and Bartlett, 2017",
+        "Varney, Helen. Varney's Midwifery, 5th ed., Jones and Bartlett, 2014",
+        "Weaver, Pam & Evans, Sharon. Practical Skills Guide for Midwifery, 5th ed., Morningstar Publishing, 2012",
+        "American Academy of Pediatrics. Neonatal Resuscitation Textbook, 7th ed., 2016"
+      ],
+      note: "NARM: when checking off Form 201, use the techniques described in the Practical Skills Guide for Midwifery and NARM's Candidate Information Booklet."
+    }
+  },
   // "Print every form": one PDF, in this order (filled forms use her picks on each form's screen).
   printAllOrder: ["102", "110", "111", "112", "113", "200", "201", "202", "205a", "205b"],
   formText: { fontSize: 9, minFontSize: 5.5 },
