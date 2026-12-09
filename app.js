@@ -28,14 +28,14 @@ function savePreceptors(list) { localStorage.setItem(PRECEPTORS_KEY, JSON.string
 const TRAININGS_KEY = "mwa:v1:trainings";
 const OLD_CERTS_KEY = "mwa:v1:certifications";   // earlier version of this screen
 function loadTrainings() {
-  try { const t = JSON.parse(localStorage.getItem(TRAININGS_KEY)); if (t) return { required: t.required || {}, courses: t.courses || [], birthWork: t.birthWork || {} }; } catch {}
+  try { const t = JSON.parse(localStorage.getItem(TRAININGS_KEY)); if (t) return { required: t.required || {}, courses: t.courses || [], birthWork: t.birthWork || {}, otherTrainings: t.otherTrainings || [] }; } catch {}
   return migrateOldCerts();
 }
 function saveTrainings(t) { localStorage.setItem(TRAININGS_KEY, JSON.stringify(t)); }
 // Moves trainings logged in the earlier version (17 topics) into the new layout. Nothing is lost.
 function migrateOldCerts() {
   let old; try { old = JSON.parse(localStorage.getItem(OLD_CERTS_KEY)) || []; } catch { old = []; }
-  const T = R.trainings, t = { required: {}, courses: [], birthWork: {} };
+  const T = R.trainings, t = { required: {}, courses: [], birthWork: {}, otherTrainings: [] };
   for (const topic of old) {
     const entries = Array.isArray(topic.entries) ? topic.entries
       : (topic.trainedOn || topic.expiresOn || topic.photo) ? [{ id: "e-" + topic.id, source: "", trainedOn: topic.trainedOn, expiresOn: topic.expiresOn, photo: topic.photo ? { ...topic.photo, key: "cert:" + topic.id } : null }] : [];
@@ -1810,7 +1810,7 @@ function renderMe() {
   if (meState.step === "checkin") return renderCheckinForm();
   if (meState.step === "required") return renderRequiredForm(meState.reqId);
   if (meState.step === "course") return renderCourseForm(meState.courseId, meState.domain, meState.name);
-  if (meState.step === "birthWork") return renderBirthWorkForm(meState.id);
+  if (meState.step === "birthWork") return renderBirthWorkForm(meState.id, meState.otherId);
   const ps = loadPreceptors();
   const logs = loadLogs();
   let html = `<h1>Me</h1>${shows("birthWork") ? birthWorkCardHtml() : ""}${shows("trainings") ? certsCardHtml() : ""}`;
@@ -1836,7 +1836,7 @@ function renderMe() {
   view.innerHTML = html + disclaimer();
   wireBackupCard();
   wireTrainingsCard();
-  view.querySelectorAll("[data-birthwork]").forEach(b => b.onclick = () => { meState = { step: "birthWork", id: b.dataset.birthwork }; renderMe(); });
+  view.querySelectorAll("[data-birthwork]").forEach(b => b.onclick = () => { meState = { step: "birthWork", id: b.dataset.birthwork, otherId: b.dataset.other }; renderMe(); });
   wireApplicationCard();
   wireCyclePicker(document.getElementById("cycle-picker"), p => {
     const err = document.getElementById("cycle-error");
@@ -2092,39 +2092,59 @@ function renderCourseForm(courseId, domainId, presetName) {
 // ---------- Birth work trainings: doula and childbirth education, shown only while Exploring (Tiney, Dec 9 2026) ----------
 function birthWorkCardHtml() {
   const t = loadTrainings();
-  return `<div class="card"><h2>Birth work trainings</h2>${R.trainings.birthWork.map(r => {
-    const rec = t.birthWork[r.id] || {};
+  const row = (attr, label, rec) => {
     const bits = [rec.name ? esc(rec.name) : "", rec.completedOn ? `Completed ${esc(rec.completedOn)}` : "", rec.certificate ? "📎" : ""].filter(Boolean);
-    return `<div class="log-item"><button class="log-open" data-birthwork="${r.id}"><strong>${esc(r.label)}</strong><br>
+    return `<div class="log-item"><button class="log-open" ${attr}><strong>${esc(label)}</strong><br>
       <span class="muted">${bits.length ? bits.join(" · ") : "Not added yet"}</span> <span class="edit-mark">Open ›</span></button></div>`;
-  }).join("")}</div>`;
+  };
+  return `<div class="card"><h2>Birth work trainings</h2>
+    ${R.trainings.birthWork.map(r => row(`data-birthwork="${r.id}"`, r.label, t.birthWork[r.id] || {})).join("")}
+    ${t.otherTrainings.map(o => row(`data-birthwork="other" data-other="${esc(o.id)}"`, o.title, o)).join("")}
+    <button class="ghost" data-birthwork="other" style="width:100%;margin-top:12px">＋ Add a training</button></div>`;
 }
-function renderBirthWorkForm(id) {
-  const row = R.trainings.birthWork.find(r => r.id === id); if (!row) return backToMe();
-  const c = loadTrainings().birthWork[id] || {};
+// id "other" = a training she adds herself ("＋ Add a training", Tiney, Dec 9 2026), kept in trainings.otherTrainings.
+function renderBirthWorkForm(id, otherId) {
+  const other = id === "other";
+  const row = other ? { label: "Add a training" } : R.trainings.birthWork.find(r => r.id === id); if (!row) return backToMe();
+  const existing = other && otherId ? loadTrainings().otherTrainings.find(o => o.id === otherId) : null;
+  if (other && otherId && !existing) return backToMe();
+  const c = other ? (existing || {}) : loadTrainings().birthWork[id] || {};
   const newKeys = [];
-  view.innerHTML = `<button class="back" id="back">‹ Back</button><h1>${esc(row.label)}</h1>
-    <form id="bw-form" class="card" novalidate>
+  view.innerHTML = `<button class="back" id="back">‹ Back</button><h1>${esc(existing ? existing.title : row.label)}</h1>
+    <form id="bw-form" class="card" novalidate><p class="error" id="form-error" hidden></p>
+      ${other ? `<fieldset><label class="q" for="title">What training was it?</label><input type="text" id="title" value="${esc(c.title || "")}" autocomplete="off"></fieldset>` : ""}
       <fieldset><label class="q" for="name">Course, teacher or organization</label><input type="text" id="name" value="${esc(c.name || "")}" autocomplete="off"></fieldset>
       <fieldset><label class="q" for="completedOn">Date completed</label><input type="date" id="completedOn" value="${esc(c.completedOn || "")}"></fieldset>
       <fieldset id="cert"></fieldset>
       <button class="primary" type="submit">Save</button>
-      ${c.name || c.completedOn || c.certificate ? `<button type="button" class="ghost" id="clear" style="width:100%;margin-top:10px">Clear this training</button>` : ""}
+      ${existing ? `<button type="button" class="ghost" id="clear" style="width:100%;margin-top:10px">Delete this training</button>`
+        : !other && (c.name || c.completedOn || c.certificate) ? `<button type="button" class="ghost" id="clear" style="width:100%;margin-top:10px">Clear this training</button>` : ""}
     </form>` + disclaimer();
   const cert = photoField(document.getElementById("cert"), "Certificate", c.certificate, newKeys);
-  const save = rec => { const t = loadTrainings(); if (rec) t.birthWork[id] = rec; else delete t.birthWork[id]; saveTrainings(t); };
+  const save = rec => {
+    const t = loadTrainings();
+    if (other) {
+      t.otherTrainings = t.otherTrainings.filter(o => o.id !== (existing && existing.id));
+      if (rec) t.otherTrainings.push({ ...(existing || { id: crypto.randomUUID(), createdAt: new Date().toISOString() }), ...rec });
+    } else if (rec) t.birthWork[id] = rec; else delete t.birthWork[id];
+    saveTrainings(t);
+  };
   document.getElementById("back").onclick = async () => { await finishPhotos([], [c.certificate], newKeys); backToMe(); };
   document.getElementById("bw-form").onsubmit = async e => {
     e.preventDefault();
     const rec = { name: document.getElementById("name").value.trim(), completedOn: document.getElementById("completedOn").value || null,
       certificate: cert(), updatedAt: new Date().toISOString() };
+    if (other) {
+      rec.title = document.getElementById("title").value.trim();
+      if (!rec.title) { const err = document.getElementById("form-error"); err.textContent = "Please say what training it was."; err.hidden = false; return; }
+    }
     await finishPhotos([c.certificate], [rec.certificate], newKeys);
     save(rec.name || rec.completedOn || rec.certificate ? rec : null);
     backToMe();
   };
   const clear = document.getElementById("clear");
   if (clear) clear.onclick = async () => {
-    if (!confirm(`Clear your ${row.label.toLowerCase()}, with its certificate?`)) return;
+    if (!confirm(existing ? `Delete "${existing.title}", with its certificate?` : `Clear your ${row.label.toLowerCase()}, with its certificate?`)) return;
     await finishPhotos([c.certificate], [], newKeys); save(null); backToMe();
   };
 }
