@@ -731,6 +731,63 @@ const PEP_RULES = {
       ]
     }
   },
+  // ---------- Exploring: "My path" on Progress (wording approved by Tiney, Dec 9 2026; docs/exploring-copy.md) ----------
+  myPath: {
+    mapUrl: "",   // MWC's clickable state-law map: link pending from Tiney's design team
+    setting: {
+      question: "Where do you want to practice when you're done?",
+      options: [
+        { id: "community", label: "Home or birth center (community birth)",
+          text: "Most community midwives in the US are Certified Professional Midwives (CPMs). There are two main routes to the CPM: an apprenticeship with a qualified preceptor (NARM's PEP route), or a MEAC-accredited midwifery school. Many states also license CPMs. CNMs can attend births in any setting; how independently they practice depends on the state. A small number of states also license naturopathic midwives: naturopathic doctors who've completed extra midwifery training." },
+        { id: "hospital", label: "Hospital",
+          text: "Hospital midwives are almost always Certified Nurse-Midwives (CNMs). That means becoming a nurse first, then finishing an accredited graduate midwifery program. A few states also license Certified Midwives (CMs), who take the same graduate program without the nursing degree." },
+        { id: "both", label: "Both",
+          text: "The CNM gives you the widest choice, because CNMs can work in hospitals, birth centers and homes. Some midwives start as CPMs in community birth and add a nursing or graduate degree later." }
+      ],
+      note: "Every state's laws are different. Check what's legal where you plan to practice."
+    },
+    state: {
+      question: "Where do you plan to practice?",
+      intro: "Every state sets its own rules for midwives. Before you choose a path, check what's legal in [state]:",
+      checks: [
+        ["CPMs", "are they legal, licensed, or not allowed?"],
+        ["Licenses", "does the state have its own midwifery license, with extra requirements beyond the national credential?"],
+        ["CNMs", "can they practice on their own, or do they need a physician's oversight?"],
+        ["Naturopathic midwives", "are they licensed?"]
+      ],
+      link: "See what's legal in [state] on the Midwifery Wisdom map ›",
+      note: "Laws change. Check with your state's licensing board before you commit to a path.",
+      states: ["Alabama","Alaska","Arizona","Arkansas","California","Colorado","Connecticut","Delaware","District of Columbia","Florida","Georgia","Hawaii","Idaho","Illinois","Indiana","Iowa","Kansas","Kentucky","Louisiana","Maine","Maryland","Massachusetts","Michigan","Minnesota","Mississippi","Missouri","Montana","Nebraska","Nevada","New Hampshire","New Jersey","New Mexico","New York","North Carolina","North Dakota","Ohio","Oklahoma","Oregon","Pennsylvania","Rhode Island","South Carolina","South Dakota","Tennessee","Texas","Utah","Vermont","Virginia","Washington","West Virginia","Wisconsin","Wyoming"]
+    },
+    learning: {
+      question: "How do you learn best?",
+      intro: "Tick everything that sounds like you.",
+      styles: [
+        { id: "handsOn", label: "I learn best hands-on, by doing", short: "hands-on" },
+        { id: "mentor", label: "I want one mentor who teaches me one-on-one", short: "one mentor" },
+        { id: "ownPace", label: "I'm self-motivated and like to set my own pace", short: "own pace" },
+        { id: "flexible", label: "I need a flexible schedule around work or family", short: "flexible" },
+        { id: "curriculum", label: "I like a set curriculum with clear deadlines", short: "curriculum" },
+        { id: "classmates", label: "I learn well with classmates and a teacher", short: "classmates" },
+        { id: "degree", label: "I want a college degree", short: "degree" },
+        { id: "exams", label: "I do well with lectures, textbooks and exams", short: "lectures and exams" }
+      ],
+      resultsTitle: "Paths that may fit you",
+      paths: [
+        { id: "pep", title: "Apprenticeship (NARM's PEP route to the CPM)", matches: ["handsOn", "mentor", "ownPace", "flexible"],
+          text: "You learn at births alongside a qualified preceptor, at her pace and yours, and study on your own. It fits hands-on, self-directed learners who need flexibility. You'll need to find a preceptor." },
+        { id: "meac", title: "Midwifery school (MEAC-accredited, to the CPM)", matches: ["curriculum", "classmates", "degree", "flexible"], matchNote: { flexible: "flexible (online schools)" },
+          text: "A set program with classes, deadlines and teachers, online or in person. You still complete a clinical apprenticeship with a preceptor, so you get both structured study and hands-on training. It's very thorough, but costs a lot more than NARM's PEP route. Some schools give a degree. Some states require a MEAC-accredited education to be licensed, so check your state." },
+        { id: "cnm", title: "Nursing, then graduate midwifery (to the CNM)", matches: ["degree", "curriculum", "exams", "classmates"],
+          text: "The most structured path, and the most expensive. Usually you get a nursing degree, work as a nurse, then finish a graduate midwifery program. A few schools offer an accelerated program that combines nursing and midwifery in one. It fits learners who want a degree and do well with structure, classrooms and exams." },
+        { id: "cm", title: "Graduate midwifery without nursing (to the CM)", matches: ["degree", "curriculum", "exams", "classmates"],
+          text: "A few schools offer a graduate midwifery program for people who aren't nurses. These programs are accredited by ACME, the accreditor linked to ACNM. Graduates sit the same national exam as CNMs and earn the Certified Midwife (CM) credential. CMs are licensed in only a few states, so check your state." },
+        { id: "nd", title: "Naturopathic medicine, then midwifery (naturopathic midwife)", matches: ["degree", "curriculum", "exams", "classmates"],
+          text: "First you become a naturopathic doctor (ND), through a four-year graduate program at an accredited naturopathic medical school. Then you complete extra midwifery training. It's long, academic and costly, and it blends midwifery with naturopathic medicine. Only a small number of states license naturopathic midwives, so check your state." }
+      ],
+      note: "Your learning style is one piece of the decision, along with where you want to practice and what's legal in your state."
+    }
+  },
   // "Print every form": one PDF, in this order (filled forms use her picks on each form's screen).
   printAllOrder: ["102", "110", "111", "112", "113", "200", "201", "202", "205a", "205b"],
   formText: { fontSize: 9, minFontSize: 5.5 },

@@ -770,7 +770,7 @@ function renderProgress() {
 
   const births = shows("births"), narmForms = shows("narmForms");
   let html = `<h1>Progress</h1>`;
-  if (shows("myPath")) html += `<div class="card"><h2>My path</h2><p class="muted">Coming next: where you want to practice, what's legal in your state, and how you learn best.</p></div>`;
+  if (shows("myPath")) html += myPathHtml();
   if (!births && !narmForms && !shows("myPath")) html += `<div class="card"><p>Nothing to track yet for the life cycles you've chosen.</p><p class="muted">You can change your life cycles anytime in Me.</p></div>`;
   if (births || narmForms) html += `<div class="card" id="phases">`;
   if (births) for (const g of PROGRESS_GROUPS) {
@@ -810,6 +810,7 @@ function renderProgress() {
   view.querySelectorAll("#phases > details").forEach(d => d.ontoggle = () => {
     if (d.open) phasesOpen.add(d.dataset.group); else phasesOpen.delete(d.dataset.group);
   });
+  if (shows("myPath")) wireMyPath();
   if (births) {
     wireF201(document.getElementById("f201"));
     document.getElementById("f201-review").onclick = () => { progState = { step: "review" }; renderProgress(); window.scrollTo(0, 0); };
@@ -823,6 +824,49 @@ function renderProgress() {
     catch (ex) { err.textContent = "Sorry, the forms couldn't be made. Please try again."; err.hidden = false; }
     btn.disabled = false; btn.textContent = "Print every form (one PDF)";
   };
+}
+
+// ---------- My path (Exploring; Tiney, Dec 9 2026) ----------
+// Three choices in any order, each showing its result. settings.myPath = { setting, state, styles: [] }.
+const myPathOpen = new Set();
+const myPath = () => loadSettings().myPath || { styles: [] };
+function saveMyPath(m) { const st = loadSettings(); st.myPath = m; saveSettings(st); }
+function myPathHtml() {
+  const P = R.myPath, m = myPath();
+  const setting = P.setting.options.find(o => o.id === m.setting);
+  const styles = m.styles || [];
+  const fill = t => esc(t).replace(/\[state\]/g, esc(m.state || ""));
+  const ranked = P.learning.paths.map((p, i) => ({ p, i, hit: p.matches.filter(x => styles.includes(x)) }))
+    .filter(r => r.hit.length).sort((a, b) => b.hit.length - a.hit.length || a.i - b.i);
+  const shortOf = (p, id) => (p.matchNote && p.matchNote[id]) || P.learning.styles.find(s => s.id === id).short;
+  const part = (key, title, status, body) => `<details class="domain" data-path="${key}" ${myPathOpen.has(key) ? "open" : ""}>
+    <summary>${esc(title)}<span class="f-count">${status ? `<span class="done-mark">✓</span> ${esc(status)}` : "Not done yet"}</span></summary>${body}</details>`;
+  let html = `<div class="card" id="my-path"><h2>My path</h2>`;
+  html += part("setting", P.setting.question, setting && setting.label.replace(/ \(.*\)$/, ""), `
+    <div class="chips">${P.setting.options.map(o => `<label><input type="radio" name="path-setting" value="${o.id}" ${o.id === m.setting ? "checked" : ""}><span>${esc(o.label)}</span></label>`).join("")}</div>
+    ${setting ? `<div class="path-result"><p>${esc(setting.text)}</p><p class="muted"><em>${esc(P.setting.note)}</em></p></div>` : ""}`);
+  html += part("state", P.state.question, m.state, `
+    <select id="path-state" aria-label="State"><option value="">Choose a state</option>${P.state.states.map(st => `<option ${st === m.state ? "selected" : ""}>${esc(st)}</option>`).join("")}</select>
+    ${m.state ? `<div class="path-result"><p>${fill(P.state.intro)}</p><ul class="plain">${P.state.checks.map(([b, t]) => `<li><strong>${esc(b)}:</strong> ${esc(t)}</li>`).join("")}</ul>
+      ${P.mapUrl ? `<p><a href="${esc(P.mapUrl)}" target="_blank" rel="noopener">${fill(P.state.link)}</a></p>` : `<p class="muted">The Midwifery Wisdom state map is coming soon.</p>`}
+      <p class="muted"><em>${esc(P.state.note)}</em></p></div>` : ""}`);
+  html += part("learning", P.learning.question, styles.length ? `${styles.length} ticked` : "", `
+    <p class="muted">${esc(P.learning.intro)}</p>
+    <div class="chips">${P.learning.styles.map(st => `<label><input type="checkbox" name="path-style" value="${st.id}" ${styles.includes(st.id) ? "checked" : ""}><span>${esc(st.label)}</span></label>`).join("")}</div>
+    ${ranked.length ? `<div class="path-result"><h3>${esc(P.learning.resultsTitle)}</h3>${ranked.map(({ p, hit }) => `<div class="path-option"><p><strong>${esc(p.title)}</strong></p><p>${esc(p.text)}</p>
+      <p class="muted">Matches you: ${esc(hit.map(id => shortOf(p, id)).join(", "))}.</p></div>`).join("")}
+      <p class="muted"><em>${esc(P.learning.note)}</em></p></div>` : ""}`);
+  return html + `</div>`;
+}
+function wireMyPath() {
+  const card = document.getElementById("my-path"); if (!card) return;
+  const redraw = () => { const y = window.scrollY; renderProgress(); window.scrollTo(0, y); };
+  card.querySelectorAll("details[data-path]").forEach(d => d.ontoggle = () => { if (d.open) myPathOpen.add(d.dataset.path); else myPathOpen.delete(d.dataset.path); });
+  card.querySelectorAll('input[name="path-setting"]').forEach(r => r.onchange = () => { const m = myPath(); m.setting = r.value; saveMyPath(m); redraw(); });
+  card.querySelector("#path-state").onchange = e => { const m = myPath(); m.state = e.target.value; saveMyPath(m); redraw(); };
+  card.querySelectorAll('input[name="path-style"]').forEach(c => c.onchange = () => {
+    const m = myPath(); m.styles = [...card.querySelectorAll('input[name="path-style"]:checked')].map(i => i.value); saveMyPath(m); redraw();
+  });
 }
 
 // Form 201 reference copy: NARM's rule first, then her dates on a stamped copy plus a clean blank Form 201.
