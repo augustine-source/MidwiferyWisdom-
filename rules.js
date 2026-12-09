@@ -790,7 +790,7 @@ const PEP_RULES = {
   myPath: {
     mapUrl: "",
     // Last drop-down in My midwifery pathway (Log): the one pathway she has chosen. Next steps show in
-    // Progress → Decisions made. Next-step wording: DRAFT by Claude, waiting for Tiney's review (Dec 9 2026).
+    // Progress → Decisions made. Next-step wording drafted by Claude, edited and approved by Tiney (Dec 9 2026).
     chosen: {
       question: "I have chosen",
       none: "No pathway chosen yet. Choose yours in Log.",
@@ -798,10 +798,11 @@ const PEP_RULES = {
       nextSteps: {
         pep: [
           "Read NARM's requirements for the PEP route on narm.org.",
-          "Find a NARM Registered Preceptor and put your work agreement in writing.",
+          "Take a doula training or other childbirth education training.",
           "Start Phase 1: attend 10 births in any role, such as observer or doula.",
           "Turn on Apprenticing in Me to log every birth and visit as it happens.",
-          "Take CPR and neonatal resuscitation courses with a hands-on part."
+          "Take CPR and neonatal resuscitation courses with a hands-on part.",
+          "Find a NARM Registered Preceptor, put your work agreement in writing, and start the assisting phase while you do your self study here in this app."
         ],
         meac: [
           "Find MEAC-accredited schools on MEAC's website and add them to School comparisons.",
@@ -826,7 +827,7 @@ const PEP_RULES = {
           "Check that your state licenses naturopathic doctors and lets them practice midwifery.",
           "Earn a bachelor's degree and take the science courses naturopathic schools require.",
           "Find accredited naturopathic medical schools and add them to School comparisons.",
-          "Pass the naturopathic licensing exams (NPLEX) and complete extra midwifery training."
+          "Pass the naturopathic licensing exams (NPLEX) and complete extra midwifery training, often by apprenticeship like the PEP process."
         ]
       }
     },
