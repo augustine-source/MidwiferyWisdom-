@@ -229,7 +229,8 @@ const SHOWS = {
   trainings: ["apprenticing", "credentialing", "practicing"], // CPR, NRP and all trainings
   application: ["credentialing"],                             // My NARM application uploads
   narmForms: ["apprenticing", "credentialing"],               // "All NARM forms" printing
-  myPath: ["exploring"]
+  myPath: ["exploring"],
+  reading: ["exploring"]                                      // MWC Section 1 reading list, on Log
 };
 function lifeCycles() { return loadSettings().lifeCycles || []; }
 function shows(part) { const on = lifeCycles(); return SHOWS[part].some(c => on.includes(c)); }
@@ -486,9 +487,10 @@ function renderLog() {
   if (logState.step === "f201") return renderF201Today();
   if (!shows("births")) {
     const kept = loadLogs().length;
-    view.innerHTML = `<h1>Log</h1><div class="card"><p>Nothing to log yet for the life cycles you've chosen.</p>
-      ${kept ? `<p class="muted">Your ${kept} earlier log${kept === 1 ? " is" : "s are"} kept. Turn Apprenticing on in Me to see ${kept === 1 ? "it" : "them"}.</p>` : ""}
-      <p class="muted">You can change your life cycles anytime in Me.</p></div>` + disclaimer();
+    view.innerHTML = `<h1>Log</h1>${shows("reading") ? readingCardHtml() : `<div class="card"><p>Nothing to log yet for the life cycles you've chosen.</p>
+      <p class="muted">You can change your life cycles anytime in Me.</p></div>`}
+      ${kept ? `<p class="muted">Your ${kept} earlier log${kept === 1 ? " is" : "s are"} kept. Turn Apprenticing on in Me to see ${kept === 1 ? "it" : "them"}.</p>` : ""}` + disclaimer();
+    wireReadingCard();
     return;
   }
 
@@ -506,7 +508,9 @@ function renderLog() {
       <button class="ghost small" data-edit="${esc(r.id)}">Edit</button>
     </div>`).join("");
   html += `<p class="muted">Saved only on this phone, in this browser.</p></div>`;
+  if (shows("reading")) html += readingCardHtml();
   view.innerHTML = html + disclaimer();
+  wireReadingCard();
 
   document.getElementById("new-log").onclick = () => { logState = { step: "choose" }; renderLog(); };
   view.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => {
@@ -1677,6 +1681,27 @@ function bookItemHtml(b, read) {
     <div class="book-text"><strong>${esc(b.title)}</strong>${b.star ? ` <span class="star" title="Top pick">★</span>` : ""}
       <div class="muted">${esc(b.authors)}${b.edition ? ` · ${esc(b.edition)}` : ""}</div></div>
     <label class="book-read"><input type="checkbox" data-book="${esc(b.title)}" ${read[k] ? "checked" : ""}> Read</label></li>`;
+}
+
+// ---------- Exploring reading list on Log: MWC Section 1, a bar toward all 18 (Tiney, Dec 9 2026) ----------
+function readingCardHtml() {
+  const list = R.readingLists.mwcBeginning, read = booksRead();
+  const starred = new Set(R.readingLists.mwcLibrary.books.filter(b => b.star).map(b => bookKey(b.title)));
+  const books = list.books.map(b => ({ ...b, star: starred.has(bookKey(b.title)) })).sort((a, b) => a.title.localeCompare(b.title));
+  const have = books.filter(b => read[bookKey(b.title)]).length, total = books.length;
+  return `<div class="card" id="reading-card"><h2>Recommended reading</h2>
+    <p class="muted">Midwifery Wisdom's Beginning Midwifery list. ★ marks a top pick.</p>
+    <div class="bar-row${have >= total ? " done" : ""}"><div class="bar-label"><span>Books read</span><span>${have >= total ? `<span class="done-mark">✓</span> ` : ""}${have} of ${total}</span></div>
+      <div class="bar"><div style="width:${Math.round(have / total * 100)}%"></div></div></div>
+    <ul class="plain books">${books.map(b => bookItemHtml(b, read)).join("")}</ul></div>`;
+}
+function wireReadingCard() {
+  const card = document.getElementById("reading-card"); if (!card) return;
+  card.addEventListener("change", e => {
+    const box = e.target.closest("input[data-book]"); if (!box) return;
+    setBookRead(box.dataset.book, box.checked);
+    const y = window.scrollY; renderLog(); window.scrollTo(0, y);
+  });
 }
 
 // ---------- LEARN ----------
