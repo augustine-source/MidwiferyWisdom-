@@ -235,7 +235,7 @@ const SHOWS = {
   docsNote: ["credentialing"],
   primaryLog: ["credentialing"],
   applying: ["credentialing"],                                // Log: the Applying checklist (Tiney, Dec 9 2026)                              // Log: Primary-only logging when Apprenticing is off (Tiney, Dec 9 2026)                                // "Documents, deadlines and settings" note on Me (Tiney, Dec 9 2026)
-  reading: ["exploring", "apprenticing", "practicing", "founding"]   // reading log (Log) and reading lists (Progress)
+  reading: ["exploring", "apprenticing", "practicing", "precepting", "founding"]   // reading log (Log) and reading lists (Progress)
 };
 function lifeCycles() { return loadSettings().lifeCycles || []; }
 function shows(part) { const on = lifeCycles(); return SHOWS[part].some(c => on.includes(c)); }
@@ -1885,7 +1885,7 @@ function renderSchoolForm(id) {
 function readingProgressHtml() {
   const lib = R.readingLists.mwcLibrary, read = booksRead(), byTitle = (a, b) => a.title.localeCompare(b.title);
   let html = `<div class="card" id="reading-progress"><h2>Reading</h2><p class="muted">${MARKS_LEGEND}</p>`;
-  const tabs = readingSections().map(sec => ({ id: sec.id, name: sec.name, books: lib.books.filter(b => b.section === sec.id) }));
+  const tabs = readingSections().map(sec => ({ id: sec.id, name: sec.name, books: lib.books.filter(b => b.section === sec.id || (b.alsoIn || []).includes(sec.id)) }));
   html += tabs.map(sec => {
     const books = sec.books.slice().sort(byTitle);
     const have = books.filter(b => read[bookKey(b.title)]).length, total = books.length, key = "read-" + sec.id;

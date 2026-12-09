@@ -597,6 +597,7 @@ const PEP_RULES = {
         { id: "beginning", name: "Beginning", lifeCycle: "exploring" },
         { id: "learning", name: "Learning", lifeCycle: "apprenticing" },
         { id: "mastering", name: "Mastering", lifeCycle: "practicing" },
+        { id: "precepting", name: "Precepting", lifeCycle: "precepting" },   // Tiney, Dec 9 2026
         { id: "leading", name: "Leading", lifeCycle: "founding" }   // Tiney, Dec 9 2026: no list for Credentialing; "Practicing" renamed Leading (the business stage)
       ],
       books: [
@@ -608,7 +609,7 @@ const PEP_RULES = {
         {"section": "beginning", "title": "Becoming a Student Midwife: The Survival Guide for Passionate Applicants", "authors": "Ellie Durant", "edition": "", "topic": "Becoming a Midwife", "topPick": true},
         {"section": "beginning", "title": "Fundamentals of Midwifery: A Textbook for Students", "authors": "Louise Lewis", "edition": "1st", "topic": "Becoming a Midwife"},
         {"section": "beginning", "title": "Ina May's Guide to Childbirth", "authors": "Ina May Gaskin", "edition": "", "topic": "Birth Philosophy & Physiologic Birth"},
-        {"section": "beginning", "title": "Birthsong Midwifery Workbook", "authors": "Daphne Singingtree, Ellen Klowden", "edition": "6th", "topic": "Becoming a Midwife"},
+        {"section": "beginning", "title": "Birthsong Midwifery Workbook", "authors": "Daphne Singingtree, Ellen Klowden", "edition": "6th", "topic": "Becoming a Midwife", "alsoIn": ["precepting"]},
         {"section": "beginning", "title": "The First Forty Days: The Essential Art of Nourishing the New Mother", "authors": "Heng Ou, Amely Greeven, Marisa Belger", "edition": "", "topic": "Postpartum & Newborn", "topPick": true},
         {"section": "beginning", "title": "Paths to Becoming a Midwife: Getting an Education", "authors": "Jan Tritten, Kelly Moye", "edition": "", "topic": "Becoming a Midwife"},
         {"section": "beginning", "title": "Birth Matters: A Midwife's Manifesta", "authors": "Ina May Gaskin", "edition": "", "topic": "Birth Philosophy & Physiologic Birth"},
@@ -723,8 +724,14 @@ const PEP_RULES = {
         {"section": "learning", "title": "A Midwife's Handbook", "authors": "Constance Sinclair", "edition": "Saunders, 2004", "topic": "Clinical Textbooks & References", "mwc": false, "narm": true},
         {"section": "learning", "title": "Care of the Well Newborn", "authors": "BJ Snell, Sandra Gardner", "edition": "Jones and Bartlett, 2017", "topic": "Postpartum & Newborn", "mwc": false, "narm": true},
         {"section": "learning", "title": "Varney's Midwifery", "authors": "Helen Varney", "edition": "5th ed., Jones and Bartlett, 2014", "topic": "Clinical Textbooks & References", "mwc": false, "narm": true},
-        {"section": "learning", "title": "Practical Skills Guide for Midwifery", "authors": "Pam Weaver, Sharon Evans", "edition": "5th ed., Morningstar Publishing, 2012", "topic": "Clinical Textbooks & References", "mwc": false, "narm": true},
-        {"section": "learning", "title": "Neonatal Resuscitation Textbook", "authors": "American Academy of Pediatrics", "edition": "7th ed., 2016", "topic": "Emergencies", "mwc": false, "narm": true}
+        {"section": "learning", "title": "Practical Skills Guide for Midwifery", "authors": "Pam Weaver, Sharon Evans", "edition": "5th ed., Morningstar Publishing, 2012", "topic": "Clinical Textbooks & References", "mwc": false, "narm": true, "alsoIn": ["precepting"]},
+        {"section": "learning", "title": "Neonatal Resuscitation Textbook", "authors": "American Academy of Pediatrics", "edition": "7th ed., 2016", "topic": "Emergencies", "mwc": false, "narm": true},
+        // Precepting list (Tiney, Dec 9 2026): few books exist for midwifery preceptors, so nursing texts fill in for now.
+        {"section": "precepting", "title": "Global Midwifery Mentorship: Building Capacity Through Connection", "authors": "Elaine Jefford, Lyn Ebert (eds.)", "edition": "1st, Routledge", "topic": "Precepting & Teaching"},
+        {"section": "precepting", "title": "Enabling Learning in Nursing and Midwifery Practice: A Guide for Mentors", "authors": "Sue West, Tim Clark, Melanie Jasper (eds.)", "edition": "Wiley, 2008", "topic": "Precepting & Teaching"},
+        {"section": "precepting", "title": "Mastering Precepting: A Nurse's Handbook for Success", "authors": "Beth Tamplet Ulrich", "edition": "3rd, Sigma, 2023", "topic": "Precepting & Teaching"},
+        {"section": "precepting", "title": "The Nurse Preceptor Toolkit", "authors": "Beth Heuer, Cynthia A. Danford", "edition": "1st, Elsevier, 2024", "topic": "Precepting & Teaching"},
+        {"section": "precepting", "title": "Clinical Teaching Strategies in Nursing", "authors": "Marilyn H. Oermann, et al.", "edition": "6th, Springer, 2023", "topic": "Precepting & Teaching"}
       ]
     }
   },
