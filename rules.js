@@ -583,6 +583,32 @@ const PEP_RULES = {
         "American Academy of Pediatrics. Neonatal Resuscitation Textbook, 7th ed., 2016"
       ],
       note: "NARM: when checking off Form 201, use the techniques described in the Practical Skills Guide for Midwifery and NARM's Candidate Information Booklet."
+    },
+    // MWC Recommended Reading, Section 1 (Beginning Midwifery): shown to Exploring students (Tiney, Dec 9 2026).
+    // From the "MWC Recommended Reading Masterlist" sheet in Tiney's Drive (final). Sections 2-4 and the full
+    // MWC library by topic belong in Learn.
+    mwcBeginning: {
+      title: "Midwifery Wisdom recommended reading: Beginning Midwifery", checkedOn: "2026-12-09",
+      books: [
+        { "title": "Simkin's Labor Progress Handbook: Early Interventions to Prevent and Treat Dystocia", "authors": "Penny Simkin, Lisa Hanson, Ruth Ancheta", "edition": "5th (2024)", "topic": "Labor & Birth Skills"},
+        { "title": "Birthing from Within: An Extra-Ordinary Guide to Childbirth Preparation", "authors": "Pam England, Rob Horowitz", "edition": "1st", "topic": "Birth Philosophy & Physiologic Birth"},
+        { "title": "Baby Catcher: Chronicles of a Modern Midwife", "authors": "Peggy Vincent", "edition": "", "topic": "Midwifery Stories & History"},
+        { "title": "Killing the Black Body: Race, Reproduction, and the Meaning of Liberty", "authors": "Dorothy Roberts", "edition": "", "topic": "Birth Justice & Equity"},
+        { "title": "Call the Midwife: A True Story of the East End in the 1950s", "authors": "Jennifer Worth", "edition": "", "topic": "Midwifery Stories & History"},
+        { "title": "Becoming a Student Midwife: The Survival Guide for Passionate Applicants", "authors": "Ellie Durant", "edition": "", "topic": "Becoming a Midwife"},
+        { "title": "Fundamentals of Midwifery: A Textbook for Students", "authors": "Louise Lewis", "edition": "1st", "topic": "Becoming a Midwife"},
+        { "title": "Ina May's Guide to Childbirth", "authors": "Ina May Gaskin", "edition": "", "topic": "Birth Philosophy & Physiologic Birth"},
+        { "title": "Birthsong Midwifery Workbook", "authors": "Daphne Singingtree, Ellen Klowden", "edition": "6th", "topic": "Becoming a Midwife"},
+        { "title": "The First Forty Days: The Essential Art of Nourishing the New Mother", "authors": "Heng Ou, Amely Greeven, Marisa Belger", "edition": "", "topic": "Postpartum & Newborn"},
+        { "title": "Paths to Becoming a Midwife: Getting an Education", "authors": "Jan Tritten, Kelly Moye", "edition": "", "topic": "Becoming a Midwife"},
+        { "title": "Birth Matters: A Midwife's Manifesta", "authors": "Ina May Gaskin", "edition": "", "topic": "Birth Philosophy & Physiologic Birth"},
+        { "title": "Pushed: The Painful Truth About Childbirth and Modern Maternity Care", "authors": "Jennifer Block", "edition": "", "topic": "Birth Philosophy & Physiologic Birth"},
+        { "title": "In Good Hands", "authors": "Darrell Martin, MD", "edition": "2024", "topic": "Midwifery Stories & History"},
+        { "title": "Motherwit: An Alabama Midwife's Story", "authors": "Onnie Lee Logan, Katherine Clark", "edition": "1989", "topic": "Midwifery Stories & History"},
+        { "title": "Reproductive Justice: An Introduction", "authors": "Loretta Ross, Rickie Solinger", "edition": "2017", "topic": "Birth Justice & Equity"},
+        { "title": "Wise Woman Herbal for the Childbearing Year", "authors": "Susun Weed", "edition": "", "topic": "Nutrition, Herbs & Holistic Care"},
+        { "title": "Unfit Parent: A Disabled Mother Challenges an Inaccessible World", "authors": "Jessica Slice", "edition": "2025", "topic": "Inclusive Care: LGBTQ+ & Disability"}
+      ]
     }
   },
   // "Print every form": one PDF, in this order (filled forms use her picks on each form's screen).
