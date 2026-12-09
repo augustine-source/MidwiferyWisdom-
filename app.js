@@ -1917,7 +1917,7 @@ function renderMe() {
   html += `<button class="primary" id="add-preceptor" style="margin-top:12px">＋ Add a preceptor</button></div>`;
   }
   if (shows("application")) html += applicationCardHtml();
-  html += `<div class="card" id="my-cycles"><h2>My life cycles</h2><div id="cycle-picker">${cyclePickerHtml(lifeCycles())}</div>
+  html += `<div class="card" id="my-cycles"><h2>My midwifery life cycle</h2><div id="cycle-picker">${cyclePickerHtml(lifeCycles())}</div>
     <p class="error" id="cycle-error" hidden>Keep at least one ticked.</p></div>
     <div class="card"><p class="muted">Documents, deadlines and settings will live here too.</p></div>`;
   html += backupCardHtml();
