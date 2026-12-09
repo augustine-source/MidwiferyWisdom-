@@ -560,54 +560,30 @@ const PEP_RULES = {
   // NARM's current Examination Reference List (info.narm.org/article/66, updated Oct 28 2026). NARM says an updated
   // list for the revised exam outline is at info.narm.org/article/90-exam-updates; swap it in when that exam takes effect.
   readingLists: {
+    // NARM's Examination Reference List: shown on Progress → Reading as its own tab while Apprenticing (Tiney, Dec 9 2026).
+    // "sameAs" = the same book in the MWC library (another edition or title), so one Read tick marks both.
     narmExam: {
-      title: "NARM Examination Reference List", source: "https://info.narm.org/article/66-narm-examination-reference-list", checkedOn: "2026-12-09",
+      title: "NARM Examination Reference List", name: "NARM exam list", lifeCycle: "apprenticing",
+      source: "https://info.narm.org/article/66-narm-examination-reference-list", checkedOn: "2026-12-09",
       books: [
-        "Coad, Jane. Anatomy & Physiology for Midwives, 3rd ed., Churchill Livingstone, 2011",
-        "Davis, Elizabeth. Heart and Hands: A Midwife's Guide to Pregnancy and Birth, 5th ed., Ten Speed Press, 2012",
-        "Foster, Illysa & Lasser, Jon. Professional Ethics in Midwifery Practice, Jones and Bartlett, 2010",
-        "Frye, Anne. Holistic Midwifery, Vol. I: Care During Pregnancy, Labrys Press, rev. 2010",
-        "Frye, Anne. Holistic Midwifery, Vol. II: Care During Labor and Birth, 2nd ed., Labrys Press, 2013",
-        "Frye, Anne. Healing Passage, 6th ed., Labrys Press, 2010",
-        "Frye, Anne. Understanding Diagnostic Tests in the Childbearing Year, 7th ed., Labrys Press, 2007",
-        "Gaskin, Ina May. Spiritual Midwifery, 4th ed., The Book Publishing Company, 2002",
-        "Gruenberg, Bonnie. Birth Emergency Skills Training, Birth Guru Publications, 2009",
-        "Myles, Margaret. Myles Textbook for Midwives (Fraser/Cooper), 16th ed., Elsevier, 2014",
-        "Oxorn and Foote. Human Labor and Birth, 6th ed., McGraw Hill, 2013",
-        "Williams Obstetrics, 23rd ed., McGraw Hill, 2014",
-        "Mohrbacher, Nancy. Breastfeeding Answers Made Simple, Hale Publishing, 2010",
-        "Sinclair, Constance. A Midwife's Handbook, Saunders, 2004",
-        "Snell, BJ and Gardner, Sandra. Care of the Well Newborn, Jones and Bartlett, 2017",
-        "Varney, Helen. Varney's Midwifery, 5th ed., Jones and Bartlett, 2014",
-        "Weaver, Pam & Evans, Sharon. Practical Skills Guide for Midwifery, 5th ed., Morningstar Publishing, 2012",
-        "American Academy of Pediatrics. Neonatal Resuscitation Textbook, 7th ed., 2016"
-      ],
-      note: "NARM: when checking off Form 201, use the techniques described in the Practical Skills Guide for Midwifery and NARM's Candidate Information Booklet."
-    },
-    // MWC Recommended Reading, Section 1 (Beginning Midwifery): shown to Exploring students (Tiney, Dec 9 2026).
-    // From the "MWC Recommended Reading Masterlist" sheet in Tiney's Drive (final). Sections 2-4 and the full
-    // MWC library by topic belong in Learn.
-    mwcBeginning: {
-      title: "Midwifery Wisdom recommended reading: Beginning Midwifery", checkedOn: "2026-12-09",
-      books: [
-        { "title": "Simkin's Labor Progress Handbook: Early Interventions to Prevent and Treat Dystocia", "authors": "Penny Simkin, Lisa Hanson, Ruth Ancheta", "edition": "5th (2024)", "topic": "Labor & Birth Skills"},
-        { "title": "Birthing from Within: An Extra-Ordinary Guide to Childbirth Preparation", "authors": "Pam England, Rob Horowitz", "edition": "1st", "topic": "Birth Philosophy & Physiologic Birth"},
-        { "title": "Baby Catcher: Chronicles of a Modern Midwife", "authors": "Peggy Vincent", "edition": "", "topic": "Midwifery Stories & History"},
-        { "title": "Killing the Black Body: Race, Reproduction, and the Meaning of Liberty", "authors": "Dorothy Roberts", "edition": "", "topic": "Birth Justice & Equity"},
-        { "title": "Call the Midwife: A True Story of the East End in the 1950s", "authors": "Jennifer Worth", "edition": "", "topic": "Midwifery Stories & History"},
-        { "title": "Becoming a Student Midwife: The Survival Guide for Passionate Applicants", "authors": "Ellie Durant", "edition": "", "topic": "Becoming a Midwife"},
-        { "title": "Fundamentals of Midwifery: A Textbook for Students", "authors": "Louise Lewis", "edition": "1st", "topic": "Becoming a Midwife"},
-        { "title": "Ina May's Guide to Childbirth", "authors": "Ina May Gaskin", "edition": "", "topic": "Birth Philosophy & Physiologic Birth"},
-        { "title": "Birthsong Midwifery Workbook", "authors": "Daphne Singingtree, Ellen Klowden", "edition": "6th", "topic": "Becoming a Midwife"},
-        { "title": "The First Forty Days: The Essential Art of Nourishing the New Mother", "authors": "Heng Ou, Amely Greeven, Marisa Belger", "edition": "", "topic": "Postpartum & Newborn"},
-        { "title": "Paths to Becoming a Midwife: Getting an Education", "authors": "Jan Tritten, Kelly Moye", "edition": "", "topic": "Becoming a Midwife"},
-        { "title": "Birth Matters: A Midwife's Manifesta", "authors": "Ina May Gaskin", "edition": "", "topic": "Birth Philosophy & Physiologic Birth"},
-        { "title": "Pushed: The Painful Truth About Childbirth and Modern Maternity Care", "authors": "Jennifer Block", "edition": "", "topic": "Birth Philosophy & Physiologic Birth"},
-        { "title": "In Good Hands", "authors": "Darrell Martin, MD", "edition": "2024", "topic": "Midwifery Stories & History"},
-        { "title": "Motherwit: An Alabama Midwife's Story", "authors": "Onnie Lee Logan, Katherine Clark", "edition": "1989", "topic": "Midwifery Stories & History"},
-        { "title": "Reproductive Justice: An Introduction", "authors": "Loretta Ross, Rickie Solinger", "edition": "2017", "topic": "Birth Justice & Equity"},
-        { "title": "Wise Woman Herbal for the Childbearing Year", "authors": "Susun Weed", "edition": "", "topic": "Nutrition, Herbs & Holistic Care"},
-        { "title": "Unfit Parent: A Disabled Mother Challenges an Inaccessible World", "authors": "Jessica Slice", "edition": "2025", "topic": "Inclusive Care: LGBTQ+ & Disability"}
+        {"title": "Anatomy & Physiology for Midwives", "authors": "Jane Coad", "edition": "3rd ed., Churchill Livingstone, 2011"},
+        {"title": "Heart and Hands: A Midwife's Guide to Pregnancy and Birth", "authors": "Elizabeth Davis", "edition": "5th ed., Ten Speed Press, 2012"},
+        {"title": "Professional Ethics in Midwifery Practice", "authors": "Illysa Foster, Jon Lasser", "edition": "Jones and Bartlett, 2010", "sameAs": "Professional Ethics in Midwifery Practice"},
+        {"title": "Holistic Midwifery, Vol. I: Care During Pregnancy", "authors": "Anne Frye", "edition": "rev. ed., Labrys Press, 2010", "sameAs": "Holistic Midwifery: A Comprehensive Textbook for Midwives in Homebirth Practice, Vol. 1: Care During Pregnancy"},
+        {"title": "Holistic Midwifery, Vol. II: Care During Labor and Birth", "authors": "Anne Frye", "edition": "2nd ed., Labrys Press, 2013", "sameAs": "Holistic Midwifery: A Comprehensive Textbook for Midwives in Homebirth Practice, Vol. 2: Care of the Mother and Baby from the Onset of Labor Through the First Hours After Birth"},
+        {"title": "Healing Passage", "authors": "Anne Frye", "edition": "6th ed., Labrys Press, 2010", "sameAs": "Healing Passage: A Midwife's Guide to the Care and Repair of the Tissues Involved in Birth"},
+        {"title": "Understanding Diagnostic Tests in the Childbearing Year", "authors": "Anne Frye", "edition": "7th ed., Labrys Press, 2007", "sameAs": "Understanding Diagnostic Tests in the Childbearing Year: A Holistic Approach"},
+        {"title": "Spiritual Midwifery", "authors": "Ina May Gaskin", "edition": "4th ed., The Book Publishing Company, 2002"},
+        {"title": "Birth Emergency Skills Training", "authors": "Bonnie Gruenberg", "edition": "Birth Guru Publications, 2009", "sameAs": "Birth Emergencies for Community Midwives"},
+        {"title": "Myles Textbook for Midwives", "authors": "Margaret Myles (Fraser, Cooper, eds.)", "edition": "16th ed., Elsevier, 2014", "sameAs": "Myles Textbook for Midwives"},
+        {"title": "Human Labor and Birth", "authors": "Oxorn and Foote", "edition": "6th ed., McGraw Hill, 2013"},
+        {"title": "Williams Obstetrics", "authors": "", "edition": "23rd ed., McGraw Hill, 2014"},
+        {"title": "Breastfeeding Answers Made Simple", "authors": "Nancy Mohrbacher", "edition": "Hale Publishing, 2010"},
+        {"title": "A Midwife's Handbook", "authors": "Constance Sinclair", "edition": "Saunders, 2004"},
+        {"title": "Care of the Well Newborn", "authors": "BJ Snell, Sandra Gardner", "edition": "Jones and Bartlett, 2017"},
+        {"title": "Varney's Midwifery", "authors": "Helen Varney", "edition": "5th ed., Jones and Bartlett, 2014"},
+        {"title": "Practical Skills Guide for Midwifery", "authors": "Pam Weaver, Sharon Evans", "edition": "5th ed., Morningstar Publishing, 2012"},
+        {"title": "Neonatal Resuscitation Textbook", "authors": "American Academy of Pediatrics", "edition": "7th ed., 2016"}
       ]
     },
     // The full Midwifery Wisdom library (113 books, 15 topics), shown in Learn (Tiney, Dec 9 2026).

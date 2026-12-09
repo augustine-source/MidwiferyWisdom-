@@ -1716,12 +1716,14 @@ function setBookRead(title, read) {
   if (read) s.booksRead[bookKey(title)] = true; else delete s.booksRead[bookKey(title)];
   saveSettings(s);
 }
+// A book's Read mark: a NARM book that's also in the MWC library ("sameAs") shares the library book's mark.
+const readTitle = b => b.sameAs || b.title;
 function bookItemHtml(b, read) {
-  const k = bookKey(b.title);
+  const k = bookKey(readTitle(b));
   return `<li class="book" data-search="${esc((b.title + " " + b.authors).toLowerCase())}">
     <div class="book-text"><strong>${esc(b.title)}</strong>${b.star ? ` <span class="star" title="Top pick">★</span>` : ""}
       <div class="muted">${esc(b.authors)}${b.edition ? ` · ${esc(b.edition)}` : ""}</div></div>
-    <label class="book-read"><input type="checkbox" data-book="${esc(b.title)}" ${read[k] ? "checked" : ""}> Read</label></li>`;
+    <label class="book-read"><input type="checkbox" data-book="${esc(readTitle(b))}" ${read[k] ? "checked" : ""}> Read</label></li>`;
 }
 
 const logCardsOpen = new Set();   // Log's drop-downs start closed (Tiney, Dec 9 2026); remembered while the app is open
@@ -1730,10 +1732,11 @@ const logCardsOpen = new Set();   // Log's drop-downs start closed (Tiney, Dec 9
 // Progress: each section's list for her life cycles, with a bar and ✓ (see only). Learn: the library to browse.
 function myBooks() { return loadSettings().myBooks || []; }
 function readingSections() { const on = lifeCycles(); return R.readingLists.mwcLibrary.sections.filter(sec => on.includes(sec.lifeCycle)); }
-function readCount() { const read = booksRead(); return R.readingLists.mwcLibrary.books.filter(b => read[bookKey(b.title)]).length + myBooks().filter(b => read[bookKey(b.title)]).length; }
+function allBooks() { return [...R.readingLists.mwcLibrary.books, ...R.readingLists.narmExam.books.filter(b => !b.sameAs), ...myBooks().map(b => ({ ...b, mine: true }))]; }
+function readCount() { const read = booksRead(); return new Set(allBooks().map(b => bookKey(readTitle(b))).filter(k => read[k])).size; }
 function readingCardHtml() {
   const read = booksRead(), byTitle = (a, b) => a.title.localeCompare(b.title);
-  const all = [...R.readingLists.mwcLibrary.books, ...myBooks().map(b => ({ ...b, mine: true }))].sort(byTitle);
+  const all = allBooks().sort(byTitle);
   return `<div class="card" id="reading-card"><details class="library" data-logcard="reading" ${logCardsOpen.has("reading") ? "open" : ""}><summary>Reading <span class="muted" id="read-count">(${readCount()} read)</span></summary>
     <p class="muted">Find a book you've read and tick Read. Your reading lists are in Progress.</p>
     <input type="search" id="read-search" placeholder="Search by title or author" aria-label="Search for a book">
@@ -1767,7 +1770,7 @@ function wireReadingCard() {
     const title = card.querySelector("#add-book-title").value.trim(), authors = card.querySelector("#add-book-authors").value.trim();
     const err = card.querySelector("#add-book-error");
     if (!title) { err.textContent = "Type the book's title."; err.hidden = false; return; }
-    const known = [...R.readingLists.mwcLibrary.books, ...myBooks()].some(b => bookKey(b.title) === bookKey(title));
+    const known = allBooks().some(b => bookKey(b.title) === bookKey(title));
     if (!known) { const st = loadSettings(); st.myBooks = [...(st.myBooks || []), { title, authors, addedOn: today() }]; saveSettings(st); }
     setBookRead(title, true);
     search.value = title;
@@ -1827,9 +1830,16 @@ function renderSchoolForm(id) {
 function readingProgressHtml() {
   const lib = R.readingLists.mwcLibrary, read = booksRead(), byTitle = (a, b) => a.title.localeCompare(b.title);
   let html = `<div class="card" id="reading-progress"><h2>Reading</h2>`;
-  html += readingSections().map(sec => {
-    const books = lib.books.filter(b => b.section === sec.id).sort(byTitle);
-    const have = books.filter(b => read[bookKey(b.title)]).length, total = books.length, key = "read-" + sec.id;
+  // NARM's exam list sits right after Learning, both Apprenticing (Tiney, Dec 9 2026).
+  const narm = R.readingLists.narmExam, tabs = [];
+  for (const sec of readingSections()) {
+    tabs.push({ id: sec.id, name: sec.name, books: lib.books.filter(b => b.section === sec.id) });
+    if (sec.id === "learning") tabs.push({ id: "narm", name: narm.name, books: narm.books });
+  }
+  if (lifeCycles().includes(narm.lifeCycle) && !tabs.some(t => t.id === "narm")) tabs.push({ id: "narm", name: narm.name, books: narm.books });
+  html += tabs.map(sec => {
+    const books = sec.books.slice().sort(byTitle);
+    const have = books.filter(b => read[bookKey(readTitle(b))]).length, total = books.length, key = "read-" + sec.id;
     return `<details class="domain" data-group="${key}" ${phasesOpen.has(key) ? "open" : ""}><summary>${esc(sec.name)}<span class="f-count">${have >= total ? `<span class="done-mark">✓</span> ` : ""}${have} of ${total} read</span></summary>
       <div class="bar-row${have >= total ? " done" : ""}"><div class="bar"><div style="width:${Math.round(have / total * 100)}%"></div></div></div>
       <ul class="plain books">${books.map(b => bookItemHtml(b, read)).join("")}</ul></details>`;
