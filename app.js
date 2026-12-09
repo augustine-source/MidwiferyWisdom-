@@ -531,17 +531,17 @@ function renderLog() {
   const primaryOnly = primaryOnlyLog();
   if (!shows("births") && !primaryOnly) {
     const kept = loadLogs().length;
-    view.innerHTML = `<h1>Log</h1>${shows("reading") ? readingCardHtml() : `<div class="card"><p>Nothing to log yet for the life cycles you've chosen.</p>
-      <p class="muted">You can change your life cycles anytime in Me.</p></div>`}${shows("schools") ? schoolsCardHtml() : ""}
+    view.innerHTML = `<h1>Log</h1>${shows("myPath") ? myPathHtml() : ""}${shows("schools") ? schoolsCardHtml() : ""}${shows("reading") ? readingCardHtml() : shows("myPath") ? "" : `<div class="card"><p>Nothing to log yet for the life cycles you've chosen.</p>
+      <p class="muted">You can change your life cycles anytime in Me.</p></div>`}
       ${kept ? `<p class="muted">Your ${kept} earlier log${kept === 1 ? " is" : "s are"} kept. Turn Apprenticing on in Me to see ${kept === 1 ? "it" : "them"}.</p>` : ""}` + disclaimer();
-    wireReadingCard(); wireSchoolsCard();
+    wireReadingCard(); wireSchoolsCard(); if (shows("myPath")) wireMyPath();
     return;
   }
 
   const list = loadLogs().slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""))
     .filter(r => !primaryOnly || r.kind === "study" || r.role === "primary");
   const note = logState.note; logState.note = null;
-  let html = `<h1>Log</h1>${note ? block("yes", "✓ Form 201", note) : ""}<button class="primary" id="new-log">＋ Log an experience</button>
+  let html = `<h1>Log</h1>${note ? block("yes", "✓ Form 201", note) : ""}${shows("myPath") ? myPathHtml() : ""}<button class="primary" id="new-log">＋ Log an experience</button>
     <div class="card" style="margin-top:16px"><details class="library" data-logcard="logs" ${logCardsOpen.has("logs") ? "open" : ""}><summary>Experience <span class="muted">(${list.length})</span></summary>`;
   const logItem = r => `
     <div class="log-item">
@@ -562,10 +562,10 @@ function renderLog() {
   }).join("");
   html += `<p class="muted">Saved only on this phone, in this browser.</p></details></div>`;
   if (shows("applying")) html += CHECKLISTS.map(checklistCardHtml).join("");
-  if (shows("reading")) html += readingCardHtml();
   if (shows("schools")) html += schoolsCardHtml();
+  if (shows("reading")) html += readingCardHtml();
   view.innerHTML = html + disclaimer();
-  wireReadingCard(); wireSchoolsCard(); wireChecklistCards();
+  wireReadingCard(); wireSchoolsCard(); wireChecklistCards(); if (shows("myPath")) wireMyPath();
 
   document.getElementById("new-log").onclick = () => askHighSchool(() => { logState = { step: "choose" }; renderLog(); });
   view.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => {
@@ -848,7 +848,7 @@ function renderProgress() {
 
   const births = shows("births"), narmForms = shows("narmForms");
   let html = `<h1>Progress</h1>`;
-  if (shows("myPath")) html += myPathHtml();
+  if (shows("myPath")) html += decisionsMadeHtml();
   if (shows("applying")) html += checklistProgressHtml();
   if (shows("reading")) html += readingProgressHtml();
   if (!births && !narmForms && !shows("myPath") && !shows("reading")) html += `<div class="card"><p>Nothing to track yet for the life cycles you've chosen.</p><p class="muted">You can change your life cycles anytime in Me.</p></div>`;
@@ -892,7 +892,6 @@ function renderProgress() {
   view.querySelectorAll("#phases > details, #reading-progress > details").forEach(d => d.ontoggle = () => {
     if (d.open) phasesOpen.add(d.dataset.group); else phasesOpen.delete(d.dataset.group);
   });
-  if (shows("myPath")) wireMyPath();
   wireReadingProgress();
   if (births) {
     wireF201(document.getElementById("f201"));
@@ -909,7 +908,7 @@ function renderProgress() {
   };
 }
 
-// ---------- My path (Exploring; Tiney, Dec 9 2026) ----------
+// ---------- My midwifery pathway (Exploring; Tiney, Dec 9 2026; on Log, renamed from "My path") ----------
 // Three choices in any order, each showing its result. settings.myPath = { setting, state, styles: [] }.
 const myPathOpen = new Set();
 const myPath = () => loadSettings().myPath || { styles: [] };
@@ -924,7 +923,7 @@ function myPathHtml() {
   const shortOf = (p, id) => (p.matchNote && p.matchNote[id]) || P.learning.styles.find(s => s.id === id).short;
   const part = (key, title, status, body) => `<details class="domain" data-path="${key}" ${myPathOpen.has(key) ? "open" : ""}>
     <summary>${esc(title)}<span class="f-count">${status ? `<span class="done-mark">✓</span> ${esc(status)}` : "Not done yet"}</span></summary>${body}</details>`;
-  let html = `<div class="card" id="my-path"><h2>My path</h2>`;
+  let html = `<div class="card" id="my-path"><h2>My midwifery pathway</h2>`;
   html += part("setting", P.setting.question, setting && setting.label.replace(/ \(.*\)$/, ""), `
     <div class="chips">${P.setting.options.map(o => `<label><input type="radio" name="path-setting" value="${o.id}" ${o.id === m.setting ? "checked" : ""}><span>${esc(o.label)}</span></label>`).join("")}</div>
     ${setting ? `<div class="path-result"><p>${esc(setting.text)}</p><p class="muted"><em>${esc(P.setting.note)}</em></p></div>` : ""}`);
@@ -949,11 +948,25 @@ function myPathHtml() {
   html += part("community", C.question, m.joinedOn ? `Joined ${m.joinedOn}` : "", `
     <p>${esc(C.text)}</p><p><a href="${esc(C.url)}" target="_blank" rel="noopener">${esc(C.linkLabel)}</a></p>
     <div class="chips"><label><input type="checkbox" id="path-joined" ${m.joinedOn ? "checked" : ""}><span>${esc(C.joinedLabel)}${m.joinedOn ? ` <span class="muted">on ${esc(m.joinedOn)}</span>` : ""}</span></label></div>`);
+  // Last: the pathway she has chosen (one only). Its next steps show in Decisions Made on Progress.
+  const D = P.chosen, chosen = P.learning.paths.find(p => p.id === m.chosen);
+  html += part("chosen", D.question, chosen && chosen.short, `
+    <div class="chips">${P.learning.paths.map(p => `<label><input type="radio" name="path-chosen" value="${p.id}" ${p.id === m.chosen ? "checked" : ""}><span>${esc(p.title)}</span></label>`).join("")}</div>
+    ${chosen ? `<p class="muted">${esc(D.seeProgress)}</p>` : ""}`);
   return html + `</div>`;
+}
+// Progress → "Decisions made" (Exploring): only her chosen pathway and its next steps (Tiney, Dec 9 2026).
+function decisionsMadeHtml() {
+  const P = R.myPath, m = myPath(), chosen = P.learning.paths.find(p => p.id === m.chosen);
+  const steps = chosen && P.chosen.nextSteps[chosen.id];
+  return `<div class="card" id="decisions-made"><h2>Decisions made</h2>${chosen ? `<p class="muted">${esc(P.chosen.question)}</p><p><strong>${esc(chosen.title)}</strong></p>
+    <div class="path-result"><h3>Next steps</h3><ol class="plain-steps">${steps.map(t => `<li>${esc(t)}</li>`).join("")}</ol></div>
+    <p class="muted">You can change this anytime in Log.</p>` : `<p>${esc(P.chosen.none)}</p>`}</div>`;
 }
 function wireMyPath() {
   const card = document.getElementById("my-path"); if (!card) return;
-  const redraw = () => { const y = window.scrollY; renderProgress(); window.scrollTo(0, y); };
+  const redraw = () => { const y = window.scrollY; renderLog(); window.scrollTo(0, y); };
+  card.querySelectorAll('input[name="path-chosen"]').forEach(r => r.onchange = () => { const m = myPath(); m.chosen = r.value; saveMyPath(m); redraw(); });
   card.querySelectorAll("details[data-path]").forEach(d => d.ontoggle = () => { if (d.open) myPathOpen.add(d.dataset.path); else myPathOpen.delete(d.dataset.path); });
   card.querySelectorAll('input[name="path-setting"]').forEach(r => r.onchange = () => { const m = myPath(); m.setting = r.value; saveMyPath(m); redraw(); });
   card.querySelectorAll("input[data-ready]").forEach(r => r.onchange = () => { const m = myPath(); m.readiness = { ...(m.readiness || {}), [r.dataset.ready]: r.value }; saveMyPath(m); redraw(); });
@@ -1968,7 +1981,8 @@ function renderLearn() {
   const byTitle = (a, b) => a.title.localeCompare(b.title);
   const topics = [...new Set(lib.books.map(b => b.topic))].sort((a, b) => a.localeCompare(b));
   view.innerHTML = `<h1>Learn</h1>
-    <div class="card"><p>Study tied to what you log, and Bedside Tools, will live here.</p></div>
+    <div class="card"><h2>Study tied to what you log</h2><p class="muted">Coming soon.</p></div>
+    <div class="card"><h2>Bedside Tools</h2><p class="muted">Coming soon.</p></div>
     <div class="card" id="lib-card"><details class="library"><summary>${esc(lib.title)}</summary>
       <p class="muted">${lib.books.length} books in ${topics.length} topics. ${MARKS_LEGEND}</p>
       <input type="search" id="lib-search" placeholder="Search by title or author" aria-label="Search the library">

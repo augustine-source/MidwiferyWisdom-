@@ -789,6 +789,47 @@ const PEP_RULES = {
   // ---------- Exploring: "My path" on Progress (wording approved by Tiney, Dec 9 2026; docs/exploring-copy.md) ----------
   myPath: {
     mapUrl: "",
+    // Last drop-down in My midwifery pathway (Log): the one pathway she has chosen. Next steps show in
+    // Progress → Decisions made. Next-step wording: DRAFT by Claude, waiting for Tiney's review (Dec 9 2026).
+    chosen: {
+      question: "I have chosen",
+      none: "No pathway chosen yet. Choose yours in Log.",
+      seeProgress: "Your next steps are in Progress, under Decisions made.",
+      nextSteps: {
+        pep: [
+          "Read NARM's requirements for the PEP route on narm.org.",
+          "Find a NARM Registered Preceptor and put your work agreement in writing.",
+          "Start Phase 1: attend 10 births in any role, such as observer or doula.",
+          "Turn on Apprenticing in Me to log every birth and visit as it happens.",
+          "Take CPR and neonatal resuscitation courses with a hands-on part."
+        ],
+        meac: [
+          "Find MEAC-accredited schools on MEAC's website and add them to School comparisons.",
+          "Check that your state accepts a MEAC school education for licensing.",
+          "Ask each school how it helps you find a preceptor for your clinical training.",
+          "Check costs, financial aid and application deadlines, then apply."
+        ],
+        cnm: [
+          "Become a registered nurse: earn a nursing degree and pass the NCLEX-RN exam.",
+          "Get nursing experience; labor and delivery work helps.",
+          "Find ACME-accredited graduate midwifery programs and add them to School comparisons.",
+          "After graduating, pass the AMCB national exam to become a CNM.",
+          "Check how your state licenses CNMs."
+        ],
+        cm: [
+          "Check that your state licenses Certified Midwives: only a few do.",
+          "Earn a bachelor's degree in any subject and take the science courses programs require.",
+          "Find ACME-accredited graduate programs that accept non-nurses and add them to School comparisons.",
+          "After graduating, pass the AMCB national exam to become a CM."
+        ],
+        nd: [
+          "Check that your state licenses naturopathic doctors and lets them practice midwifery.",
+          "Earn a bachelor's degree and take the science courses naturopathic schools require.",
+          "Find accredited naturopathic medical schools and add them to School comparisons.",
+          "Pass the naturopathic licensing exams (NPLEX) and complete extra midwifery training."
+        ]
+      }
+    },
     // Fifth drop-down: life readiness (wording approved by Tiney, Dec 9 2026).
     readiness: {
       question: "Is my life ready for midwifery?",
@@ -853,15 +894,15 @@ const PEP_RULES = {
       ],
       resultsTitle: "Paths that may fit you",
       paths: [
-        { id: "pep", title: "Apprenticeship (NARM's PEP route to the CPM)", matches: ["handsOn", "mentor", "ownPace", "flexible"],
+        { id: "pep", short: "Apprenticeship (PEP)", title: "Apprenticeship (NARM's PEP route to the CPM)", matches: ["handsOn", "mentor", "ownPace", "flexible"],
           text: "You learn at births alongside a qualified preceptor, at her pace and yours, and study on your own. It fits hands-on, self-directed learners who need flexibility. You'll need to find a preceptor." },
-        { id: "meac", title: "Midwifery school (MEAC-accredited, to the CPM)", matches: ["curriculum", "classmates", "degree", "flexible"], matchNote: { flexible: "flexible (online schools)" },
+        { id: "meac", short: "Midwifery school (MEAC)", title: "Midwifery school (MEAC-accredited, to the CPM)", matches: ["curriculum", "classmates", "degree", "flexible"], matchNote: { flexible: "flexible (online schools)" },
           text: "A set program with classes, deadlines and teachers, online or in person. You still complete a clinical apprenticeship with a preceptor, so you get both structured study and hands-on training. It's very thorough, but costs a lot more than NARM's PEP route. Some schools give a degree. Some states require a MEAC-accredited education to be licensed, so check your state." },
-        { id: "cnm", title: "Nursing, then graduate midwifery (to the CNM)", matches: ["degree", "curriculum", "exams", "classmates"],
+        { id: "cnm", short: "Nursing to CNM", title: "Nursing, then graduate midwifery (to the CNM)", matches: ["degree", "curriculum", "exams", "classmates"],
           text: "The most structured path, and the most expensive. Usually you get a nursing degree, work as a nurse, then finish a graduate midwifery program. A few schools offer an accelerated program that combines nursing and midwifery in one. It fits learners who want a degree and do well with structure, classrooms and exams." },
-        { id: "cm", title: "Graduate midwifery without nursing (to the CM)", matches: ["degree", "curriculum", "exams", "classmates"],
+        { id: "cm", short: "Graduate midwifery to CM", title: "Graduate midwifery without nursing (to the CM)", matches: ["degree", "curriculum", "exams", "classmates"],
           text: "A few schools offer a graduate midwifery program for people who aren't nurses. These programs are accredited by ACME, the accreditor linked to ACNM. Graduates sit the same national exam as CNMs and earn the Certified Midwife (CM) credential. CMs are licensed in only a few states, so check your state." },
-        { id: "nd", title: "Naturopathic medicine, then midwifery (naturopathic midwife)", matches: ["degree", "curriculum", "exams", "classmates"],
+        { id: "nd", short: "Naturopathic midwife", title: "Naturopathic medicine, then midwifery (naturopathic midwife)", matches: ["degree", "curriculum", "exams", "classmates"],
           text: "First you become a naturopathic doctor (ND), through a four-year graduate program at an accredited naturopathic medical school. Then you complete extra midwifery training. It's long, academic and costly, and it blends midwifery with naturopathic medicine. Only a small number of states license naturopathic midwives, so check your state." }
       ],
       note: "Your learning style is one piece of the decision, along with where you want to practice and what's legal in your state."
