@@ -235,7 +235,7 @@ const SHOWS = {
   docsNote: ["credentialing"],
   primaryLog: ["credentialing"],
   applying: ["credentialing"],                                // Log: the Applying checklist (Tiney, Dec 9 2026)                              // Log: Primary-only logging when Apprenticing is off (Tiney, Dec 9 2026)                                // "Documents, deadlines and settings" note on Me (Tiney, Dec 9 2026)
-  reading: ["exploring", "apprenticing", "credentialing", "practicing"]   // reading log (Log) and reading lists (Progress)
+  reading: ["exploring", "apprenticing", "practicing", "founding"]   // reading log (Log) and reading lists (Progress)
 };
 function lifeCycles() { return loadSettings().lifeCycles || []; }
 function shows(part) { const on = lifeCycles(); return SHOWS[part].some(c => on.includes(c)); }

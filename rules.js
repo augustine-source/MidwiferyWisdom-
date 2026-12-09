@@ -596,8 +596,8 @@ const PEP_RULES = {
       sections: [
         { id: "beginning", name: "Beginning", lifeCycle: "exploring" },
         { id: "learning", name: "Learning", lifeCycle: "apprenticing" },
-        { id: "mastering", name: "Mastering", lifeCycle: "credentialing" },
-        { id: "practicing", name: "Practicing", lifeCycle: "practicing" }
+        { id: "mastering", name: "Mastering", lifeCycle: "practicing" },
+        { id: "practicing", name: "Practicing", lifeCycle: "founding" }   // Tiney, Dec 9 2026: no list for Credentialing; Practicing section to be renamed
       ],
       books: [
         {"section": "beginning", "title": "Simkin's Labor Progress Handbook: Early Interventions to Prevent and Treat Dystocia", "authors": "Penny Simkin, Lisa Hanson, Ruth Ancheta", "edition": "5th (2024)", "topic": "Labor & Birth Skills"},
