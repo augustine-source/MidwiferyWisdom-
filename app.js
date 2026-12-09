@@ -230,7 +230,7 @@ const SHOWS = {
   application: ["credentialing"],                             // My NARM application uploads
   narmForms: ["apprenticing", "credentialing"],               // "All NARM forms" printing
   myPath: ["exploring"],
-  reading: ["exploring"]                                      // MWC Section 1 reading list, on Log
+  reading: ["exploring", "apprenticing", "credentialing", "practicing"]   // reading log (Log) and reading lists (Progress)
 };
 function lifeCycles() { return loadSettings().lifeCycles || []; }
 function shows(part) { const on = lifeCycles(); return SHOWS[part].some(c => on.includes(c)); }
@@ -498,15 +498,22 @@ function renderLog() {
   const note = logState.note; logState.note = null;
   let html = `<h1>Log</h1>${note ? block("yes", "✓ Form 201", note) : ""}<button class="primary" id="new-log">＋ Log an experience</button>
     <div class="card" style="margin-top:16px"><details class="library" data-logcard="logs" ${logCardsOpen.has("logs") ? "open" : ""}><summary>Experience <span class="muted">(${list.length})</span></summary>`;
-  if (!list.length) html += `<p class="muted">Nothing logged yet.</p>`;
-  html += list.map(r => `
+  const logItem = r => `
     <div class="log-item">
       <div class="log-main"><button class="log-open" data-edit="${esc(r.id)}"><strong>${esc(KINDS[r.kind] ? KINDS[r.kind].title : r.kind)}${r.clientCode ? ` · ${esc(r.clientCode)}` : ""}</strong><br>
         <span class="muted">${esc(r.date)} · ${esc(r.kind === "study" ? labelOf("studyType", r.studyType) : labelOf("role", r.role))}</span></button>
         <div class="log-links">${KINDS[r.kind] ? `<button class="link-btn" data-f201="${esc(r.id)}">Form 201 ›</button>` : ""}
           <button class="link-btn delete-link" data-delete="${esc(r.id)}">Delete</button></div></div>
       <button class="ghost small" data-edit="${esc(r.id)}">Edit</button>
-    </div>`).join("");
+    </div>`;
+  // One tab per role, then study and simulation (Tiney, Dec 9 2026). Counts are entries logged, not NARM totals.
+  const tabs = [["observer", "Observer"], ["assistant", "Assistant"], ["primary", "Primary"], ["study", "Study and simulation"]];
+  const tabOf = r => r.kind === "study" ? "study" : (["observer", "assistant", "primary"].includes(r.role) ? r.role : "study");
+  html += tabs.map(([id, name]) => {
+    const items = list.filter(r => tabOf(r) === id);
+    return `<details class="domain" data-logcard="role-${id}" ${logCardsOpen.has("role-" + id) ? "open" : ""}><summary>${name}<span class="f-count">${items.length}</span></summary>
+      ${items.length ? items.map(logItem).join("") : `<p class="muted">Nothing logged yet.</p>`}</details>`;
+  }).join("");
   html += `<p class="muted">Saved only on this phone, in this browser.</p></details></div>`;
   if (shows("reading")) html += readingCardHtml();
   view.innerHTML = html + disclaimer();
@@ -775,7 +782,8 @@ function renderProgress() {
   const births = shows("births"), narmForms = shows("narmForms");
   let html = `<h1>Progress</h1>`;
   if (shows("myPath")) html += myPathHtml();
-  if (!births && !narmForms && !shows("myPath")) html += `<div class="card"><p>Nothing to track yet for the life cycles you've chosen.</p><p class="muted">You can change your life cycles anytime in Me.</p></div>`;
+  if (shows("reading")) html += readingProgressHtml();
+  if (!births && !narmForms && !shows("myPath") && !shows("reading")) html += `<div class="card"><p>Nothing to track yet for the life cycles you've chosen.</p><p class="muted">You can change your life cycles anytime in Me.</p></div>`;
   if (births || narmForms) html += `<div class="card" id="phases">`;
   if (births) for (const g of PROGRESS_GROUPS) {
     // The clinical span counts as one more item to complete: done when it sits within NARM's 2 to 10 years
@@ -811,7 +819,7 @@ function renderProgress() {
   if (births || narmForms) html += `</div>`;
   if (births) html += f201CardHtml();
   view.innerHTML = html + disclaimer();
-  view.querySelectorAll("#phases > details").forEach(d => d.ontoggle = () => {
+  view.querySelectorAll("#phases > details, #reading-progress > details").forEach(d => d.ontoggle = () => {
     if (d.open) phasesOpen.add(d.dataset.group); else phasesOpen.delete(d.dataset.group);
   });
   if (shows("myPath")) wireMyPath();
@@ -1684,26 +1692,75 @@ function bookItemHtml(b, read) {
 }
 
 const logCardsOpen = new Set();   // Log's drop-downs start closed (Tiney, Dec 9 2026); remembered while the app is open
-// ---------- Exploring reading list on Log: MWC Section 1, a bar toward all 18 (Tiney, Dec 9 2026) ----------
+// ---------- Reading (Tiney, Dec 9 2026) ----------
+// Log: a search box over the library where she marks books Read, or adds a book that isn't there (settings.myBooks).
+// Progress: each section's list for her life cycles, with a bar and ✓ (see only). Learn: the library to browse.
+function myBooks() { return loadSettings().myBooks || []; }
+function readingSections() { const on = lifeCycles(); return R.readingLists.mwcLibrary.sections.filter(sec => on.includes(sec.lifeCycle)); }
+function readCount() { const read = booksRead(); return R.readingLists.mwcLibrary.books.filter(b => read[bookKey(b.title)]).length + myBooks().filter(b => read[bookKey(b.title)]).length; }
 function readingCardHtml() {
-  const list = R.readingLists.mwcBeginning, read = booksRead();
-  const starred = new Set(R.readingLists.mwcLibrary.books.filter(b => b.star).map(b => bookKey(b.title)));
-  const books = list.books.map(b => ({ ...b, star: starred.has(bookKey(b.title)) })).sort((a, b) => a.title.localeCompare(b.title));
-  const have = books.filter(b => read[bookKey(b.title)]).length, total = books.length;
-  return `<div class="card" id="reading-card"><details class="library" data-logcard="reading" ${logCardsOpen.has("reading") ? "open" : ""}><summary>Recommended reading <span class="muted">(${have} of ${total} read)</span></summary>
-    <p class="muted">Midwifery Wisdom's Beginning Midwifery list. ★ marks a top pick.</p>
-    <div class="bar-row${have >= total ? " done" : ""}"><div class="bar-label"><span>Books read</span><span>${have >= total ? `<span class="done-mark">✓</span> ` : ""}${have} of ${total}</span></div>
-      <div class="bar"><div style="width:${Math.round(have / total * 100)}%"></div></div></div>
-    <ul class="plain books">${books.map(b => bookItemHtml(b, read)).join("")}</ul></details></div>`;
+  const read = booksRead(), byTitle = (a, b) => a.title.localeCompare(b.title);
+  const all = [...R.readingLists.mwcLibrary.books, ...myBooks().map(b => ({ ...b, mine: true }))].sort(byTitle);
+  return `<div class="card" id="reading-card"><details class="library" data-logcard="reading" ${logCardsOpen.has("reading") ? "open" : ""}><summary>Reading <span class="muted" id="read-count">(${readCount()} read)</span></summary>
+    <p class="muted">Find a book you've read and tick Read. Your reading lists are in Progress.</p>
+    <input type="search" id="read-search" placeholder="Search by title or author" aria-label="Search for a book">
+    <ul class="plain books" id="read-results">${all.map(b => bookItemHtml(b, read)).join("")}</ul>
+    <p class="muted" id="read-none" hidden>No books match.</p>
+    <button class="ghost" id="add-book-open" style="width:100%;margin-top:8px">Can't find it? Add a book ›</button>
+    <div id="add-book" hidden><label>Title<input type="text" id="add-book-title"></label><label>Author(s)<input type="text" id="add-book-authors"></label>
+      <p class="error" id="add-book-error" hidden></p><button class="primary" id="add-book-save">Save as read</button></div>
+  </details></div>`;
 }
 function wireReadingCard() {
   view.querySelectorAll("details[data-logcard]").forEach(d => d.ontoggle = () => { if (d.open) logCardsOpen.add(d.dataset.logcard); else logCardsOpen.delete(d.dataset.logcard); });
   const card = document.getElementById("reading-card"); if (!card) return;
-  card.addEventListener("change", e => {
+  const search = card.querySelector("#read-search"), results = card.querySelector("#read-results");
+  const filter = () => {
+    const q = search.value.trim().toLowerCase(); let shown = 0;
+    results.querySelectorAll(".book").forEach(li => { const on = q.length >= 2 && li.dataset.search.includes(q); li.hidden = !on; if (on) shown++; });
+    card.querySelector("#read-none").hidden = q.length < 2 || shown > 0;
+  };
+  search.addEventListener("input", filter); filter();
+  results.addEventListener("change", e => {
     const box = e.target.closest("input[data-book]"); if (!box) return;
     setBookRead(box.dataset.book, box.checked);
-    const y = window.scrollY; renderLog(); window.scrollTo(0, y);
+    card.querySelector("#read-count").textContent = `(${readCount()} read)`;
   });
+  card.querySelector("#add-book-open").onclick = () => {
+    card.querySelector("#add-book").hidden = false;
+    card.querySelector("#add-book-title").value = search.value.trim(); card.querySelector("#add-book-title").focus();
+  };
+  card.querySelector("#add-book-save").onclick = () => {
+    const title = card.querySelector("#add-book-title").value.trim(), authors = card.querySelector("#add-book-authors").value.trim();
+    const err = card.querySelector("#add-book-error");
+    if (!title) { err.textContent = "Type the book's title."; err.hidden = false; return; }
+    const known = [...R.readingLists.mwcLibrary.books, ...myBooks()].some(b => bookKey(b.title) === bookKey(title));
+    if (!known) { const st = loadSettings(); st.myBooks = [...(st.myBooks || []), { title, authors, addedOn: today() }]; saveSettings(st); }
+    setBookRead(title, true);
+    search.value = title;
+    const y = window.scrollY; renderLog(); window.scrollTo(0, y);
+    const s2 = document.getElementById("read-search"); if (s2) { s2.value = title; s2.dispatchEvent(new Event("input")); }
+  };
+}
+// Progress: her sections' lists, each with a bar and a ✓ beside books she's read, then books she added herself.
+function readingProgressHtml() {
+  const lib = R.readingLists.mwcLibrary, read = booksRead(), byTitle = (a, b) => a.title.localeCompare(b.title);
+  const line = b => `<li class="book"><div class="book-text"><strong>${esc(b.title)}</strong>${b.star ? ` <span class="star" title="Top pick">★</span>` : ""}
+    <div class="muted">${esc(b.authors || "")}${b.edition ? ` · ${esc(b.edition)}` : ""}</div></div>
+    <span class="read-mark">${read[bookKey(b.title)] ? `<span class="done-mark">✓</span> Read` : ""}</span></li>`;
+  let html = `<div class="card" id="reading-progress"><h2>Reading</h2>`;
+  html += readingSections().map(sec => {
+    const books = lib.books.filter(b => b.section === sec.id).sort(byTitle);
+    const have = books.filter(b => read[bookKey(b.title)]).length, total = books.length, key = "read-" + sec.id;
+    return `<details class="domain" data-group="${key}" ${phasesOpen.has(key) ? "open" : ""}><summary>${esc(sec.name)}<span class="f-count">${have >= total ? `<span class="done-mark">✓</span> ` : ""}${have} of ${total} read</span></summary>
+      <div class="bar-row${have >= total ? " done" : ""}"><div class="bar"><div style="width:${Math.round(have / total * 100)}%"></div></div></div>
+      <ul class="plain books">${books.map(line).join("")}</ul></details>`;
+  }).join("");
+  const mine = myBooks().filter(b => read[bookKey(b.title)]).sort(byTitle);
+  if (mine.length) html += `<details class="domain" data-group="read-mine" ${phasesOpen.has("read-mine") ? "open" : ""}><summary>Other books I've read<span class="f-count">${mine.length}</span></summary>
+    <ul class="plain books">${mine.map(line).join("")}</ul></details>`;
+  html += `<p class="muted">Mark books Read in Log or in the library in Learn.</p></div>`;
+  return html;
 }
 
 // ---------- LEARN ----------
