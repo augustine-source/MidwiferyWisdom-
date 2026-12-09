@@ -237,6 +237,15 @@ Education, Bedside Tools and other tools are filtered by the life cycles a user 
 - Each life cycle has its own color and icon, used consistently on every screen.
 - Me holds the switches to turn life cycles on or off anytime. Precepting is unavailable while Apprenticing is on.
 - **Choosing life cycles (Tiney, Dec 9 2026):** the welcome screen asks which life cycles she's in. Students who already passed the welcome screen are asked once. Built before "My path" (Exploring) so it only shows for students who turn Exploring on.
+- **What shows for which life cycle (Tiney, Dec 9 2026).** Each piece of the app shows only when one of its life cycles is on:
+  - Logging births, prenatals, newborn exams, postpartums: Apprenticing.
+  - Progress phase counts, Form 201 skills, the forms the app fills in: Apprenticing.
+  - Preceptors and quarterly evaluations (Me): Apprenticing.
+  - CPR, NRP and all trainings (Me): Apprenticing, Applying, Testing and Practicing.
+  - My NARM application uploads (Me): Applying.
+  - "All NARM forms" printing (Progress): Apprenticing and Applying.
+  - Learn (the library): everyone.
+  - With only Exploring on, she sees "My path" (Progress) and Learn.
 
 ### UX skeleton (five places only)
 - **Home:** where you are, what's next, one clear next step, warnings.
