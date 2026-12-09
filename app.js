@@ -497,7 +497,7 @@ function renderLog() {
   const list = loadLogs().slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
   const note = logState.note; logState.note = null;
   let html = `<h1>Log</h1>${note ? block("yes", "✓ Form 201", note) : ""}<button class="primary" id="new-log">＋ Log an experience</button>
-    <div class="card" style="margin-top:16px"><h2>Your logs</h2>`;
+    <div class="card" style="margin-top:16px"><h2>Experience logs</h2>`;
   if (!list.length) html += `<p class="muted">Nothing logged yet.</p>`;
   html += list.map(r => `
     <div class="log-item">
