@@ -784,7 +784,7 @@ function renderProgress() {
   if (shows("myPath")) html += myPathHtml();
   if (shows("reading")) html += readingProgressHtml();
   if (!births && !narmForms && !shows("myPath") && !shows("reading")) html += `<div class="card"><p>Nothing to track yet for the life cycles you've chosen.</p><p class="muted">You can change your life cycles anytime in Me.</p></div>`;
-  if (births || narmForms) html += `<div class="card" id="phases">`;
+  if (births || narmForms) html += `<div class="card" id="phases"><h2>Clinical experience</h2>`;
   if (births) for (const g of PROGRESS_GROUPS) {
     // The clinical span counts as one more item to complete: done when it sits within NARM's 2 to 10 years
     const spanOk = g.span && s.span.earliest && s.span.years >= R.clinicalSpan.minYears && s.span.years <= R.clinicalSpan.maxYears;
