@@ -28,14 +28,14 @@ function savePreceptors(list) { localStorage.setItem(PRECEPTORS_KEY, JSON.string
 const TRAININGS_KEY = "mwa:v1:trainings";
 const OLD_CERTS_KEY = "mwa:v1:certifications";   // earlier version of this screen
 function loadTrainings() {
-  try { const t = JSON.parse(localStorage.getItem(TRAININGS_KEY)); if (t) return { required: t.required || {}, courses: t.courses || [] }; } catch {}
+  try { const t = JSON.parse(localStorage.getItem(TRAININGS_KEY)); if (t) return { required: t.required || {}, courses: t.courses || [], birthWork: t.birthWork || {} }; } catch {}
   return migrateOldCerts();
 }
 function saveTrainings(t) { localStorage.setItem(TRAININGS_KEY, JSON.stringify(t)); }
 // Moves trainings logged in the earlier version (17 topics) into the new layout. Nothing is lost.
 function migrateOldCerts() {
   let old; try { old = JSON.parse(localStorage.getItem(OLD_CERTS_KEY)) || []; } catch { old = []; }
-  const T = R.trainings, t = { required: {}, courses: [] };
+  const T = R.trainings, t = { required: {}, courses: [], birthWork: {} };
   for (const topic of old) {
     const entries = Array.isArray(topic.entries) ? topic.entries
       : (topic.trainedOn || topic.expiresOn || topic.photo) ? [{ id: "e-" + topic.id, source: "", trainedOn: topic.trainedOn, expiresOn: topic.expiresOn, photo: topic.photo ? { ...topic.photo, key: "cert:" + topic.id } : null }] : [];
@@ -230,6 +230,7 @@ const SHOWS = {
   application: ["credentialing"],                             // My NARM application uploads
   narmForms: ["apprenticing", "credentialing"],               // "All NARM forms" printing
   myPath: ["exploring"],
+  birthWork: ["exploring"],                                   // doula and childbirth education trainings (Me)
   reading: ["exploring", "apprenticing", "credentialing", "practicing"]   // reading log (Log) and reading lists (Progress)
 };
 function lifeCycles() { return loadSettings().lifeCycles || []; }
@@ -1809,9 +1810,10 @@ function renderMe() {
   if (meState.step === "checkin") return renderCheckinForm();
   if (meState.step === "required") return renderRequiredForm(meState.reqId);
   if (meState.step === "course") return renderCourseForm(meState.courseId, meState.domain, meState.name);
+  if (meState.step === "birthWork") return renderBirthWorkForm(meState.id);
   const ps = loadPreceptors();
   const logs = loadLogs();
-  let html = `<h1>Me</h1>${shows("trainings") ? certsCardHtml() : ""}`;
+  let html = `<h1>Me</h1>${shows("birthWork") ? birthWorkCardHtml() : ""}${shows("trainings") ? certsCardHtml() : ""}`;
   if (shows("preceptors")) {
   html += `<div class="card"><h2>Preceptors</h2>`;
   if (!ps.length) html += `<p class="muted">No preceptors added yet.</p>`;
@@ -1834,6 +1836,7 @@ function renderMe() {
   view.innerHTML = html + disclaimer();
   wireBackupCard();
   wireTrainingsCard();
+  view.querySelectorAll("[data-birthwork]").forEach(b => b.onclick = () => { meState = { step: "birthWork", id: b.dataset.birthwork }; renderMe(); });
   wireApplicationCard();
   wireCyclePicker(document.getElementById("cycle-picker"), p => {
     const err = document.getElementById("cycle-error");
@@ -2083,6 +2086,46 @@ function renderCourseForm(courseId, domainId, presetName) {
     await finishPhotos([c.certificate], [], newKeys);
     const t2 = loadTrainings(); t2.courses = t2.courses.filter(x => x.id !== c.id); saveTrainings(t2);
     openDomain = c.domain; backToMe();
+  };
+}
+
+// ---------- Birth work trainings: doula and childbirth education, shown only while Exploring (Tiney, Dec 9 2026) ----------
+function birthWorkCardHtml() {
+  const t = loadTrainings();
+  return `<div class="card"><h2>Birth work trainings</h2>${R.trainings.birthWork.map(r => {
+    const rec = t.birthWork[r.id] || {};
+    const bits = [rec.name ? esc(rec.name) : "", rec.completedOn ? `Completed ${esc(rec.completedOn)}` : "", rec.certificate ? "📎" : ""].filter(Boolean);
+    return `<div class="log-item"><button class="log-open" data-birthwork="${r.id}"><strong>${esc(r.label)}</strong><br>
+      <span class="muted">${bits.length ? bits.join(" · ") : "Not added yet"}</span> <span class="edit-mark">Open ›</span></button></div>`;
+  }).join("")}</div>`;
+}
+function renderBirthWorkForm(id) {
+  const row = R.trainings.birthWork.find(r => r.id === id); if (!row) return backToMe();
+  const c = loadTrainings().birthWork[id] || {};
+  const newKeys = [];
+  view.innerHTML = `<button class="back" id="back">‹ Back</button><h1>${esc(row.label)}</h1>
+    <form id="bw-form" class="card" novalidate>
+      <fieldset><label class="q" for="name">Course, teacher or organization</label><input type="text" id="name" value="${esc(c.name || "")}" autocomplete="off"></fieldset>
+      <fieldset><label class="q" for="completedOn">Date completed</label><input type="date" id="completedOn" value="${esc(c.completedOn || "")}"></fieldset>
+      <fieldset id="cert"></fieldset>
+      <button class="primary" type="submit">Save</button>
+      ${c.name || c.completedOn || c.certificate ? `<button type="button" class="ghost" id="clear" style="width:100%;margin-top:10px">Clear this training</button>` : ""}
+    </form>` + disclaimer();
+  const cert = photoField(document.getElementById("cert"), "Certificate", c.certificate, newKeys);
+  const save = rec => { const t = loadTrainings(); if (rec) t.birthWork[id] = rec; else delete t.birthWork[id]; saveTrainings(t); };
+  document.getElementById("back").onclick = async () => { await finishPhotos([], [c.certificate], newKeys); backToMe(); };
+  document.getElementById("bw-form").onsubmit = async e => {
+    e.preventDefault();
+    const rec = { name: document.getElementById("name").value.trim(), completedOn: document.getElementById("completedOn").value || null,
+      certificate: cert(), updatedAt: new Date().toISOString() };
+    await finishPhotos([c.certificate], [rec.certificate], newKeys);
+    save(rec.name || rec.completedOn || rec.certificate ? rec : null);
+    backToMe();
+  };
+  const clear = document.getElementById("clear");
+  if (clear) clear.onclick = async () => {
+    if (!confirm(`Clear your ${row.label.toLowerCase()}, with its certificate?`)) return;
+    await finishPhotos([c.certificate], [], newKeys); save(null); backToMe();
   };
 }
 

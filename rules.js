@@ -858,6 +858,11 @@ const PEP_RULES = {
   // Logging is neutral: any course from any provider is logged the same way.
   // The student types dates from her own card or certificate; the app never works out an expiry.
   trainings: {
+    // Shown in Me only while Exploring is on: related to midwifery but not midwifery training (Tiney, Dec 9 2026).
+    birthWork: [
+      { id: "doula", label: "Doula training" },
+      { id: "cbe", label: "Childbirth education training" }
+    ],
     reminderDays: 60,   // Home warns this many days before a required card expires
     expiringMessage: "Expires soon. Book a renewal class.",
     expiredMessage: "Expired. Renew it before it's needed.",
