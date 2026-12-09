@@ -237,8 +237,8 @@ Education, Bedside Tools and other tools are filtered by the life cycles a user 
 - Role chips at the top of Log, Progress and Learn: "All my roles" by default; tap a chip to narrow to one.
 - Log's big button only offers entry types for life cycles she has on (a non-midwife founder never sees "log a birth").
 - Each life cycle has its own color and icon, used consistently on every screen.
-- Me holds the switches to turn life cycles on or off anytime. Precepting is unavailable while Apprenticing is on.
-- **Welcome screen life cycle question (draft, Dec 9 2026; Tiney approved the combined Credentialing line):** "Where are you in your midwifery journey? Tick all that apply. You can change these anytime in Me." All six shown; "Coming soon" on Practicing, Precepting and Founding (Tiney: show all with Coming soon). Credentialing has no "Coming soon" because its application pieces are built (Tiney). Precepting greyed out while Apprenticing is ticked: "Not available while you're Apprenticing."
+- Me holds the switches to turn life cycles on or off anytime. Precepting is available only when Practicing is on and Apprenticing is off (Tiney, Dec 9 2026).
+- **Welcome screen life cycle question (draft, Dec 9 2026; Tiney approved the combined Credentialing line):** "Where are you in your midwifery journey? Tick all that apply. You can change these anytime in Me." All six shown; "Coming soon" on Practicing, Precepting and Founding (Tiney: show all with Coming soon). Credentialing has no "Coming soon" because its application pieces are built (Tiney). Precepting is greyed out unless Practicing is ticked and Apprenticing is not (Tiney, Dec 9 2026).
 - **Choosing life cycles (Tiney, Dec 9 2026):** the welcome screen asks which life cycles she's in. Students who already passed the welcome screen are asked once. Built before "My path" (Exploring) so it only shows for students who turn Exploring on.
 - **What shows for which life cycle (Tiney, Dec 9 2026).** Each piece of the app shows only when one of its life cycles is on:
   - Logging births, prenatals, newborn exams, postpartums: Apprenticing.
