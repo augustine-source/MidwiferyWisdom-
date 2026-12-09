@@ -230,7 +230,8 @@ const SHOWS = {
   application: ["credentialing"],                             // My NARM application uploads
   narmForms: ["apprenticing", "credentialing"],               // "All NARM forms" printing
   myPath: ["exploring"],
-  birthWork: ["exploring"],                                   // doula and childbirth education trainings (Me)
+  birthWork: ["exploring"],
+  schools: ["exploring"],                                     // "School comparisons" worksheet (Log)                                   // doula and childbirth education trainings (Me)
   reading: ["exploring", "apprenticing", "credentialing", "practicing"]   // reading log (Log) and reading lists (Progress)
 };
 function lifeCycles() { return loadSettings().lifeCycles || []; }
@@ -486,12 +487,13 @@ function renderLog() {
   if (logState.step === "form") return renderForm(logState.kind, logState.editing);
   if (logState.step === "result") return renderResult();
   if (logState.step === "f201") return renderF201Today();
+  if (logState.step === "school") return renderSchoolForm(logState.schoolId);
   if (!shows("births")) {
     const kept = loadLogs().length;
     view.innerHTML = `<h1>Log</h1>${shows("reading") ? readingCardHtml() : `<div class="card"><p>Nothing to log yet for the life cycles you've chosen.</p>
-      <p class="muted">You can change your life cycles anytime in Me.</p></div>`}
+      <p class="muted">You can change your life cycles anytime in Me.</p></div>`}${shows("schools") ? schoolsCardHtml() : ""}
       ${kept ? `<p class="muted">Your ${kept} earlier log${kept === 1 ? " is" : "s are"} kept. Turn Apprenticing on in Me to see ${kept === 1 ? "it" : "them"}.</p>` : ""}` + disclaimer();
-    wireReadingCard();
+    wireReadingCard(); wireSchoolsCard();
     return;
   }
 
@@ -517,8 +519,9 @@ function renderLog() {
   }).join("");
   html += `<p class="muted">Saved only on this phone, in this browser.</p></details></div>`;
   if (shows("reading")) html += readingCardHtml();
+  if (shows("schools")) html += schoolsCardHtml();
   view.innerHTML = html + disclaimer();
-  wireReadingCard();
+  wireReadingCard(); wireSchoolsCard();
 
   document.getElementById("new-log").onclick = () => { logState = { step: "choose" }; renderLog(); };
   view.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => {
@@ -1749,6 +1752,54 @@ function wireReadingCard() {
     const s2 = document.getElementById("read-search"); if (s2) { s2.value = title; s2.dispatchEvent(new Event("input")); }
   };
 }
+// ---------- School comparisons (Exploring, Log; Tiney, Dec 9 2026) ----------
+// She types the schools she's considering; the same questions for each, side by side. settings.schools.
+function loadSchools() { return loadSettings().schools || []; }
+function saveSchools(list) { const st = loadSettings(); st.schools = list; saveSettings(st); }
+function schoolsCardHtml() {
+  const F = R.schoolComparison.fields, list = loadSchools();
+  const table = list.length ? `<div class="compare-wrap"><table class="compare"><thead><tr><th></th>${list.map(sc =>
+      `<th><button class="link-btn" data-school="${esc(sc.id)}">${esc(sc.name)} ›</button></th>`).join("")}</tr></thead>
+    <tbody>${F.map(f => `<tr><th>${esc(f.label)}</th>${list.map(sc => `<td>${esc(sc[f.id] || "–")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`
+    : `<p class="muted">Add the schools and programs you're looking at, and compare them side by side.</p>`;
+  return `<div class="card"><details class="library" data-logcard="schools" ${logCardsOpen.has("schools") ? "open" : ""}><summary>School comparisons <span class="muted">(${list.length})</span></summary>
+    ${table}<button class="ghost" id="add-school" style="width:100%;margin-top:12px">＋ Add a school</button></details></div>`;
+}
+function wireSchoolsCard() {
+  const add = document.getElementById("add-school"); if (!add) return;
+  const d = add.closest("details"); d.ontoggle = () => { if (d.open) logCardsOpen.add("schools"); else logCardsOpen.delete("schools"); };
+  add.onclick = () => { logState = { step: "school" }; renderLog(); window.scrollTo(0, 0); };
+  view.querySelectorAll("[data-school]").forEach(b => b.onclick = () => { logState = { step: "school", schoolId: b.dataset.school }; renderLog(); window.scrollTo(0, 0); });
+}
+function renderSchoolForm(id) {
+  const F = R.schoolComparison.fields, existing = id ? loadSchools().find(sc => sc.id === id) : null;
+  if (id && !existing) { logState = { step: "list" }; return renderLog(); }
+  const sc = existing || {};
+  const back = () => { logState = { step: "list" }; logCardsOpen.add("schools"); renderLog(); };
+  const field = f => f.type === "choice"
+    ? `<fieldset><span class="q">${esc(f.label)}</span><div class="chips">${f.options.map(o => `<label><input type="radio" name="${f.id}" value="${esc(o)}" ${sc[f.id] === o ? "checked" : ""}><span>${esc(o)}</span></label>`).join("")}</div></fieldset>`
+    : `<fieldset><label class="q" for="${f.id}">${esc(f.label)}</label><input type="${f.type === "date" ? "date" : "text"}" id="${f.id}" value="${esc(sc[f.id] || "")}" ${f.placeholder ? `placeholder="${esc(f.placeholder)}"` : ""} autocomplete="off"></fieldset>`;
+  view.innerHTML = `<button class="back" id="back">‹ Back</button><h1>${existing ? esc(existing.name) : "Add a school"}</h1>
+    <form id="school-form" class="card" novalidate><p class="error" id="form-error" hidden></p>
+      <fieldset><label class="q" for="name">School or program name</label><input type="text" id="name" value="${esc(sc.name || "")}" autocomplete="off"></fieldset>
+      ${F.map(field).join("")}
+      <button class="primary" type="submit">Save</button>
+      ${existing ? `<button type="button" class="ghost" id="delete" style="width:100%;margin-top:10px">Delete this school</button>` : ""}
+    </form>` + disclaimer();
+  document.getElementById("back").onclick = back;
+  document.getElementById("school-form").onsubmit = e => {
+    e.preventDefault();
+    const name = document.getElementById("name").value.trim();
+    if (!name) { const err = document.getElementById("form-error"); err.textContent = "Please add the school or program name."; err.hidden = false; return; }
+    const rec = { ...(existing || { id: crypto.randomUUID(), addedOn: today() }), name };
+    for (const f of F) rec[f.id] = f.type === "choice" ? ((view.querySelector(`input[name="${f.id}"]:checked`) || {}).value || "") : document.getElementById(f.id).value.trim();
+    const list = loadSchools().filter(x => x.id !== rec.id); list.push(rec); saveSchools(list);
+    back();
+  };
+  const del = document.getElementById("delete");
+  if (del) del.onclick = () => { if (!confirm(`Delete ${existing.name} from your comparison?`)) return; saveSchools(loadSchools().filter(x => x.id !== existing.id)); back(); };
+}
+
 // Progress: her sections' lists, each with a bar and a ✓ beside books she's read, then books she added herself.
 function readingProgressHtml() {
   const lib = R.readingLists.mwcLibrary, read = booksRead(), byTitle = (a, b) => a.title.localeCompare(b.title);

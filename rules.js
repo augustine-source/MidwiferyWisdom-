@@ -804,6 +804,20 @@ const PEP_RULES = {
       note: "Your learning style is one piece of the decision, along with where you want to practice and what's legal in your state."
     }
   },
+  // ---------- Exploring: "School comparisons" worksheet on Log (Tiney, Dec 9 2026) ----------
+  // The app never lists schools (they change, and MWC doesn't want to be associated with them): she types her own.
+  schoolComparison: {
+    fields: [
+      { id: "path", label: "Path", type: "choice", options: ["PEP apprenticeship", "MEAC school", "Nursing to CNM", "Graduate midwifery to CM", "Naturopathic"] },
+      { id: "cost", label: "Total cost", type: "text", placeholder: "e.g. $15,000" },
+      { id: "length", label: "Length", type: "text", placeholder: "e.g. 3 years" },
+      { id: "format", label: "Format", type: "choice", options: ["Online", "In person", "Both"] },
+      { id: "accreditation", label: "Accreditation", type: "choice", options: ["MEAC", "ACME", "Other", "None"] },
+      { id: "placements", label: "Helps find clinical placements", type: "choice", options: ["Yes", "No", "Not sure"] },
+      { id: "aid", label: "Financial aid", type: "choice", options: ["Yes", "No", "Not sure"] },
+      { id: "deadline", label: "Application deadline", type: "date" }
+    ]
+  },
   // "Print every form": one PDF, in this order (filled forms use her picks on each form's screen).
   printAllOrder: ["102", "110", "111", "112", "113", "200", "201", "202", "205a", "205b"],
   formText: { fontSize: 9, minFontSize: 5.5 },
