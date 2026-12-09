@@ -823,6 +823,7 @@ function renderProgress() {
     if (d.open) phasesOpen.add(d.dataset.group); else phasesOpen.delete(d.dataset.group);
   });
   if (shows("myPath")) wireMyPath();
+  wireReadingProgress();
   if (births) {
     wireF201(document.getElementById("f201"));
     document.getElementById("f201-review").onclick = () => { progState = { step: "review" }; renderProgress(); window.scrollTo(0, 0); };
@@ -1745,22 +1746,28 @@ function wireReadingCard() {
 // Progress: her sections' lists, each with a bar and a ✓ beside books she's read, then books she added herself.
 function readingProgressHtml() {
   const lib = R.readingLists.mwcLibrary, read = booksRead(), byTitle = (a, b) => a.title.localeCompare(b.title);
-  const line = b => `<li class="book"><div class="book-text"><strong>${esc(b.title)}</strong>${b.star ? ` <span class="star" title="Top pick">★</span>` : ""}
-    <div class="muted">${esc(b.authors || "")}${b.edition ? ` · ${esc(b.edition)}` : ""}</div></div>
-    <span class="read-mark">${read[bookKey(b.title)] ? `<span class="done-mark">✓</span> Read` : ""}</span></li>`;
   let html = `<div class="card" id="reading-progress"><h2>Reading</h2>`;
   html += readingSections().map(sec => {
     const books = lib.books.filter(b => b.section === sec.id).sort(byTitle);
     const have = books.filter(b => read[bookKey(b.title)]).length, total = books.length, key = "read-" + sec.id;
     return `<details class="domain" data-group="${key}" ${phasesOpen.has(key) ? "open" : ""}><summary>${esc(sec.name)}<span class="f-count">${have >= total ? `<span class="done-mark">✓</span> ` : ""}${have} of ${total} read</span></summary>
       <div class="bar-row${have >= total ? " done" : ""}"><div class="bar"><div style="width:${Math.round(have / total * 100)}%"></div></div></div>
-      <ul class="plain books">${books.map(line).join("")}</ul></details>`;
+      <ul class="plain books">${books.map(b => bookItemHtml(b, read)).join("")}</ul></details>`;
   }).join("");
-  const mine = myBooks().filter(b => read[bookKey(b.title)]).sort(byTitle);
-  if (mine.length) html += `<details class="domain" data-group="read-mine" ${phasesOpen.has("read-mine") ? "open" : ""}><summary>Other books I've read<span class="f-count">${mine.length}</span></summary>
-    <ul class="plain books">${mine.map(line).join("")}</ul></details>`;
-  html += `<p class="muted">Mark books Read in Log or in the library in Learn.</p></div>`;
+  // Every book she added stays listed (unticking one by mistake doesn't make it vanish); the count is the ones read.
+  const mine = myBooks().slice().sort(byTitle);
+  if (mine.length) html += `<details class="domain" data-group="read-mine" ${phasesOpen.has("read-mine") ? "open" : ""}><summary>Other books I've read<span class="f-count">${mine.filter(b => read[bookKey(b.title)]).length}</span></summary>
+    <ul class="plain books">${mine.map(b => bookItemHtml(b, read)).join("")}</ul></details>`;
+  html += `</div>`;
   return html;
+}
+function wireReadingProgress() {
+  const card = document.getElementById("reading-progress"); if (!card) return;
+  card.addEventListener("change", e => {
+    const box = e.target.closest("input[data-book]"); if (!box) return;
+    setBookRead(box.dataset.book, box.checked);
+    const y = window.scrollY; renderProgress(); window.scrollTo(0, y);
+  });
 }
 
 // ---------- LEARN ----------
