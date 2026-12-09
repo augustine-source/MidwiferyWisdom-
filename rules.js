@@ -539,6 +539,23 @@ const PEP_RULES = {
     stampNote: "Your preceptor must date and initial a blank Form 201 by hand.",
     warning: "NARM's Form 201 instructions say: “Students should not fill in or pre-populate these dates. Preceptors are required to individually complete all initials and dates.” This printout shows where each of your dates goes, as a guide for you and your preceptor. Every page is stamped “Reference copy — not for submission.” A clean blank Form 201 is included at the end for your preceptor to date and initial by hand. Never send the reference copy to NARM."
   },
+  // Me → "My NARM application": where she keeps the signed scans she submits to Certemy (Tiney, Dec 9 2026).
+  // She chooses: one section at a time (a slot per form) or all at once (one slot for the whole packet).
+  applicationUploads: {
+    sections: [
+      { id: "102",  label: "Form 102: Total birth experience" },
+      { id: "110",  label: "Form 110: Phase 1 (Observer)" },
+      { id: "111",  label: "Form 111: Phase 2 (Assistant)" },
+      { id: "112",  label: "Form 112: Phase 3 (Primary)" },
+      { id: "113",  label: "Form 113: Phase 4 (Primary)" },
+      { id: "200",  label: "Form 200: Continuity of Care" },
+      { id: "201",  label: "Form 201: Skills verification" },
+      { id: "202",  label: "Form 202: Preceptor verification" },
+      { id: "205a", label: "Form 205a: Document verification (preceptor)" },
+      { id: "205b", label: "Form 205b: Document verification (you)" }
+    ],
+    all: { id: "packet", label: "My whole signed application" }
+  },
   // "Print every form": one PDF, in this order (filled forms use her picks on each form's screen).
   printAllOrder: ["102", "110", "111", "112", "113", "200", "201", "202", "205a", "205b"],
   formText: { fontSize: 9, minFontSize: 5.5 },

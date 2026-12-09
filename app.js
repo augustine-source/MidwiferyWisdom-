@@ -1543,14 +1543,71 @@ function renderMe() {
       <span class="muted">${status} · ${n} log${n === 1 ? "" : "s"}${p.endedOn ? " · Ended" : ""}</span> <span class="edit-mark">Open ›</span></button></div>`;
   }).join("");
   html += `<button class="primary" id="add-preceptor" style="margin-top:12px">＋ Add a preceptor</button></div>
+    ${applicationCardHtml()}
     <div class="card"><p class="muted">Documents, deadlines and settings will live here too.</p></div>`;
   html += backupCardHtml();
   view.innerHTML = html + disclaimer();
   wireBackupCard();
   wireTrainingsCard();
+  wireApplicationCard();
   document.getElementById("add-preceptor").onclick = () => { meState = { step: "preceptorForm" }; renderMe(); };
   view.querySelectorAll("[data-preceptor]").forEach(b => b.onclick = () => {
     meState = { step: "preceptor", preceptorId: b.dataset.preceptor }; renderMe();
+  });
+}
+
+// ---------- My NARM application: signed scans she submits to Certemy (Tiney, Dec 9 2026) ----------
+// settings.application = { mode: "sections" | "all", files: { slotId: [{ key, name, addedOn }] } }.
+// Files stay on the phone (and in her backup) until accounts exist. Switching mode keeps every file.
+const appUploads = () => loadSettings().application || { files: {} };
+function saveAppUploads(a) { const st = loadSettings(); st.application = a; saveSettings(st); }
+function applicationCardHtml() {
+  const A = appUploads(), U = R.applicationUploads, files = A.files || {};
+  const slot = sl => {
+    const list = files[sl.id] || [];
+    return `<div class="app-slot"><p><strong>${list.length ? `<span style="color:var(--yes)">✓</span> ` : ""}${esc(sl.label)}</strong></p>
+      ${list.map((f, i) => `<p class="muted">📎 ${esc(f.name)} · added ${esc(f.addedOn)}</p>
+        <p><button class="ghost small" data-app-open="${esc(sl.id)}:${i}">Open</button> <button class="ghost small" data-app-remove="${esc(sl.id)}:${i}">Remove</button></p>`).join("")}
+      <label class="ghost small btn" style="display:inline-block;margin-top:4px">${list.length ? "＋ Add another file" : "＋ Upload signed scan"}
+        <input type="file" accept="image/*,application/pdf" data-app-add="${esc(sl.id)}" hidden></label></div>`;
+  };
+  let html = `<div class="card" id="application"><h2>My NARM application</h2>
+    <p class="muted">Keep the signed scans you submit to Certemy here, all in one place. Saved on this phone and in your backup.</p>
+    <span class="q">How are you submitting?</span>
+    <div class="chips row">${[["sections", "One section at a time"], ["all", "All at once"]].map(([v, l]) =>
+      `<label><input type="radio" name="app-mode" value="${v}" ${A.mode === v ? "checked" : ""}><span>${l}</span></label>`).join("")}</div>`;
+  if (A.mode === "sections") {
+    const done = U.sections.filter(sl => (files[sl.id] || []).length).length;
+    html += `<p class="muted" style="margin-top:12px">${done} of ${U.sections.length} uploaded</p>` + U.sections.map(slot).join("");
+  } else if (A.mode === "all") html += `<div style="margin-top:12px">${slot(U.all)}</div>`;
+  const other = A.mode === "sections" ? [U.all] : A.mode === "all" ? U.sections : [];
+  const kept = other.filter(sl => (files[sl.id] || []).length).length;
+  if (kept) html += `<p class="muted">You also have files saved under "${A.mode === "sections" ? "All at once" : "One section at a time"}". Switch above to see them.</p>`;
+  return html + `</div>`;
+}
+function wireApplicationCard() {
+  const card = document.getElementById("application"); if (!card) return;
+  const redraw = () => { const y = window.scrollY; renderMe(); window.scrollTo(0, y); };
+  card.querySelectorAll('input[name="app-mode"]').forEach(r => r.onchange = () => { const a = appUploads(); a.mode = r.value; saveAppUploads(a); redraw(); });
+  card.querySelectorAll("[data-app-add]").forEach(inp => inp.onchange = async () => {
+    const f = inp.files[0]; if (!f) return;
+    const id = inp.dataset.appAdd, key = `application:${id}:${crypto.randomUUID()}`;
+    await putFile(key, f);
+    const a = appUploads(); a.files = a.files || {};
+    a.files[id] = [...(a.files[id] || []), { key, name: f.name, addedOn: today() }];
+    saveAppUploads(a); redraw();
+  });
+  const pick = v => { const [id, i] = v.split(":"); return { id, i: +i, f: (appUploads().files[id] || [])[+i] }; };
+  card.querySelectorAll("[data-app-open]").forEach(b => b.onclick = async () => {
+    const { f } = pick(b.dataset.appOpen); const file = f && await getFile(f.key);
+    if (!file) return alert("The file isn't on this phone any more. Please upload it again.");
+    window.open(URL.createObjectURL(file), "_blank");
+  });
+  card.querySelectorAll("[data-app-remove]").forEach(b => b.onclick = async () => {
+    const { id, i, f } = pick(b.dataset.appRemove); if (!f) return;
+    if (!confirm(`Remove ${f.name} from this phone?`)) return;
+    await deleteFile(f.key);
+    const a = appUploads(); a.files[id].splice(i, 1); saveAppUploads(a); redraw();
   });
 }
 
