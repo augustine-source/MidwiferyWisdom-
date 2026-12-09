@@ -232,11 +232,14 @@ const SHOWS = {
   myPath: ["exploring"],
   birthWork: ["exploring"],
   schools: ["exploring"],                                     // "School comparisons" worksheet (Log)                                   // doula and childbirth education trainings (Me)
-  docsNote: ["credentialing"],                                // "Documents, deadlines and settings" note on Me (Tiney, Dec 9 2026)
+  docsNote: ["credentialing"],
+  primaryLog: ["credentialing"],                              // Log: Primary-only logging when Apprenticing is off (Tiney, Dec 9 2026)                                // "Documents, deadlines and settings" note on Me (Tiney, Dec 9 2026)
   reading: ["exploring", "apprenticing", "credentialing", "practicing"]   // reading log (Log) and reading lists (Progress)
 };
 function lifeCycles() { return loadSettings().lifeCycles || []; }
 function shows(part) { const on = lifeCycles(); return SHOWS[part].some(c => on.includes(c)); }
+// Credentialing without Apprenticing logs Primary only (Phase 4 births and their COC visits), plus study and simulation (Tiney, Dec 9 2026).
+function primaryOnlyLog() { return !shows("births") && shows("primaryLog"); }
 // Precepting needs Practicing on and Apprenticing off (Tiney, Dec 9 2026).
 function preceptingBlock(picked) {
   if (picked.includes("apprenticing")) return "Not available while you're Apprenticing.";
@@ -489,7 +492,8 @@ function renderLog() {
   if (logState.step === "result") return renderResult();
   if (logState.step === "f201") return renderF201Today();
   if (logState.step === "school") return renderSchoolForm(logState.schoolId);
-  if (!shows("births")) {
+  const primaryOnly = primaryOnlyLog();
+  if (!shows("births") && !primaryOnly) {
     const kept = loadLogs().length;
     view.innerHTML = `<h1>Log</h1>${shows("reading") ? readingCardHtml() : `<div class="card"><p>Nothing to log yet for the life cycles you've chosen.</p>
       <p class="muted">You can change your life cycles anytime in Me.</p></div>`}${shows("schools") ? schoolsCardHtml() : ""}
@@ -498,7 +502,8 @@ function renderLog() {
     return;
   }
 
-  const list = loadLogs().slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  const list = loadLogs().slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""))
+    .filter(r => !primaryOnly || r.kind === "study" || r.role === "primary");
   const note = logState.note; logState.note = null;
   let html = `<h1>Log</h1>${note ? block("yes", "✓ Form 201", note) : ""}<button class="primary" id="new-log">＋ Log an experience</button>
     <div class="card" style="margin-top:16px"><details class="library" data-logcard="logs" ${logCardsOpen.has("logs") ? "open" : ""}><summary>Experience <span class="muted">(${list.length})</span></summary>`;
@@ -511,7 +516,8 @@ function renderLog() {
       <button class="ghost small" data-edit="${esc(r.id)}">Edit</button>
     </div>`;
   // One tab per role, then study and simulation (Tiney, Dec 9 2026). Counts are entries logged, not NARM totals.
-  const tabs = [["observer", "Observer"], ["assistant", "Assistant"], ["primary", "Primary"], ["study", "Study and simulation"]];
+  const allTabs = [["observer", "Observer"], ["assistant", "Assistant"], ["primary", "Primary"], ["study", "Study and simulation"]];
+  const tabs = primaryOnly ? allTabs.filter(([id]) => id === "primary" || id === "study") : allTabs;
   const tabOf = r => r.kind === "study" ? "study" : (["observer", "assistant", "primary"].includes(r.role) ? r.role : "study");
   html += tabs.map(([id, name]) => {
     const items = list.filter(r => tabOf(r) === id);
@@ -599,7 +605,9 @@ function recordToValues(rec) {
 }
 
 function renderForm(kind, editing) {
-  const def = KINDS[kind];
+  let def = KINDS[kind];
+  // Primary-only logging: "Your role" offers Primary alone, already chosen (Tiney, Dec 9 2026).
+  if (primaryOnlyLog() && !editing) def = { ...def, fields: def.fields.map(f => f.name === "role" ? { ...f, options: f.options.filter(o => o.value === "primary") } : f) };
   view.innerHTML = `<button class="back" id="back">‹ Back</button><h1>${editing ? "Edit" : "Log"} a ${esc(def.title.toLowerCase())}</h1>
     <form class="card" id="log-form" novalidate><p class="error" id="form-error" hidden></p>
     ${def.fields.map(fieldHtml).join("")}<button type="submit" class="primary">Save</button></form>`;
@@ -618,6 +626,7 @@ function renderForm(kind, editing) {
       else el.value = val;
     });
   }
+  if (primaryOnlyLog() && !editing) { const p = form.querySelector('input[name="role"][value="primary"]'); if (p) p.checked = true; }
   form.addEventListener("change", refresh);
   form.addEventListener("input", e => { if (e.target.name === "clientCode") refresh(); });
   form.addEventListener("focusin", e => { if (e.target.name === "clientCode") clientCodeTip(e.target); });
@@ -676,7 +685,7 @@ function clientCodeTip(input) {
 // Before a log under Apprenticing: asked until she answers Yes (settings.highSchoolDone). "No" shows NARM's
 // requirement and lets her carry on; she's asked again next time (Tiney, Dec 9 2026).
 function askHighSchool(go) {
-  if (loadSettings().highSchoolDone) return go();
+  if (loadSettings().highSchoolDone || !shows("births")) return go();
   const H = R.highSchool, box = document.createElement("div");
   box.className = "popup";
   box.innerHTML = `<div class="card" role="dialog" aria-modal="true"><p><strong>${esc(H.question)}</strong></p>
