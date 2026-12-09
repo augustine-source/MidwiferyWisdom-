@@ -59,4 +59,8 @@ Matches: degree, curriculum, lectures and exams, classmates.
 A few schools offer a graduate midwifery program for people who aren't nurses. These programs are accredited by ACME, the accreditor linked to ACNM. Graduates sit the same national exam as CNMs and earn the Certified Midwife (CM) credential. CMs are licensed in only a few states, so check your state.
 Matches: degree, curriculum, lectures and exams, classmates.
 
+**Naturopathic medicine, then midwifery (naturopathic midwife)**
+First you become a naturopathic doctor (ND), through a four-year graduate program at an accredited naturopathic medical school. Then you complete extra midwifery training. It's long, academic and costly, and it blends midwifery with naturopathic medicine. Only a small number of states license naturopathic midwives, so check your state.
+Matches: degree, curriculum, lectures and exams, classmates.
+
 *Your learning style is one piece of the decision, along with where you want to practice and what's legal in your state.*
