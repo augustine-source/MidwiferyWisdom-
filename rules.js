@@ -741,7 +741,15 @@ const PEP_RULES = {
   },
   // ---------- Exploring: "My path" on Progress (wording approved by Tiney, Dec 9 2026; docs/exploring-copy.md) ----------
   myPath: {
-    mapUrl: "",   // MWC's clickable state-law map: link pending from Tiney's design team
+    mapUrl: "",
+    // Fourth drop-down: MWC's Skool community (Tiney, Dec 9 2026). Wording drafted by Claude for Tiney's review.
+    community: {
+      question: "Join the Midwifery Wisdom community",
+      text: "Meet other student midwives, ask questions and learn together in Midwifery Wisdom's Skool community.",
+      url: "https://www.skool.com/midwiferywisdom/about",
+      linkLabel: "Visit the Midwifery Wisdom Skool community ›",
+      joinedLabel: "I joined"
+    },   // MWC's clickable state-law map: link pending from Tiney's design team
     setting: {
       question: "Where do you want to practice when you're done?",
       options: [

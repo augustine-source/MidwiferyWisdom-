@@ -870,6 +870,10 @@ function myPathHtml() {
     ${ranked.length ? `<div class="path-result"><h3>${esc(P.learning.resultsTitle)}</h3>${ranked.map(({ p, hit }) => `<div class="path-option"><p><strong>${esc(p.title)}</strong></p><p>${esc(p.text)}</p>
       <p class="muted">Matches you: ${esc(hit.map(id => shortOf(p, id)).join(", "))}.</p></div>`).join("")}
       <p class="muted"><em>${esc(P.learning.note)}</em></p></div>` : ""}`);
+  const C = P.community;
+  html += part("community", C.question, m.joinedOn ? `Joined ${m.joinedOn}` : "", `
+    <p>${esc(C.text)}</p><p><a href="${esc(C.url)}" target="_blank" rel="noopener">${esc(C.linkLabel)}</a></p>
+    <div class="chips"><label><input type="checkbox" id="path-joined" ${m.joinedOn ? "checked" : ""}><span>${esc(C.joinedLabel)}${m.joinedOn ? ` <span class="muted">on ${esc(m.joinedOn)}</span>` : ""}</span></label></div>`);
   return html + `</div>`;
 }
 function wireMyPath() {
@@ -877,6 +881,7 @@ function wireMyPath() {
   const redraw = () => { const y = window.scrollY; renderProgress(); window.scrollTo(0, y); };
   card.querySelectorAll("details[data-path]").forEach(d => d.ontoggle = () => { if (d.open) myPathOpen.add(d.dataset.path); else myPathOpen.delete(d.dataset.path); });
   card.querySelectorAll('input[name="path-setting"]').forEach(r => r.onchange = () => { const m = myPath(); m.setting = r.value; saveMyPath(m); redraw(); });
+  card.querySelector("#path-joined").onchange = e => { const m = myPath(); if (e.target.checked) m.joinedOn = today(); else delete m.joinedOn; saveMyPath(m); redraw(); };
   card.querySelector("#path-state").onchange = e => { const m = myPath(); m.state = e.target.value; saveMyPath(m); redraw(); };
   card.querySelectorAll('input[name="path-style"]').forEach(c => c.onchange = () => {
     const m = myPath(); m.styles = [...card.querySelectorAll('input[name="path-style"]:checked')].map(i => i.value); saveMyPath(m); redraw();
