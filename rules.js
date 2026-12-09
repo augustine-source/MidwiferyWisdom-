@@ -360,6 +360,28 @@ const PEP_RULES = {
     minPrimaryPrenatals: 1
   },
   // Phase 4: births after the 20 Phase 3 primary births
+  // Credentialing → Applying: NARM's entry-level PEP checklist (Application, June 2025, page 13 Step 1 A–I, and page 4
+  // item 8a photo ID), plus submitting on Certemy, corrections and the Letter of Completion (Tiney, Dec 9 2026).
+  applying: {
+    title: "Applying",
+    source: "NARM Certification Application, June 2025, pages 4 and 13",
+    steps: [
+      { id: "generalEd", label: "General education requirements met (high school diploma or GED)" },
+      { id: "forms", label: "All Phase 1–3 forms complete and signed", print: true },
+      { id: "f201", label: "Form 201 Skills Verification signed by my preceptor(s)" },
+      { id: "f206", label: "Form 206 Second Verification of Skills" },
+      { id: "cprNrp", label: "Copies of both sides of my CPR and neonatal resuscitation cards" },
+      { id: "practiceDocs", label: "Statement from my preceptor(s) that I use Practice Guidelines, an Emergency Care Form, Informed Disclosure and Informed Consent documents" },
+      { id: "references", label: "Two reference letters (professional and client), sent straight to NARM by the people writing them" },
+      { id: "cultural", label: "Cultural awareness course, within the last 3 years" },
+      { id: "photoId", label: "Copy of my photo ID (passport or driver's license)" },
+      { id: "submitted", label: "Application submitted on Certemy" },
+      { id: "corrections", label: "Corrections", parts: [
+        { id: "correctionsRequested", label: "Corrections requested" },
+        { id: "correctionsSent", label: "Corrections sent" } ], doneWhen: ["correctionsSent", "letter"] },
+      { id: "letter", label: "Letter of Completion of PEP Phases 1–3 received" }
+    ]
+  },
   phase4: {
     id: "p4-births",
     label: "Phase 4 (Primary) additional births",

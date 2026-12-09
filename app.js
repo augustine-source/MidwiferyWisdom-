@@ -233,7 +233,8 @@ const SHOWS = {
   birthWork: ["exploring"],
   schools: ["exploring"],                                     // "School comparisons" worksheet (Log)                                   // doula and childbirth education trainings (Me)
   docsNote: ["credentialing"],
-  primaryLog: ["credentialing"],                              // Log: Primary-only logging when Apprenticing is off (Tiney, Dec 9 2026)                                // "Documents, deadlines and settings" note on Me (Tiney, Dec 9 2026)
+  primaryLog: ["credentialing"],
+  applying: ["credentialing"],                                // Log: the Applying checklist (Tiney, Dec 9 2026)                              // Log: Primary-only logging when Apprenticing is off (Tiney, Dec 9 2026)                                // "Documents, deadlines and settings" note on Me (Tiney, Dec 9 2026)
   reading: ["exploring", "apprenticing", "credentialing", "practicing"]   // reading log (Log) and reading lists (Progress)
 };
 function lifeCycles() { return loadSettings().lifeCycles || []; }
@@ -525,10 +526,11 @@ function renderLog() {
       ${items.length ? items.map(logItem).join("") : `<p class="muted">Nothing logged yet.</p>`}</details>`;
   }).join("");
   html += `<p class="muted">Saved only on this phone, in this browser.</p></details></div>`;
+  if (shows("applying")) html += applyingCardHtml();
   if (shows("reading")) html += readingCardHtml();
   if (shows("schools")) html += schoolsCardHtml();
   view.innerHTML = html + disclaimer();
-  wireReadingCard(); wireSchoolsCard();
+  wireReadingCard(); wireSchoolsCard(); wireApplyingCard();
 
   document.getElementById("new-log").onclick = () => askHighSchool(() => { logState = { step: "choose" }; renderLog(); });
   view.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => {
@@ -1801,6 +1803,40 @@ function wireReadingCard() {
 // She types the schools she's considering; the same questions for each, side by side. settings.schools.
 function loadSchools() { return loadSettings().schools || []; }
 function saveSchools(list) { const st = loadSettings(); st.schools = list; saveSettings(st); }
+// ---------- Applying (Credentialing; Tiney, Dec 9 2026) ----------
+// NARM's application checklist (rules.js → applying). Each tick saves today's date, which she can change.
+// settings.applying = { stepId: "YYYY-MM-DD" }; the Corrections step has two dates.
+const applyingDates = () => loadSettings().applying || {};
+function applyingDone(step, d) {
+  return step.doneWhen ? step.doneWhen.some(id => d[id]) : !!d[step.id];
+}
+function applyingCardHtml() {
+  const A = R.applying, d = applyingDates();
+  const done = A.steps.filter(st => applyingDone(st, d)).length;
+  const row = (id, label) => `<div class="apply-row"><label class="toggle"><input type="checkbox" data-apply="${id}" ${d[id] ? "checked" : ""}><span>${esc(label)}</span></label>
+      ${d[id] ? `<input type="date" data-apply-date="${id}" value="${esc(d[id])}" max="${today()}" aria-label="Date for ${esc(label)}">` : ""}</div>`;
+  return `<div class="card" id="applying-card"><details class="library" data-logcard="applying" ${logCardsOpen.has("applying") ? "open" : ""}><summary>${esc(A.title)} <span class="muted">(${done} of ${A.steps.length} done)</span></summary>
+    <ol class="apply-steps">${A.steps.map(st => `<li>${st.parts ? `<strong>${esc(st.label)}</strong>${st.parts.map(p => row(p.id, p.label)).join("")}` : row(st.id, st.label)}
+      ${st.print ? `<button class="ghost" id="apply-print" type="button" style="width:100%;margin-top:8px">Print every form (one PDF)</button>
+        <p class="error" id="apply-print-error" hidden></p><p class="muted">Fill each form first on Progress, inside its phase.</p>` : ""}</li>`).join("")}</ol>
+    <p class="muted">From NARM's application checklist (${esc(A.source)}).</p></details></div>`;
+}
+function wireApplyingCard() {
+  const card = document.getElementById("applying-card"); if (!card) return;
+  const save = (id, val) => { const st = loadSettings(); st.applying = st.applying || {}; if (val) st.applying[id] = val; else delete st.applying[id]; saveSettings(st); };
+  const redraw = () => { const y = window.scrollY; renderLog(); window.scrollTo(0, y); };
+  card.querySelectorAll("[data-apply]").forEach(b => b.onchange = () => { save(b.dataset.apply, b.checked ? today() : null); redraw(); });
+  card.querySelectorAll("[data-apply-date]").forEach(i => i.onchange = () => { if (i.value) { save(i.dataset.applyDate, i.value); redraw(); } });
+  const btn = document.getElementById("apply-print");
+  if (btn) btn.onclick = async () => {
+    const err = document.getElementById("apply-print-error");
+    btn.disabled = true; btn.textContent = "Making your forms…"; err.hidden = true;
+    try { downloadPdf(await allFormsPdf(), `NARM-forms-${today()}.pdf`); }
+    catch (ex) { err.textContent = "Sorry, the forms couldn't be made. Please try again."; err.hidden = false; }
+    btn.disabled = false; btn.textContent = "Print every form (one PDF)";
+  };
+}
+
 function schoolsCardHtml() {
   const F = R.schoolComparison.fields, list = loadSchools();
   const table = list.length ? `<div class="compare-wrap"><table class="compare"><thead><tr><th></th>${list.map(sc =>
