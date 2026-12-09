@@ -739,6 +739,16 @@ const PEP_RULES = {
       ]
     }
   },
+  // ---------- High school diploma or equivalent (NARM: clinicals count only after it) ----------
+  // Asked when she starts a log under Apprenticing, until she answers Yes. "No" lets her log, with a note,
+  // and asks again next time (Tiney, Dec 9 2026). Rare: young or non-graduate students.
+  highSchool: {
+    question: "Have you graduated from high school (or higher), or completed your GED?",
+    yes: "Yes",
+    no: "No",
+    noNote: "It's a requirement to log numbers for NARM.",
+    continueLabel: "Continue to log"
+  },
   // ---------- Exploring: "My path" on Progress (wording approved by Tiney, Dec 9 2026; docs/exploring-copy.md) ----------
   myPath: {
     mapUrl: "",

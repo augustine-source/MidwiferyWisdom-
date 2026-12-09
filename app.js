@@ -523,7 +523,7 @@ function renderLog() {
   view.innerHTML = html + disclaimer();
   wireReadingCard(); wireSchoolsCard();
 
-  document.getElementById("new-log").onclick = () => { logState = { step: "choose" }; renderLog(); };
+  document.getElementById("new-log").onclick = () => askHighSchool(() => { logState = { step: "choose" }; renderLog(); });
   view.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => {
     const rec = loadLogs().find(r => r.id === b.dataset.edit);
     if (rec && KINDS[rec.kind]) { logState = { step: "form", kind: rec.kind, editing: rec }; renderLog(); }
@@ -670,6 +670,22 @@ function clientCodeTip(input) {
     <button class="primary" type="button">OK</button></div>`;
   document.body.appendChild(box);
   box.querySelector("button").onclick = () => { box.remove(); input.focus(); };
+}
+
+// Before a log under Apprenticing: asked until she answers Yes (settings.highSchoolDone). "No" shows NARM's
+// requirement and lets her carry on; she's asked again next time (Tiney, Dec 9 2026).
+function askHighSchool(go) {
+  if (loadSettings().highSchoolDone) return go();
+  const H = R.highSchool, box = document.createElement("div");
+  box.className = "popup";
+  box.innerHTML = `<div class="card" role="dialog" aria-modal="true"><p><strong>${esc(H.question)}</strong></p>
+    <div class="hs-answer"><button class="primary" type="button" data-hs="yes">${esc(H.yes)}</button><button class="ghost" type="button" data-hs="no">${esc(H.no)}</button></div></div>`;
+  document.body.appendChild(box);
+  box.querySelector("[data-hs=yes]").onclick = () => { const st = loadSettings(); st.highSchoolDone = today(); saveSettings(st); box.remove(); go(); };
+  box.querySelector("[data-hs=no]").onclick = () => {
+    box.querySelector(".card").innerHTML = `<p>${esc(H.noNote)}</p><button class="primary" type="button">${esc(H.continueLabel)}</button>`;
+    box.querySelector("button").onclick = () => { box.remove(); go(); };
+  };
 }
 
 function loggedBirthFor(code) {
