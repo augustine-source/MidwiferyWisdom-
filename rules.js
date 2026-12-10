@@ -956,7 +956,22 @@ const PEP_RULES = {
   },
   // Practicing → Log: due date tracker (Tiney, Dec 10 2026). Pregnant list (weeks from the due date she chose), then
   // after "Birthed" the Postpartum and Newborn lists (hours to 48 hours, days to day 6, then weeks); both drop off at 8 weeks.
-  dueTracker: { dropAfterDays: 56, hoursUntil: 48, daysUntil: 7, babySuffix: "-baby" },
+  dueTracker: { dropAfterDays: 56, hoursUntil: 48, daysUntil: 7, babySuffix: "-baby", onCallFromWeeks: 36, monthsShown: 3,
+    places: { home: "Home", center: "Birth center", hospital: "Hospital" }, outOfHospital: ["home", "center"] },
+  // ---------- Practicing → Me: preceptor eligibility (Tiney, Dec 10 2026) ----------
+  // NARM Registered Preceptor qualifications: current CPM, CNM or CM (or licensed maternity care provider);
+  // 3+ years since credentialing OR 50+ additional births as primary or co-primary; AND 10+ out-of-hospital births in the last 3 years.
+  // Source: https://info.narm.org/article/18-pep-preceptor-requirements
+  preceptorEligibility: {
+    additionalBirths: 50, credentialYears: 3, oohBirths: 10, oohYears: 3,
+    credentialTypes: ["CPM", "CNM", "CM"],
+    source: "NARM Registered Preceptor requirements (info.narm.org)"
+  },
+  // ---------- Practicing → Me: My credentials and licenses (Tiney, Dec 10 2026) ----------
+  credentials: {
+    types: { CPM: "CPM", CNM: "CNM", CM: "CM", license: "State license" },
+    reminder: { monthsAhead: 3, hideDays: 7 }
+  },
   // ---------- Exploring: "School comparisons" worksheet on Log (Tiney, Dec 9 2026) ----------
   // The app never lists schools (they change, and MWC doesn't want to be associated with them): she types her own.
   schoolComparison: {

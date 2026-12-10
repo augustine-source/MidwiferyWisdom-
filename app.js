@@ -235,7 +235,8 @@ const SHOWS = {
   docsNote: ["credentialing"],
   primaryLog: ["credentialing"],
   applying: ["credentialing"],                                // Log: the Applying and Testing checklists (Tiney, Dec 9 2026)                              // Log: Primary-only logging when Apprenticing is off (Tiney, Dec 9 2026)                                // "Documents, deadlines and settings" note on Me (Tiney, Dec 9 2026)
-  dueTracker: ["practicing"],                                 // Log: due date tracker (Tiney, Dec 10 2026)
+  dueTracker: ["practicing"],
+  practice: ["practicing"],                                   // Me: practice size, preceptor eligibility, credentials; Progress: My practice (Dec 10 2026)                                 // Log: due date tracker (Tiney, Dec 10 2026)
   reading: ["exploring", "apprenticing", "practicing", "precepting", "founding"]   // reading log (Log) and reading lists (Progress)
 };
 function lifeCycles() { return loadSettings().lifeCycles || []; }
@@ -426,7 +427,7 @@ function renderHome() {
       ${rest.length ? `<details><summary>${rest.length} more</summary>${rest.map(a => block(a.cls, a.where, a.text)).join("")}</details>` : ""}
       <p class="muted swipe-hint">‹ Swipe left to hide for 24 hours</p></div>`;
   }
-  html += licenseReminderHtml();
+  html += credentialRemindersHtml();
   if (!list.length) {
     html += `<div class="card stack"><h2>Welcome</h2><p>Log each clinical experience as it happens. The app shows what it counts toward and warns you about NARM rule mistakes.</p>
       <a class="btn primary" href="#log">Log your first experience</a></div>`;
@@ -443,7 +444,7 @@ function renderHome() {
   wireQuarterly(renderHome);
   const card = document.getElementById("attention");
   if (card) enableSwipeToHide(card);
-  wireLicenseReminder(renderHome);
+  wireCredentialReminders(renderHome);
 }
 
 // Home for someone not Apprenticing: training reminders (if Trainings shows) and where to go.
@@ -458,44 +459,13 @@ function renderSimpleHome() {
       ${rest.length ? `<details><summary>${rest.length} more</summary>${rest.map(a => block(a.cls, a.where, a.text)).join("")}</details>` : ""}
       <p class="muted swipe-hint">‹ Swipe left to hide for 24 hours</p></div>`;
   }
-  html += licenseReminderHtml();
+  html += credentialRemindersHtml();
   html += `<div class="card stack"><h2>Welcome</h2><p class="muted">You're ${esc(names.join(", "))}.</p>
     <p>Browse the Midwifery Wisdom Library in Learn.</p><a class="btn primary" href="#learn">Go to Learn</a></div>`;
   view.innerHTML = html + disclaimer();
   const card = document.getElementById("attention");
   if (card) enableSwipeToHide(card);
-  wireLicenseReminder(renderSimpleHome);
-}
-
-// State license renewal reminder (Tiney, Dec 9 2026): on Home from 3 months before the renewal date, whatever her
-// life cycles. Swiping hides it for a week; it comes back until she records the new license and renewal dates.
-function licenseReminderHtml() {
-  const L = loadSettings().licensing || {}, cfg = R.licensing.reminder;
-  if (L.plan !== "yes" || !L.renewBy) return "";
-  const start = new Date(L.renewBy + "T00:00:00"); start.setMonth(start.getMonth() - cfg.monthsAhead);
-  const startIso = `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, "0")}-${String(start.getDate()).padStart(2, "0")}`;
-  if (today() < startIso || (L.reminderHiddenUntil || 0) > Date.now()) return "";
-  const when = new Date(L.renewBy + "T00:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
-  return `<div class="card swipe stack" id="license-reminder"><h2>State license renewal</h2>
-    <p>${L.renewBy < today() ? `Your license renewal was due <strong>${esc(when)}</strong>.` : `Your license needs renewing by <strong>${esc(when)}</strong>.`}</p>
-    <button class="primary" id="renewed-btn" type="button">I renewed</button>
-    <div id="renewed-form" class="stack" hidden>
-      <label>New license date<input type="date" id="new-licensed" max="${today()}" value="${today()}"></label>
-      <label>Next renewal needed by<input type="date" id="new-renew"></label>
-      <p class="error" id="renewed-error" hidden>Add both dates.</p>
-      <button class="primary" id="renewed-save" type="button">Save</button></div>
-    <p class="muted swipe-hint">‹ Swipe left to hide for a week</p></div>`;
-}
-function wireLicenseReminder(rerender) {
-  const card = document.getElementById("license-reminder"); if (!card) return;
-  enableSwipeToHide(card, () => { const st = loadSettings(); st.licensing.reminderHiddenUntil = Date.now() + R.licensing.reminder.hideDays * 24 * 60 * 60 * 1000; saveSettings(st); });
-  card.querySelector("#renewed-btn").onclick = e => { e.target.hidden = true; card.querySelector("#renewed-form").hidden = false; };
-  card.querySelector("#renewed-save").onclick = () => {
-    const on = card.querySelector("#new-licensed").value, by = card.querySelector("#new-renew").value;
-    if (!on || !by) { card.querySelector("#renewed-error").hidden = false; return; }
-    const st = loadSettings(); Object.assign(st.licensing, { licensedOn: on, renewBy: by }); delete st.licensing.reminderHiddenUntil; saveSettings(st);
-    rerender();
-  };
+  wireCredentialReminders(renderSimpleHome);
 }
 
 // Swipe the "Needs your attention" card left to hide it for 24 hours.
@@ -853,9 +823,10 @@ function renderProgress() {
   const births = shows("births"), narmForms = shows("narmForms");
   let html = `<h1>Progress</h1>`;
   if (shows("myPath")) html += decisionsMadeHtml();
+  if (shows("practice")) html += practiceProgressHtml();
   if (shows("applying")) html += checklistProgressHtml();
   if (shows("reading")) html += readingProgressHtml();
-  if (!births && !narmForms && !shows("myPath") && !shows("reading")) html += `<div class="card"><p>Nothing to track yet for the life cycles you've chosen.</p><p class="muted">You can change your life cycles anytime in Me.</p></div>`;
+  if (!births && !narmForms && !shows("myPath") && !shows("reading") && !shows("practice")) html += `<div class="card"><p>Nothing to track yet for the life cycles you've chosen.</p><p class="muted">You can change your life cycles anytime in Me.</p></div>`;
   if (births || narmForms) html += `<div class="card" id="phases"><h2>Clinical experience</h2>`;
   // Credentialing without Apprenticing sees only Phase 4, with its Form 113 button (Tiney, Dec 9 2026).
   const groups = births ? PROGRESS_GROUPS : primaryOnlyLog() ? PROGRESS_GROUPS.filter(g => g.form === "113") : [];
@@ -2131,11 +2102,9 @@ function renderDueDateTool() {
 // ---------- Practicing → Log: due date tracker (Tiney, Dec 10 2026) ----------
 // settings.dueDates = [{ id, code, edd, method, g, p, addedOn, birthedAt? }]. Client codes only.
 function loadDue() {
-  const st = loadSettings(), list = st.dueDates || [], T = R.dueTracker;
-  const keep = list.filter(c => !c.birthedAt || (Date.now() - Date.parse(c.birthedAt)) / 864e5 < T.dropAfterDays);
-  if (keep.length !== list.length) { st.dueDates = keep; saveSettings(st); }   // drop off at 8 weeks
-  return keep;
+  return loadSettings().dueDates || [];   // birthed clients are kept for Past clients and the preceptor count (Dec 10 2026)
 }
+const inPostpartum = c => c.birthedAt && (Date.now() - Date.parse(c.birthedAt)) / 864e5 < R.dueTracker.dropAfterDays;   // drops off the lists at 8 weeks
 function saveDue(list) { const st = loadSettings(); st.dueDates = list; saveSettings(st); }
 function sinceBirthText(birthedAt) {
   const T = R.dueTracker, hrs = (Date.now() - Date.parse(birthedAt)) / 36e5;
@@ -2144,19 +2113,20 @@ function sinceBirthText(birthedAt) {
   return days < T.daysUntil ? `Day ${days}` : `Week ${Math.floor(days / 7)}`;
 }
 function dueCardHtml() {
-  const list = loadDue(), preg = list.filter(c => !c.birthedAt).sort((a, b) => a.edd.localeCompare(b.edd)), born = list.filter(c => c.birthedAt).sort((a, b) => b.birthedAt.localeCompare(a.birthedAt));
+  const list = loadDue(), preg = list.filter(c => !c.birthedAt).sort((a, b) => a.edd.localeCompare(b.edd)), born = list.filter(inPostpartum).sort((a, b) => b.birthedAt.localeCompare(a.birthedAt));
   const gp = c => [c.g !== "" && c.g != null ? `G${c.g}` : "", c.p !== "" && c.p != null ? `P${c.p}` : ""].filter(Boolean).join(" ");
   const pregRow = c => `<div class="log-item due-item" data-due="${esc(c.id)}"><div class="log-main"><strong>${esc(c.code)}</strong>${gp(c) ? ` <span class="muted">${esc(gp(c))}</span>` : ""}<br>
       <span>${esc(gaText(gaToday(c.edd)))}</span> <span class="muted">· due ${esc(niceDate(c.edd))} (${esc(R.dueDate.methods[c.method] || c.method || "")})</span>
       <div class="birthed-form stack" hidden><label>Date of birth<input type="date" data-bdate max="${today()}" value="${today()}"></label><label>Time of birth<input type="time" data-btime></label>
-        <p class="error" data-berr hidden>Add the date and time of birth.</p><button class="primary" data-bsave type="button">Save</button></div></div>
+        <fieldset><span class="q">Where was the birth?</span><div class="chips">${Object.entries(R.dueTracker.places).map(([k, v]) => `<label><input type="radio" name="bplace-${esc(c.id)}" value="${k}"><span>${esc(v)}</span></label>`).join("")}</div></fieldset>
+        <p class="error" data-berr hidden>Add the date, time and place of birth.</p><button class="primary" data-bsave type="button">Save</button></div></div>
       <div class="due-btns"><button class="ghost small" data-birthed type="button">Birthed</button><button class="link-btn delete-link" data-remove type="button">Remove</button></div></div>`;
   const bornRow = (c, baby) => `<div class="log-item"><div class="log-main"><strong>${esc(c.code)}${baby ? esc(R.dueTracker.babySuffix) : ""}</strong> <span class="muted">· ${esc(sinceBirthText(c.birthedAt))}</span></div></div>`;
   const tab = (id, name, items, row) => `<details class="domain" data-logcard="due-${id}" ${logCardsOpen.has("due-" + id) ? "open" : ""}><summary>${name}<span class="f-count">${items.length}</span></summary>
     ${items.length ? items.map(row).join("") : `<p class="muted">No clients here.</p>`}</details>`;
   return `<div class="card" id="due-card"><h2>My clients</h2><button class="primary" id="add-due" type="button">＋ Add a due date</button>
     ${tab("preg", "Pregnant", preg, pregRow)}${tab("pp", "Postpartum", born, c => bornRow(c, false))}${tab("nb", "Newborn", born, c => bornRow(c, true))}
-    <p class="muted">Client codes only. Clients drop off when the baby is 8 weeks old. Work out a due date with the calculator in Learn → Bedside Tools.</p></div>`;
+    <p class="muted">Client codes only. Clients drop off these lists when the baby is 8 weeks old; they stay in Me → Past clients. Work out a due date with the calculator in Learn → Bedside Tools.</p></div>`;
 }
 function wireDueCard() {
   const card = document.getElementById("due-card"); if (!card) return;
@@ -2168,9 +2138,9 @@ function wireDueCard() {
     row.querySelector("[data-birthed]").onclick = e => { e.target.hidden = true; row.querySelector(".birthed-form").hidden = false; };
     row.querySelector("[data-remove]").onclick = () => { if (!confirm(`Remove ${rec.code} from your list?`)) return; saveDue(loadDue().filter(c => c.id !== id)); redraw(); };
     row.querySelector("[data-bsave]").onclick = () => {
-      const d = row.querySelector("[data-bdate]").value, t = row.querySelector("[data-btime]").value;
-      if (!d || !t) { row.querySelector("[data-berr]").hidden = false; return; }
-      saveDue(loadDue().map(c => c.id === id ? { ...c, birthedAt: new Date(`${d}T${t}`).toISOString() } : c));
+      const d = row.querySelector("[data-bdate]").value, t = row.querySelector("[data-btime]").value, pl = (row.querySelector("input[name^=bplace]:checked") || {}).value;
+      if (!d || !t || !pl) { row.querySelector("[data-berr]").hidden = false; return; }
+      saveDue(loadDue().map(c => c.id === id ? { ...c, birthedAt: new Date(`${d}T${t}`).toISOString(), place: pl } : c));
       logCardsOpen.add("due-pp"); redraw();
     };
   });
@@ -2199,10 +2169,258 @@ function renderDueAdd(picks) {
     const code = document.getElementById("due-code").value.trim();
     if (!code) return err("Add the client code.");
     const list = loadDue();
-    if (list.some(c => c.code.toLowerCase() === code.toLowerCase())) return err("That client code is already on your list.");
+    if (list.some(c => c.code.toLowerCase() === code.toLowerCase())) return err("That client code is already used (on your list or in Past clients).");
     list.push({ id: crypto.randomUUID(), code, edd, method, g: document.getElementById("due-g").value, p: document.getElementById("due-p").value, addedOn: today() });
     saveDue(list); logCardsOpen.add("due-preg"); back();
   };
+}
+
+// ---------- Practicing: My practice, preceptor eligibility, credentials and licenses (Tiney, Dec 10 2026) ----------
+// settings.practice = { min, max, startBirths, pastOoh: [{ id, ym }], credentials: [{ id, type, state, issuedOn, endsOn, file, hiddenUntil }],
+//   cpmEndsOn, cpmDocument, cpmHiddenUntil }. The state license from Log → Licensing (settings.licensing) and the CPM date from
+// Log → Phase 4 (settings.phase4Steps.cpmReceived) are the SAME records here: editing either place changes both.
+function loadPractice() { return loadSettings().practice || {}; }
+function savePractice(p) { const st = loadSettings(); st.practice = p; saveSettings(st); }
+function isoLocal(d) { return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
+function monthName(ym) { return new Date(ym + "-15T12:00:00Z").toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" }); }
+function credentialEntries() {
+  const st = loadSettings(), L = st.licensing || {}, P = st.practice || {}, out = [];
+  if (L.plan === "yes" && (L.licensedOn || L.renewBy)) out.push({ id: "licensing", synced: "Log → Licensing", type: "license", state: L.state || "", issuedOn: L.licensedOn || "", endsOn: L.renewBy || "", file: L.document || null, hiddenUntil: L.reminderHiddenUntil || 0 });
+  const cpm = (st.phase4Steps || {}).cpmReceived;
+  if (cpm) out.push({ id: "cpm", synced: "Log → Phase 4", type: "CPM", issuedOn: cpm, endsOn: P.cpmEndsOn || "", file: P.cpmDocument || null, hiddenUntil: P.cpmHiddenUntil || 0 });
+  (P.credentials || []).forEach(c => out.push({ ...c }));
+  return out;
+}
+function credentialName(c) { return c.type === "license" ? (c.state ? `${c.state} state license` : "State license") : c.type; }
+// Save one credential or license. id null = new. A first state license or CPM added here becomes the Log record too.
+function saveCredential(id, v) {
+  const st = loadSettings(), L = st.licensing || {}, P = st.practice || {};
+  if (!id && v.type === "license" && L.plan !== "no" && !L.licensedOn && !L.renewBy) id = "licensing";
+  if (!id && v.type === "CPM" && !(st.phase4Steps || {}).cpmReceived && v.issuedOn) id = "cpm";
+  if (id === "licensing") {
+    st.licensing = { ...L, plan: "yes", state: v.state, licensedOn: v.issuedOn, renewBy: v.endsOn, document: v.file };
+    if (!v.issuedOn) delete st.licensing.licensedOn; if (!v.endsOn) delete st.licensing.renewBy;
+    delete st.licensing.reminderHiddenUntil;
+  } else if (id === "cpm") {
+    st.phase4Steps = { ...(st.phase4Steps || {}), cpmReceived: v.issuedOn };
+    Object.assign(P, { cpmEndsOn: v.endsOn, cpmDocument: v.file }); delete P.cpmHiddenUntil; st.practice = P;
+  } else {
+    const list = P.credentials || [], rec = { id: id || crypto.randomUUID(), type: v.type, state: v.type === "license" ? v.state : "", issuedOn: v.issuedOn, endsOn: v.endsOn, file: v.file };
+    P.credentials = id ? list.map(c => c.id === id ? rec : c) : [...list, rec]; st.practice = P;
+  }
+  saveSettings(st);
+}
+function hideCredentialReminder(id) {
+  const st = loadSettings(), until = Date.now() + R.credentials.reminder.hideDays * 864e5;
+  if (id === "licensing") st.licensing.reminderHiddenUntil = until;
+  else if (id === "cpm") st.practice.cpmHiddenUntil = until;
+  else st.practice.credentials = st.practice.credentials.map(c => c.id === id ? { ...c, hiddenUntil: until } : c);
+  saveSettings(st);
+}
+
+// Home: one reminder per credential or license from 3 months before its end date, on every life cycle. Swiping hides it
+// for a week; it comes back weekly until she records new dates (same as the state license reminder, Dec 9 2026).
+function credentialRemindersHtml() {
+  const cfg = R.credentials.reminder;
+  return credentialEntries().filter(c => {
+    if (!c.endsOn || (c.hiddenUntil || 0) > Date.now()) return false;
+    const start = new Date(c.endsOn + "T00:00:00"); start.setMonth(start.getMonth() - cfg.monthsAhead);
+    return today() >= isoLocal(start);
+  }).map(c => {
+    const lic = c.type === "license", when = new Date(c.endsOn + "T00:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+    const name = credentialName(c), late = c.endsOn < today();
+    return `<div class="card swipe stack cred-reminder" data-cred="${esc(c.id)}"><h2>${lic ? `${esc(c.state ? c.state + " s" : "S")}tate license renewal` : `${esc(c.type)} renewal`}</h2>
+    <p>${late ? `Your ${esc(name)} renewal was due <strong>${esc(when)}</strong>.` : `Your ${esc(name)} needs renewing by <strong>${esc(when)}</strong>.`}</p>
+    <button class="primary" data-renewed type="button">I renewed</button>
+    <div class="stack" data-renewed-form hidden>
+      <label>${lic ? "New license date" : "New date issued"}<input type="date" data-new-issued max="${today()}" value="${today()}"></label>
+      <label>Next renewal needed by<input type="date" data-new-ends></label>
+      <p class="error" data-renewed-error hidden>Add both dates.</p>
+      <button class="primary" data-renewed-save type="button">Save</button></div>
+    <p class="muted swipe-hint">‹ Swipe left to hide for a week</p></div>`;
+  }).join("");
+}
+function wireCredentialReminders(rerender) {
+  document.querySelectorAll(".cred-reminder").forEach(card => {
+    const id = card.dataset.cred;
+    enableSwipeToHide(card, () => hideCredentialReminder(id));
+    card.querySelector("[data-renewed]").onclick = e => { e.target.hidden = true; card.querySelector("[data-renewed-form]").hidden = false; };
+    card.querySelector("[data-renewed-save]").onclick = () => {
+      const on = card.querySelector("[data-new-issued]").value, by = card.querySelector("[data-new-ends]").value;
+      if (!on || !by) { card.querySelector("[data-renewed-error]").hidden = false; return; }
+      const c = credentialEntries().find(x => x.id === id);
+      saveCredential(id, { type: c.type, state: c.state, file: c.file, issuedOn: on, endsOn: by });
+      if (id !== "licensing" && id !== "cpm") { const st = loadSettings(); st.practice.credentials = st.practice.credentials.map(x => x.id === id ? { ...x, hiddenUntil: 0 } : x); saveSettings(st); }
+      rerender();
+    };
+  });
+}
+
+// Preceptor eligibility numbers (NARM: credential + (3 years OR 50 more births) + 10 out-of-hospital births in 3 years)
+function eligibility() {
+  const E = R.preceptorEligibility, P = loadPractice(), born = loadDue().filter(c => c.birthedAt);
+  const cut = new Date(); cut.setFullYear(cut.getFullYear() - E.oohYears);
+  const cutIso = isoLocal(cut), cutYm = cutIso.slice(0, 7);
+  const pastOoh = (P.pastOoh || []).filter(x => x.ym >= cutYm).sort((a, b) => b.ym.localeCompare(a.ym));
+  const appOoh = born.filter(c => R.dueTracker.outOfHospital.includes(c.place) && isoLocal(new Date(c.birthedAt)) >= cutIso).length;
+  const creds = credentialEntries().filter(c => E.credentialTypes.includes(c.type) && c.issuedOn).sort((a, b) => a.issuedOn.localeCompare(b.issuedOn));
+  const first = creds[0] || null, years = first ? Math.max(0, daysBetween(first.issuedOn, today()) / 365.25) : 0;
+  return { start: Number(P.startBirths) || 0, appBirths: born.length, births: (Number(P.startBirths) || 0) + born.length,
+    ooh: appOoh + pastOoh.length, appOoh, pastOoh, first, years, born };
+}
+function simpleBar(label, have, target, text) {
+  const done = have >= target;
+  return `<div class="bar-row${done ? " done" : ""}"><div class="bar-label"><span>${esc(label)}</span><span>${done ? `<span class="done-mark">✓</span> ` : ""}${text}</span></div>
+    <div class="bar"><div style="width:${Math.min(100, Math.round(have / target * 100))}%"></div></div></div>`;
+}
+function practiceSizeCardHtml() {
+  const P = loadPractice();
+  return `<div class="card" id="practice-size"><h2>My practice size</h2><p>How many clients do you want due each month?</p>
+    <div class="row2"><label>Fewest<input type="number" inputmode="numeric" min="0" max="200" data-size="min" value="${esc(P.min ?? "")}"></label>
+      <label>Most<input type="number" inputmode="numeric" min="0" max="200" data-size="max" value="${esc(P.max ?? "")}"></label></div>
+    <p class="error" id="size-error" hidden>Fewest can't be more than most.</p>
+    <p class="muted">Progress shows your next three months against this range.</p></div>`;
+}
+function eligibilityCardHtml() {
+  const E = R.preceptorEligibility, x = eligibility();
+  const placeName = c => R.dueTracker.places[c.place] || "Place not recorded";
+  const past = [...x.born].sort((a, b) => b.birthedAt.localeCompare(a.birthedAt));
+  const routeA = x.births >= E.additionalBirths, routeB = x.first && x.years >= E.credentialYears, oohOk = x.ooh >= E.oohBirths;
+  return `<div class="card" id="eligibility"><h2>Preceptor eligibility</h2>
+    <p class="muted">To become a NARM Registered Preceptor you need a current CPM, CNM or CM, then <strong>either</strong> ${E.credentialYears} years since credentialing <strong>or</strong> ${E.additionalBirths} more births as primary or co-primary, <strong>and</strong> ${E.oohBirths} out-of-hospital births in the last ${E.oohYears} years.</p>
+    <h3>Either</h3>
+    ${simpleBar(`${E.additionalBirths} more births as primary or co-primary`, x.births, E.additionalBirths, `${x.births} of ${E.additionalBirths}`)}
+    <label>Births before you used the app<input type="number" inputmode="numeric" min="0" max="5000" id="start-births" value="${esc(loadPractice().startBirths ?? "")}"></label>
+    <p class="muted">Every client you tap Birthed on in Log → My clients adds one (${x.appBirths} so far).</p>
+    <details class="domain" id="past-clients" ${openDomain === "past-clients" ? "open" : ""}><summary><span>Past clients</span> <span class="muted">· ${past.length}</span></summary>
+      ${past.length ? past.map(c => `<div class="log-item" data-past="${esc(c.id)}"><div class="log-main"><strong>${esc(c.code)}</strong> <span class="muted">· born ${esc(niceDate(isoLocal(new Date(c.birthedAt))))} · ${esc(placeName(c))}</span></div>
+        <button class="link-btn delete-link" data-past-remove type="button">Remove</button></div>`).join("") : `<p class="muted">No births yet. Tap Birthed on a client in Log.</p>`}
+    </details>
+    <h3>Or</h3>
+    ${x.first ? simpleBar(`${E.credentialYears} years since credentialing`, x.years, E.credentialYears, `${x.years.toFixed(1)} of ${E.credentialYears} years`)
+      + `<p class="muted">From your ${esc(x.first.type)}, issued ${esc(niceDate(x.first.issuedOn))}.</p>`
+      : `<p class="muted">Add your CPM, CNM or CM with its date issued in My credentials and licenses.</p>`}
+    <h3>And</h3>
+    ${simpleBar(`${E.oohBirths} out-of-hospital births in the last ${E.oohYears} years`, x.ooh, E.oohBirths, `${x.ooh} of ${E.oohBirths}`)}
+    <p class="muted">Home and birth center births you mark Birthed in Log count (${x.appOoh}). Add earlier ones below; each drops off when it passes ${E.oohYears} years.</p>
+    <details class="domain" id="past-ooh" ${openDomain === "past-ooh" ? "open" : ""}><summary><span>Earlier out-of-hospital births</span> <span class="muted">· ${x.pastOoh.length}</span></summary>
+      <div class="row2"><label>Month and year<input type="month" id="ooh-month" max="${today().slice(0, 7)}"></label><button class="ghost" id="ooh-add" type="button" style="align-self:end">＋ Add</button></div>
+      <p class="error" id="ooh-error" hidden></p>
+      ${x.pastOoh.map(p => `<div class="log-item" data-ooh="${esc(p.id)}"><div class="log-main">${esc(monthName(p.ym))}</div><button class="link-btn delete-link" data-ooh-remove type="button">Remove</button></div>`).join("")}
+    </details>
+    ${(routeA || routeB) && oohOk ? block("yes", "Your numbers meet these requirements", "You register as a preceptor with NARM directly (Form 700). The app doesn't register or verify you.") : ""}
+    <p class="muted">From ${esc(E.source)}. Not affiliated with NARM.</p></div>`;
+}
+function credentialsCardHtml() {
+  const list = credentialEntries();
+  return `<div class="card" id="credentials"><h2>My credentials and licenses</h2>
+    ${list.length ? list.map(c => `<div class="log-item"><button class="log-open" data-cred-open="${esc(c.id)}"><strong>${esc(credentialName(c))}</strong><br>
+      <span class="muted">${[c.issuedOn ? `Issued ${esc(niceDate(c.issuedOn))}` : "", c.endsOn ? (c.endsOn < today() ? `<span style="color:var(--no)">Renewal was due ${esc(niceDate(c.endsOn))}</span>` : `Renew by ${esc(niceDate(c.endsOn))}`) : "", c.file ? "📎" : ""].filter(Boolean).join(" · ") || "No dates yet"}</span>
+      <span class="edit-mark">Edit ›</span></button></div>`).join("") : `<p class="muted">None added yet.</p>`}
+    <button class="primary" id="add-cred" type="button" style="margin-top:12px">＋ Add a credential or license</button>
+    <p class="muted">Home reminds you 3 months before each renewal date.</p></div>`;
+}
+function wirePracticeCards() {
+  const redraw = () => { const y = window.scrollY; renderMe(); window.scrollTo(0, y); };
+  const size = document.getElementById("practice-size");
+  if (size) size.querySelectorAll("[data-size]").forEach(inp => inp.onchange = () => {
+    const P = loadPractice(), v = inp.value === "" ? "" : Math.max(0, Math.round(Number(inp.value)));
+    const next = { ...P, [inp.dataset.size]: v };
+    const bad = next.min !== "" && next.max !== "" && next.min != null && next.max != null && Number(next.min) > Number(next.max);
+    document.getElementById("size-error").hidden = !bad;
+    if (!bad) savePractice(next);
+  });
+  const el = document.getElementById("eligibility");
+  if (el) {
+    el.querySelectorAll("details.domain").forEach(d => d.ontoggle = () => { if (d.open) openDomain = d.id; else if (openDomain === d.id) openDomain = null; });
+    document.getElementById("start-births").onchange = e => { savePractice({ ...loadPractice(), startBirths: e.target.value === "" ? "" : Math.max(0, Math.round(Number(e.target.value))) }); redraw(); };
+    el.querySelectorAll("[data-past]").forEach(row => row.querySelector("[data-past-remove]").onclick = () => {
+      const c = loadDue().find(x => x.id === row.dataset.past);
+      if (!confirm(`Remove ${c.code}? It will no longer count toward your births.`)) return;
+      saveDue(loadDue().filter(x => x.id !== c.id)); redraw();
+    });
+    document.getElementById("ooh-add").onclick = () => {
+      const ym = document.getElementById("ooh-month").value, err = document.getElementById("ooh-error");
+      const cut = new Date(); cut.setFullYear(cut.getFullYear() - R.preceptorEligibility.oohYears);
+      if (!ym) { err.textContent = "Choose the month and year."; err.hidden = false; return; }
+      if (ym > today().slice(0, 7)) { err.textContent = "That month hasn't happened yet."; err.hidden = false; return; }
+      if (ym < isoLocal(cut).slice(0, 7)) { err.textContent = `That's more than ${R.preceptorEligibility.oohYears} years ago, so it doesn't count.`; err.hidden = false; return; }
+      const P = loadPractice(); savePractice({ ...P, pastOoh: [...(P.pastOoh || []), { id: crypto.randomUUID(), ym }] }); redraw();
+    };
+    el.querySelectorAll("[data-ooh]").forEach(row => row.querySelector("[data-ooh-remove]").onclick = () => {
+      const P = loadPractice(); savePractice({ ...P, pastOoh: (P.pastOoh || []).filter(p => p.id !== row.dataset.ooh) }); redraw();
+    });
+  }
+  view.querySelectorAll("[data-cred-open]").forEach(b => b.onclick = () => { meState = { step: "credential", id: b.dataset.credOpen }; renderMe(); window.scrollTo(0, 0); });
+  const add = document.getElementById("add-cred");
+  if (add) add.onclick = () => { meState = { step: "credential", id: null }; renderMe(); window.scrollTo(0, 0); };
+}
+function renderCredentialForm(id) {
+  const c = id ? credentialEntries().find(x => x.id === id) : { type: "", state: "", issuedOn: "", endsOn: "", file: null };
+  if (!c) return backToMe();
+  const T = R.credentials.types, synced = !!c.synced, newKeys = [];
+  view.innerHTML = `<button class="back" id="back">‹ Back</button><h1>${id ? "Edit" : "Add a credential or license"}</h1>
+    <form id="cred-form" class="card stack" novalidate><p class="error" id="form-error" hidden></p>
+      ${synced ? `<p class="muted">This is the same record as ${esc(c.synced)}. Changes show in both places.</p>` : ""}
+      <fieldset><span class="q">Type</span><div class="chips">${Object.entries(T).map(([k, v]) => `<label><input type="radio" name="ctype" value="${k}" ${c.type === k ? "checked" : ""} ${synced ? "disabled" : ""}><span>${esc(v)}</span></label>`).join("")}</div></fieldset>
+      <fieldset id="state-row" ${c.type === "license" ? "" : "hidden"}><label class="q" for="cred-state">State</label>
+        <select id="cred-state"><option value="">Choose a state</option>${R.myPath.state.states.map(s => `<option ${s === c.state ? "selected" : ""}>${esc(s)}</option>`).join("")}</select></fieldset>
+      <label><span class="q">Date issued</span><input type="date" id="cred-issued" max="${today()}" value="${esc(c.issuedOn || "")}"></label>
+      <label><span class="q">End or renewal date</span><input type="date" id="cred-ends" value="${esc(c.endsOn || "")}"></label>
+      <div id="cred-file"></div>
+      <button class="primary" type="submit">Save</button>
+      ${id && !synced ? `<button class="link-btn delete-link" id="cred-delete" type="button">Delete</button>` : ""}</form>` + disclaimer();
+  const getFile = photoField(document.getElementById("cred-file"), "Document", c.file, newKeys);
+  const form = document.getElementById("cred-form");
+  form.querySelectorAll('input[name="ctype"]').forEach(r => r.onchange = () => { document.getElementById("state-row").hidden = r.value !== "license"; });
+  const leave = async () => { await finishPhotos([], [], newKeys); backToMe(); };
+  document.getElementById("back").onclick = leave;
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const err = m => { const el = document.getElementById("form-error"); el.textContent = m; el.hidden = false; window.scrollTo(0, 0); };
+    const type = synced ? c.type : (form.querySelector('input[name="ctype"]:checked') || {}).value;
+    const state = document.getElementById("cred-state").value, issuedOn = document.getElementById("cred-issued").value, endsOn = document.getElementById("cred-ends").value;
+    if (!type) return err("Choose the type.");
+    if (type === "license" && !state) return err("Choose the state.");
+    if (id === "cpm" && !issuedOn) return err("Add the date issued (it's also your CPM certificate date in Log → Phase 4).");
+    if (!issuedOn && !endsOn) return err("Add the date issued or the end date.");
+    if (issuedOn && endsOn && endsOn <= issuedOn) return err("The end date must be after the date issued.");
+    const file = getFile();
+    saveCredential(id, { type, state, issuedOn, endsOn, file });
+    await finishPhotos([c.file], [file], newKeys);
+    backToMe();
+  };
+  const del = document.getElementById("cred-delete");
+  if (del) del.onclick = async () => {
+    if (!confirm(`Delete ${credentialName(c)}?`)) return;
+    const P = loadPractice(); savePractice({ ...P, credentials: (P.credentials || []).filter(x => x.id !== id) });
+    await finishPhotos([c.file], [], newKeys); backToMe();
+  };
+}
+
+// Progress (Practicing): clients in care, on call, and due dates for this month and the next two against her range.
+function practiceProgressHtml() {
+  const T = R.dueTracker, list = loadDue(), P = loadPractice(), preg = list.filter(c => !c.birthedAt);
+  const inCare = preg.length + list.filter(inPostpartum).length;
+  const onCall = preg.filter(c => gaToday(c.edd) >= T.onCallFromWeeks * 7).length;
+  const min = P.min === "" || P.min == null ? null : Number(P.min), max = P.max === "" || P.max == null ? null : Number(P.max);
+  const now = new Date(), months = [];
+  for (let i = 0; i < T.monthsShown; i++) { const d = new Date(now.getFullYear(), now.getMonth() + i, 15); months.push(isoLocal(d).slice(0, 7)); }
+  const counts = months.map(ym => list.filter(c => c.edd && c.edd.slice(0, 7) === ym).length);
+  const top = Math.max(...counts, max != null ? max + Math.max(2, Math.ceil(max * 0.3)) : 0, min != null ? min + 2 : 0, 4);
+  const pct = n => (n / top * 100).toFixed(1);
+  const zones = min != null && max != null
+    ? `background:linear-gradient(to right, var(--zone-red) 0 ${pct(min)}%, var(--zone-green) ${pct(min)}% ${pct(max)}%, var(--zone-red) ${pct(max)}% 100%)` : "";
+  const bars = months.map((ym, i) => {
+    const n = counts[i], status = min == null || max == null ? "" : n < min ? `<span class="zone-low">Below your range</span>` : n > max ? `<span class="zone-high">Above your range</span>` : `<span class="zone-ok">In your range</span>`;
+    return `<div class="bar-row"><div class="bar-label"><span>${esc(monthName(ym).split(" ")[0])}</span><span>${n} due${status ? ` · ${status}` : ""}</span></div>
+      <div class="zone-bar" style="${zones}"><div style="width:${pct(n)}%"></div></div></div>`;
+  }).join("");
+  return `<div class="card" id="practice-progress"><h2>My practice</h2>
+    <div class="count-row"><div class="count-box"><strong>${inCare}</strong><span>clients in care</span></div><div class="count-box"><strong>${onCall}</strong><span>on call for (36 weeks to birth)</span></div></div>
+    <h3>Due dates by month</h3>${bars}
+    ${min != null && max != null ? `<p class="muted">Green is your range of ${min} to ${max} a month. Change it in Me → My practice size.</p>` : `<p class="muted">Set your practice size in Me to see your range.</p>`}
+    <p class="muted">In care: pregnant clients plus postpartum clients until the baby is 8 weeks old. From Log → My clients.</p></div>`;
 }
 
 function renderMe() {
@@ -2212,9 +2430,10 @@ function renderMe() {
   if (meState.step === "required") return renderRequiredForm(meState.reqId);
   if (meState.step === "course") return renderCourseForm(meState.courseId, meState.domain, meState.name);
   if (meState.step === "birthWork") return renderBirthWorkForm(meState.id, meState.otherId);
+  if (meState.step === "credential") return renderCredentialForm(meState.id);
   const ps = loadPreceptors();
   const logs = loadLogs();
-  let html = `<h1>Me</h1>${shows("birthWork") ? birthWorkCardHtml() : ""}${shows("trainings") ? certsCardHtml() : ""}`;
+  let html = `<h1>Me</h1>${shows("birthWork") ? birthWorkCardHtml() : ""}${shows("practice") ? credentialsCardHtml() + practiceSizeCardHtml() + eligibilityCardHtml() : ""}${shows("trainings") ? certsCardHtml() : ""}`;
   if (shows("preceptors")) {
   html += `<div class="card"><h2>Preceptors</h2>`;
   if (!ps.length) html += `<p class="muted">No preceptors added yet.</p>`;
@@ -2237,6 +2456,7 @@ function renderMe() {
   html += backupCardHtml();
   view.innerHTML = html + disclaimer();
   wireBackupCard();
+  wirePracticeCards();
   wireTrainingsCard();
   view.querySelectorAll("[data-birthwork]").forEach(b => b.onclick = () => { meState = { step: "birthWork", id: b.dataset.birthwork, otherId: b.dataset.other }; renderMe(); });
   wireApplicationCard();
