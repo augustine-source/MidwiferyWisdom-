@@ -932,10 +932,6 @@ const PEP_RULES = {
     considerations: [
       { id: "cycle", kind: "date", label: "The client's usual cycle is longer or shorter than 28 days" },
       { id: "ovulation", kind: "date", label: "The client knows the day of ovulation (charting, ovulation tests or temperature)" },
-      { id: "irregular", kind: "reliability", label: "Irregular cycles" },
-      { id: "unsure", kind: "reliability", label: "Not sure of the date of her last period" },
-      { id: "birthControl", kind: "reliability", label: "Hormonal birth control in the 3 months before pregnancy" },
-      { id: "noPeriod", kind: "reliability", label: "Breastfeeding, or no period since a recent birth or miscarriage" },
       { id: "bleeding", kind: "reliability", label: "Bleeding in early pregnancy that may have been mistaken for a period" },
       { id: "age40", kind: "length", label: "The client is 40 or older" }
     ],
