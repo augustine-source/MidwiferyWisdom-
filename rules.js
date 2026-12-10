@@ -628,8 +628,8 @@ const PEP_RULES = {
   // info.narm.org/article/90-exam-updates; update the "narm" marks when that exam takes effect.
   readingLists: {
     // One Midwifery Wisdom library (Tiney, Dec 9 2026): the 113 Masterlist books plus NARM's 11 others = 124.
-    // From the "MWC Recommended Reading Masterlist" sheet (title, authors, edition, library topic; topPick = Tiney's top pick, not shown).
-    // ★ = Midwifery Wisdom recommends (every book unless "mwc": false). ● = on NARM's Examination Reference List ("narm": true),
+    // From the "MWC Recommended Reading Masterlist" sheet (title, authors, edition, library topic; topPick = Tiney's top pick, shown as ★ since Dec 10 2026).
+    // ★ = Midwifery Wisdom top pick ("topPick": true, 16 books; "mwc" still marks Masterlist books). ● = on NARM's Examination Reference List ("narm": true),
     // info.narm.org/article/66 (updated Oct 28 2026, checked Dec 9 2026). Myles 16th ed. (NARM) and 18th ed. (MWC) count as one book;
     // so do Birth Emergency Skills Training (NARM) and Birth Emergencies for Community Midwives (MWC).
     mwcLibrary: {

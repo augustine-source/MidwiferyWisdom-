@@ -1794,13 +1794,13 @@ function setBookRead(title, read) {
   if (read) s.booksRead[bookKey(title)] = true; else delete s.booksRead[bookKey(title)];
   saveSettings(s);
 }
-// One library (Tiney, Dec 9 2026): ★ = Midwifery Wisdom recommends, ● = on NARM's exam list; a book on both gets both.
+// One library (Tiney, Dec 9 2026): ★ = Midwifery Wisdom top pick (Tiney changed it from every Masterlist book, Dec 10 2026), ● = on NARM's exam list; a book on both gets both.
 function bookMarks(b) {
   if (b.mine) return "";
-  return (b.mwc !== false ? ` <span class="star" title="Midwifery Wisdom recommends">★</span>` : "")
+  return (b.topPick ? ` <span class="star" title="Midwifery Wisdom top pick">★</span>` : "")
     + (b.narm ? ` <span class="narm-mark" title="NARM exam list">●</span>` : "");
 }
-const MARKS_LEGEND = "★ Midwifery Wisdom recommends · ● NARM exam list";
+const MARKS_LEGEND = "★ Midwifery Wisdom top pick · ● NARM exam list";
 function bookItemHtml(b, read) {
   const k = bookKey(b.title);
   return `<li class="book" data-search="${esc((b.title + " " + b.authors).toLowerCase())}">
