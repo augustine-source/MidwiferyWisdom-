@@ -2300,6 +2300,7 @@ function eligibilityCardHtml() {
     ${x.first ? simpleBar(`${E.credentialYears} years since credentialing`, x.years, E.credentialYears, `${x.years.toFixed(1)} of ${E.credentialYears} years`)
       + `<p class="muted">From your ${esc(x.first.type)}, issued ${esc(niceDate(x.first.issuedOn))}.</p>`
       : `<p class="muted">Add your CPM, CNM or CM with its date issued in My credentials and licenses.</p>`}
+    ${routeA || routeB ? `<p><a href="${esc(R.preceptorRegistrationForm.file)}" download target="_blank" rel="noopener">Download ${esc(R.preceptorRegistrationForm.title)}: ${esc(R.preceptorRegistrationForm.name)} ›</a></p>` : ""}
     <h3>And</h3>
     ${simpleBar(`${E.oohBirths} out-of-hospital births in the last ${E.oohYears} years`, x.ooh, E.oohBirths, `${x.ooh} of ${E.oohBirths}`)}
     <p class="muted">Home and birth center births you mark Birthed in Log count (${x.appOoh}). Add earlier ones below; each drops off when it passes ${E.oohYears} years.</p>
@@ -2412,9 +2413,11 @@ function practiceProgressHtml() {
   const zones = min != null && max != null
     ? `background:linear-gradient(to right, var(--zone-red) 0 ${pct(min)}%, var(--zone-green) ${pct(min)}% ${pct(max)}%, var(--zone-red) ${pct(max)}% 100%)` : "";
   const bars = months.map((ym, i) => {
-    const n = counts[i], status = min == null || max == null ? "" : n < min ? `<span class="zone-low">Below your range</span>` : n > max ? `<span class="zone-high">Above your range</span>` : `<span class="zone-ok">In your range</span>`;
-    return `<div class="bar-row"><div class="bar-label"><span>${esc(monthName(ym).split(" ")[0])}</span><span>${n} due${status ? ` · ${status}` : ""}</span></div>
-      <div class="zone-bar" style="${zones}"><div style="width:${pct(n)}%"></div></div></div>`;
+    const n = counts[i];
+    const marks = min == null || max == null ? "" : min === max ? `<div class="zone-marks"><span style="left:${pct(min)}%">${min}</span></div>`
+      : `<div class="zone-marks"><span style="left:${pct(min)}%">${min}</span><span style="left:${pct(max)}%">${max}</span></div>`;
+    return `<div class="bar-row"><div class="bar-label"><span>${esc(monthName(ym).split(" ")[0])}</span><span>${n} due</span></div>
+      <div class="zone-bar" style="${zones}"><div style="width:${pct(n)}%"></div></div>${marks}</div>`;
   }).join("");
   return `<div class="card" id="practice-progress"><h2>My practice</h2>
     <div class="count-row"><div class="count-box"><strong>${inCare}</strong><span>clients in care</span></div><div class="count-box"><strong>${onCall}</strong><span>on call for (36 weeks to birth)</span></div></div>
