@@ -837,7 +837,7 @@ function renderProgress() {
   const births = shows("births"), narmForms = shows("narmForms");
   let html = `<h1>Progress</h1>`;
   if (shows("myPath")) html += decisionsMadeHtml();
-  if (shows("practice")) html += practiceProgressHtml();
+  if (shows("practice")) html += practiceProgressHtml() + eligibilityCardHtml();   // eligibility moved here from Me (Tiney, Dec 10 2026)
   if (shows("applying")) html += checklistProgressHtml();
   if (!births && !narmForms && !shows("myPath") && !shows("reading") && !shows("practice")) html += `<div class="card"><p>Nothing to track yet for the life cycles you've chosen.</p><p class="muted">You can change your life cycles anytime in Me.</p></div>`;
   if (births || narmForms) html += `<div class="card" id="phases"><h2>Clinical experience</h2>`;
@@ -878,7 +878,8 @@ function renderProgress() {
   if (births) html += f201CardHtml();
   if (shows("reading")) html += readingProgressHtml();   // Reading always last on Progress (Tiney, Dec 10 2026)
   view.innerHTML = html + disclaimer();
-  foldCards(view.querySelectorAll("#phases, #f201"), progCardsOpen);
+  foldCards(view.querySelectorAll("#phases, #f201, #eligibility"), progCardsOpen);
+  wireEligibility();
   view.querySelectorAll("#phases > details.card-fold > details, #reading-progress > details").forEach(d => d.ontoggle = () => {
     if (d.open) phasesOpen.add(d.dataset.group); else phasesOpen.delete(d.dataset.group);
   });
@@ -2317,7 +2318,7 @@ function eligibilityCardHtml() {
     <h3>Or</h3>
     ${x.first ? simpleBar(`${E.credentialYears} years since credentialing`, x.years, E.credentialYears, `${x.years.toFixed(1)} of ${E.credentialYears} years`)
       + `<p class="muted">From your ${esc(x.first.type)}, issued ${esc(niceDate(x.first.issuedOn))}.</p>`
-      : `<p class="muted">Add your CPM, CNM or CM with its date issued in Credentials and licenses.</p>`}
+      : `<p class="muted">Add your CPM, CNM or CM with its date issued in Me → Credentials and licenses.</p>`}
     ${routeA || routeB ? `<p><a href="${esc(R.preceptorRegistrationForm.file)}" download target="_blank" rel="noopener">Download ${esc(R.preceptorRegistrationForm.title)}: ${esc(R.preceptorRegistrationForm.name)} ›</a></p>` : ""}
     <h3>And</h3>
     ${simpleBar(`${E.oohBirths} out-of-hospital births in the last ${E.oohYears} years`, x.ooh, E.oohBirths, `${x.ooh} of ${E.oohBirths}`)}
@@ -2349,6 +2350,12 @@ function wirePracticeCards() {
     document.getElementById("size-error").hidden = !bad;
     if (!bad) savePractice(next);
   });
+  view.querySelectorAll("[data-cred-open]").forEach(b => b.onclick = () => { meState = { step: "credential", id: b.dataset.credOpen }; renderMe(); window.scrollTo(0, 0); });
+  const add = document.getElementById("add-cred");
+  if (add) add.onclick = () => { meState = { step: "credential", id: null }; renderMe(); window.scrollTo(0, 0); };
+}
+function wireEligibility() {
+  const redraw = () => { const y = window.scrollY; renderProgress(); window.scrollTo(0, y); };
   const el = document.getElementById("eligibility");
   if (el) {
     el.querySelectorAll("details.domain").forEach(d => d.ontoggle = () => { if (d.open) openDomain = d.id; else if (openDomain === d.id) openDomain = null; });
@@ -2370,9 +2377,6 @@ function wirePracticeCards() {
       const P = loadPractice(); savePractice({ ...P, pastOoh: (P.pastOoh || []).filter(p => p.id !== row.dataset.ooh) }); redraw();
     });
   }
-  view.querySelectorAll("[data-cred-open]").forEach(b => b.onclick = () => { meState = { step: "credential", id: b.dataset.credOpen }; renderMe(); window.scrollTo(0, 0); });
-  const add = document.getElementById("add-cred");
-  if (add) add.onclick = () => { meState = { step: "credential", id: null }; renderMe(); window.scrollTo(0, 0); };
 }
 function renderCredentialForm(id) {
   const c = id ? credentialEntries().find(x => x.id === id) : { type: "", state: "", issuedOn: "", endsOn: "", file: null };
@@ -2469,7 +2473,7 @@ function renderMe() {
   if (meState.step === "credential") return renderCredentialForm(meState.id);
   const ps = loadPreceptors();
   const logs = loadLogs();
-  let html = `<h1>Me</h1>${shows("birthWork") ? birthWorkCardHtml() : ""}${shows("practice") ? credentialsCardHtml() + eligibilityCardHtml() : ""}${shows("trainings") ? certsCardHtml() : ""}`;
+  let html = `<h1>Me</h1>${shows("birthWork") ? birthWorkCardHtml() : ""}${shows("practice") ? credentialsCardHtml() : ""}${shows("trainings") ? certsCardHtml() : ""}`;
   if (shows("preceptors")) {
   html += `<div class="card"><h2>Preceptors</h2>`;
   if (!ps.length) html += `<p class="muted">No preceptors added yet.</p>`;
