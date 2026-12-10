@@ -1008,6 +1008,35 @@ const PEP_RULES = {
     linkUrl: "https://www.aap.org/en/patient-care/congenital-heart-defects/newborn-screening-for-critical-congenital-heart-defect-cchd/"
   },
 
+  // Preeclampsia check (Tiney, Dec 10 2026): does the client meet ACOG's criteria now (ACOG Practice Bulletin 222, 2020)?
+  // Result wording, including what to do next, approved by Tiney. Nothing saved.
+  preeclampsia: {
+    title: "Preeclampsia check",
+    intro: "Enter the readings, urine protein and any symptoms or labs to see whether ACOG's criteria are met. Nothing is saved.",
+    high: { sys: 140, dia: 90 }, severe: { sys: 160, dia: 110 }, fromWeeks: 20,
+    proteinuria: [
+      { id: "dip", label: "Dipstick 2+ or more (if other tests aren't available)" },
+      { id: "pcr", label: "Protein/creatinine ratio 0.3 or more" },
+      { id: "u24", label: "24-hour urine 300 mg or more" }
+    ],
+    severeFeatures: [
+      { id: "plt", label: "Platelets under 100,000" },
+      { id: "liver", label: "Liver enzymes twice normal, or severe persistent right upper or epigastric pain" },
+      { id: "cr", label: "Creatinine over 1.1 mg/dL, or doubled" },
+      { id: "edema", label: "Pulmonary edema" },
+      { id: "headache", label: "New headache not relieved by medication" },
+      { id: "vision", label: "Visual disturbances" }
+    ],
+    results: {
+      none: { title: "No hypertension.", text: "BP under 140/90. Continue routine care. Recheck if symptoms appear.", cls: "pass" },
+      recheck: { title: "One high reading.", text: "Recheck to confirm: in 4 hours for 140–159/90–109, or within 15 minutes for 160/110 or higher.", cls: "repeat" },
+      early: { title: "Before 20 weeks.", text: "High BP before 20 weeks points to chronic hypertension. Consult with a physician.", cls: "repeat" },
+      gh: { title: "Gestational hypertension.", text: "Consult with a physician. Increase monitoring of BP, symptoms and labs.", cls: "repeat" },
+      pe: { title: "Preeclampsia without severe features.", text: "Consult with a physician promptly. Plan care and the timing of birth together. Care may need to transfer.", cls: "fail" },
+      peSevere: { title: "Preeclampsia with severe features.", text: "Urgent. Transfer to hospital care now.", cls: "fail" }
+    }
+  },
+
   // Edinburgh Postnatal Depression Scale (Tiney, Dec 10 2026): the client answers on the midwife's phone at a home visit.
   // Items and scoring as published: Cox, Holden & Sagovsky (1987); free to reproduce with the source cited.
   // Each answer lists its score; answers stay in the printed order (items 3 and 5-10 score from 3 down to 0).

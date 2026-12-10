@@ -1996,6 +1996,7 @@ function renderLearn() {
   if (learnState.step === "epds") return renderEpdsTool();
   if (learnState.step === "weight") return renderWeightTool();
   if (learnState.step === "cchd") return renderCchdTool();
+  if (learnState.step === "pe") return renderPreeclampsiaTool();
   const lib = R.readingLists.mwcLibrary, read = booksRead();
   const byTitle = (a, b) => a.title.localeCompare(b.title);
   const topics = [...new Set(lib.books.map(b => b.topic))].sort((a, b) => a.localeCompare(b));
@@ -2003,7 +2004,7 @@ function renderLearn() {
     ${shows("studyCard") ? `<div class="card"><h2>Study tied to what you log</h2><p class="muted">Coming soon.</p></div>` : ""}
     ${shows("referenceCard") ? `<div class="card"><h2>Reference Materials</h2><p class="muted">Coming soon.</p></div>` : ""}
     ${shows("founding") ? businessCoursesHtml() : ""}
-    <div class="card"><details class="card-fold" id="bedside" ${bedsideOpen ? "open" : ""}><summary><h2>Bedside Tools</h2></summary><div class="stack"><button class="ghost" id="open-edd" type="button">${esc(R.dueDate.title)} ›</button><button class="ghost" id="open-apgar" type="button">${esc(R.apgar.title)} ›</button><button class="ghost" id="open-epds" type="button">${esc(R.epds.title)} ›</button><button class="ghost" id="open-latch" type="button">${esc(R.latch.title)} ›</button><button class="ghost" id="open-bishop" type="button">${esc(R.bishop.title)} ›</button><button class="ghost" id="open-weight" type="button">${esc(R.weightLoss.title)} ›</button><button class="ghost" id="open-cchd" type="button">${esc(R.cchd.title)} ›</button><p class="muted">More tools coming soon.</p></div></details></div>
+    <div class="card"><details class="card-fold" id="bedside" ${bedsideOpen ? "open" : ""}><summary><h2>Bedside Tools</h2></summary><div class="stack"><button class="ghost" id="open-edd" type="button">${esc(R.dueDate.title)} ›</button><button class="ghost" id="open-apgar" type="button">${esc(R.apgar.title)} ›</button><button class="ghost" id="open-epds" type="button">${esc(R.epds.title)} ›</button><button class="ghost" id="open-latch" type="button">${esc(R.latch.title)} ›</button><button class="ghost" id="open-bishop" type="button">${esc(R.bishop.title)} ›</button><button class="ghost" id="open-weight" type="button">${esc(R.weightLoss.title)} ›</button><button class="ghost" id="open-cchd" type="button">${esc(R.cchd.title)} ›</button><button class="ghost" id="open-pe" type="button">${esc(R.preeclampsia.title)} ›</button><p class="muted">More tools coming soon.</p></div></details></div>
     <div class="card" id="lib-card"><details class="library"><summary>${esc(lib.title)}</summary>
       <p class="muted">${lib.books.length} books in ${topics.length} topics. ${MARKS_LEGEND}</p>
       <input type="search" id="lib-search" placeholder="Search by title or author" aria-label="Search the library">
@@ -2018,6 +2019,7 @@ function renderLearn() {
   view.querySelector("#bedside").ontoggle = e => { bedsideOpen = e.target.open; };
   view.querySelector("#open-edd").onclick = () => { learnState = { step: "edd" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-apgar").onclick = () => { learnState = { step: "apgar" }; renderLearn(); window.scrollTo(0, 0); };
+  view.querySelector("#open-pe").onclick = () => { learnState = { step: "pe" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-cchd").onclick = () => { learnState = { step: "cchd" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-weight").onclick = () => { learnState = { step: "weight" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-bishop").onclick = () => { learnState = { step: "bishop" }; renderLearn(); window.scrollTo(0, 0); };
@@ -2287,6 +2289,51 @@ function renderCchdTool() {
   wire(view);
   document.getElementById("back").onclick = () => { learnState = { step: "home" }; renderLearn(); };
   document.getElementById("cchd-clear").onclick = () => { cchdInput = {}; renderCchdTool(); };
+  draw();
+}
+
+// ---------- Bedside Tools: preeclampsia check (Tiney, Dec 10 2026; ACOG Practice Bulletin 222) ----------
+let peInput = {};   // memory only
+function preeclampsiaResult(inp) {
+  const P = R.preeclampsia, n = k => (inp[k] ?? "") === "" ? null : +inp[k];
+  const s1 = n("s1"), d1 = n("d1"), s2 = n("s2"), d2 = n("d2"), wk = n("weeks");
+  if (wk === null || s1 === null || d1 === null) return null;
+  const high = (s, d) => s >= P.high.sys || d >= P.high.dia, severe = (s, d) => s >= P.severe.sys || d >= P.severe.dia;
+  const has2 = s2 !== null && d2 !== null;
+  if (!high(s1, d1) && (!has2 || !high(s2, d2))) return "none";
+  if (wk < P.fromWeeks) return "early";
+  const sevConfirmed = has2 && severe(s1, d1) && severe(s2, d2);
+  const confirmed = sevConfirmed || (has2 && high(s1, d1) && high(s2, d2) && inp.apart === "4h");
+  if (!confirmed) return "recheck";
+  if (sevConfirmed || P.severeFeatures.some(f => inp["sf-" + f.id])) return "peSevere";
+  if (P.proteinuria.some(f => inp["pr-" + f.id])) return "pe";
+  return "gh";
+}
+function renderPreeclampsiaTool() {
+  const P = R.preeclampsia, inp = peInput;
+  const bp = (n, label) => `<fieldset><span class="q">${esc(label)}</span><div class="row2">
+    <label>Systolic<input type="number" inputmode="numeric" min="50" max="260" data-p="s${n}" value="${esc(inp["s" + n] ?? "")}"></label>
+    <label>Diastolic<input type="number" inputmode="numeric" min="30" max="180" data-p="d${n}" value="${esc(inp["d" + n] ?? "")}"></label></div></fieldset>`;
+  const ticks = (list, pre) => `<div class="chips">${list.map(f => `<label><input type="checkbox" data-p="${pre}-${f.id}" ${inp[pre + "-" + f.id] ? "checked" : ""}><span>${esc(f.label)}</span></label>`).join("")}</div>`;
+  view.innerHTML = `<button class="back" id="back">‹ Back</button><h1>${esc(P.title)}</h1><p class="muted">${esc(P.intro)}</p>
+    <div class="card stack"><h2>Pregnancy</h2><label>Weeks pregnant<input type="number" inputmode="numeric" min="4" max="44" data-p="weeks" value="${esc(inp.weeks ?? "")}"></label></div>
+    <div class="card stack"><h2>Blood pressure</h2>${bp(1, "First reading")}${bp(2, "Second reading")}
+      <fieldset><span class="q">Time between readings</span><div class="chips row">${[["short", "Less than 4 hours"], ["4h", "4 hours or more"]].map(([v, t]) =>
+        `<label><input type="radio" name="pe-apart" data-p="apart" value="${v}" ${inp.apart === v ? "checked" : ""}><span>${t}</span></label>`).join("")}</div></fieldset></div>
+    <div class="card stack"><h2>Urine protein</h2>${ticks(P.proteinuria, "pr")}</div>
+    <div class="card stack"><h2>Symptoms and labs</h2>${ticks(P.severeFeatures, "sf")}</div>
+    <div class="card" id="pe-result"></div>
+    <button class="ghost" id="pe-clear" type="button">Clear</button>`;
+  const draw = () => {
+    const r = preeclampsiaResult(inp), box = document.getElementById("pe-result");
+    box.innerHTML = `<h2>Result</h2>${r ? `<p class="cchd-result cchd-${P.results[r].cls}"><strong>${esc(P.results[r].title)}</strong> ${esc(P.results[r].text)}</p>`
+      : `<p class="muted">Enter weeks pregnant and the first reading.</p>`}`;
+  };
+  view.querySelectorAll("[data-p]").forEach(i => i.oninput = i.onchange = () => {
+    inp[i.dataset.p] = i.type === "checkbox" ? i.checked : i.value; draw();
+  });
+  document.getElementById("back").onclick = () => { learnState = { step: "home" }; renderLearn(); };
+  document.getElementById("pe-clear").onclick = () => { peInput = {}; renderPreeclampsiaTool(); };
   draw();
 }
 
