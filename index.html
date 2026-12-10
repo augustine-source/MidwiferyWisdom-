@@ -95,6 +95,8 @@
   nav.tabs a { flex: 1; max-width: 112px; text-align: center; padding: 10px 4px 12px; color: var(--muted);
     text-decoration: none; font-size: .8rem; font-weight: 600; }
   nav.tabs a span { display: block; font-size: 1.3rem; line-height: 1.2; }
+  nav.tabs a span:has(.nav-icon) { height: 1.2em; display: flex; align-items: center; justify-content: center; }
+  .nav-icon { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
   nav.tabs a[aria-current="page"] { color: var(--accent); }
 
   /* Form parts */
@@ -223,15 +225,15 @@
   <a href="#home"><span>⌂</span>Home</a>
   <a href="#log"><span>＋</span>Log</a>
   <a href="#progress"><span>▤</span>Progress</a>
-  <a href="#learn"><span>✎</span>Learn</a>
+  <a href="#learn"><span><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.2"/><line x1="10.5" y1="18.5" x2="13.5" y2="18.5"/></svg></span>Learn</a>
   <a href="#me"><span>◉</span>Me</a>
 </nav>
 
 <!-- VERSION: stamp-version.sh changes this on every save, so phones fetch the new files instead of old saved copies -->
-<script>window.APP_VERSION = "20261210052214";</script>
-<script src="rules.js?v=20261210052214"></script>
-<script src="engine.js?v=20261210052214"></script>
-<script src="app.js?v=20261210052214"></script>
+<script>window.APP_VERSION = "20261210052519";</script>
+<script src="rules.js?v=20261210052519"></script>
+<script src="engine.js?v=20261210052519"></script>
+<script src="app.js?v=20261210052519"></script>
 <script>
   // If this page is an old saved copy, load the newest version.
   // Checks when the page opens and each time she comes back to the app (switching back from another app or tab).
