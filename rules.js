@@ -628,7 +628,7 @@ const PEP_RULES = {
   // info.narm.org/article/90-exam-updates; update the "narm" marks when that exam takes effect.
   readingLists: {
     // One Midwifery Wisdom library (Tiney, Dec 9 2026): the 113 Masterlist books plus NARM's 11 others = 124.
-    // From the "MWC Recommended Reading Masterlist" sheet (title, authors, edition, library topic; topPick = Tiney's top pick, shown as ★ since Dec 10 2026).
+    // From the "MWC Recommended Reading Masterlist" sheet (title, authors, edition, library topic; topPick = Tiney's top pick, shown as ★ since Dec 10 2026; 5 added that day: Baby Catcher, Listen to Me Good, Ina May's Guide, Reclaiming Childbirth, The Roar Behind the Silence).
     // ★ = Midwifery Wisdom top pick ("topPick": true, 16 books; "mwc" still marks Masterlist books). ● = on NARM's Examination Reference List ("narm": true),
     // info.narm.org/article/66 (updated Oct 28 2026, checked Dec 9 2026). Myles 16th ed. (NARM) and 18th ed. (MWC) count as one book;
     // so do Birth Emergency Skills Training (NARM) and Birth Emergencies for Community Midwives (MWC).
@@ -646,12 +646,12 @@ const PEP_RULES = {
       books: [
         {"section": "beginning", "title": "Simkin's Labor Progress Handbook: Early Interventions to Prevent and Treat Dystocia", "authors": "Penny Simkin, Lisa Hanson, Ruth Ancheta", "edition": "5th (2024)", "topic": "Labor & Birth Skills"},
         {"section": "beginning", "title": "Birthing from Within: An Extra-Ordinary Guide to Childbirth Preparation", "authors": "Pam England, Rob Horowitz", "edition": "1st", "topic": "Birth Philosophy & Physiologic Birth", "topPick": true},
-        {"section": "beginning", "title": "Baby Catcher: Chronicles of a Modern Midwife", "authors": "Peggy Vincent", "edition": "", "topic": "Midwifery Stories & History"},
+        {"section": "beginning", "title": "Baby Catcher: Chronicles of a Modern Midwife", "authors": "Peggy Vincent", "edition": "", "topic": "Midwifery Stories & History", "topPick": true},
         {"section": "beginning", "title": "Killing the Black Body: Race, Reproduction, and the Meaning of Liberty", "authors": "Dorothy Roberts", "edition": "", "topic": "Birth Justice & Equity"},
         {"section": "beginning", "title": "Call the Midwife: A True Story of the East End in the 1950s", "authors": "Jennifer Worth", "edition": "", "topic": "Midwifery Stories & History", "topPick": true},
         {"section": "beginning", "title": "Becoming a Student Midwife: The Survival Guide for Passionate Applicants", "authors": "Ellie Durant", "edition": "", "topic": "Becoming a Midwife", "topPick": true},
         {"section": "beginning", "title": "Fundamentals of Midwifery: A Textbook for Students", "authors": "Louise Lewis", "edition": "1st", "topic": "Becoming a Midwife"},
-        {"section": "beginning", "title": "Ina May's Guide to Childbirth", "authors": "Ina May Gaskin", "edition": "", "topic": "Birth Philosophy & Physiologic Birth"},
+        {"section": "beginning", "title": "Ina May's Guide to Childbirth", "authors": "Ina May Gaskin", "edition": "", "topic": "Birth Philosophy & Physiologic Birth", "topPick": true},
         {"section": "beginning", "title": "Birthsong Midwifery Workbook", "authors": "Daphne Singingtree, Ellen Klowden", "edition": "6th", "topic": "Becoming a Midwife", "alsoIn": ["precepting"]},
         {"section": "beginning", "title": "The First Forty Days: The Essential Art of Nourishing the New Mother", "authors": "Heng Ou, Amely Greeven, Marisa Belger", "edition": "", "topic": "Postpartum & Newborn", "topPick": true},
         {"section": "beginning", "title": "Paths to Becoming a Midwife: Getting an Education", "authors": "Jan Tritten, Kelly Moye", "edition": "", "topic": "Becoming a Midwife"},
@@ -698,7 +698,7 @@ const PEP_RULES = {
         {"section": "learning", "title": "Holistic Midwifery: A Comprehensive Textbook for Midwives in Homebirth Practice, Vol. 2: Care of the Mother and Baby from the Onset of Labor Through the First Hours After Birth", "authors": "Anne Frye", "edition": "2nd", "topic": "Clinical Textbooks & References", "narm": true},
         {"section": "learning", "title": "Understanding Diagnostic Tests in the Childbearing Year: A Holistic Approach", "authors": "Anne Frye", "edition": "7th", "topic": "Clinical Textbooks & References", "narm": true},
         {"section": "learning", "title": "Healing Passage: A Midwife's Guide to the Care and Repair of the Tissues Involved in Birth", "authors": "Anne Frye", "edition": "", "topic": "Labor & Birth Skills", "narm": true},
-        {"section": "learning", "title": "Listen to Me Good: The Life Story of an Alabama Midwife", "authors": "Margaret Charles Smith, Linda Janet Holmes", "edition": "1996", "topic": "Midwifery Stories & History"},
+        {"section": "learning", "title": "Listen to Me Good: The Life Story of an Alabama Midwife", "authors": "Margaret Charles Smith, Linda Janet Holmes", "edition": "1996", "topic": "Midwifery Stories & History", "topPick": true},
         {"section": "learning", "title": "La Partera: Story of a Midwife", "authors": "Fran Leeper Buss", "edition": "2001", "topic": "Midwifery Stories & History"},
         {"section": "learning", "title": "Under the Skin: The Hidden Toll of Racism on American Lives and on the Health of Our Nation", "authors": "Linda Villarosa", "edition": "2022", "topic": "Birth Justice & Equity"},
         {"section": "learning", "title": "Breastfeeding and Human Lactation", "authors": "Karen Wambach, Becky Spencer (eds.)", "edition": "7th (2024)", "topic": "Lactation"},
@@ -732,7 +732,7 @@ const PEP_RULES = {
         {"section": "mastering", "title": "The Politics of Breastfeeding: When Breasts Are Bad for Business", "authors": "Gabrielle Palmer", "edition": "", "topic": "Lactation"},
         {"section": "mastering", "title": "Mothering the Mother: African American Postpartum Traditions, Recipes and Healing", "authors": "Shafia Monroe", "edition": "2026", "topic": "Postpartum & Newborn"},
         {"section": "mastering", "title": "Birthing Liberation: How Reproductive Justice Can Set Us Free", "authors": "Sabia C. Wade", "edition": "2023", "topic": "Birth Justice & Equity"},
-        {"section": "mastering", "title": "Reclaiming Childbirth as a Rite of Passage: Weaving Ancient Wisdom with Modern Knowledge", "authors": "Rachel Reed", "edition": "2021", "topic": "Birth Philosophy & Physiologic Birth"},
+        {"section": "mastering", "title": "Reclaiming Childbirth as a Rite of Passage: Weaving Ancient Wisdom with Modern Knowledge", "authors": "Rachel Reed", "edition": "2021", "topic": "Birth Philosophy & Physiologic Birth", "topPick": true},
         {"section": "mastering", "title": "Reproductive Injustice: Racism, Pregnancy, and Premature Birth", "authors": "Dána-Ain Davis", "edition": "2019", "topic": "Birth Justice & Equity"},
         {"section": "mastering", "title": "Birthing Black Mothers", "authors": "Jennifer C. Nash", "edition": "2021", "topic": "Birth Justice & Equity"},
         {"section": "mastering", "title": "Reproductive Justice: The Politics of Health Care for Native American Women", "authors": "Barbara Gurr", "edition": "2015", "topic": "Birth Justice & Equity"},
@@ -747,7 +747,7 @@ const PEP_RULES = {
         {"section": "mastering", "title": "The Herbalist's Guide to Pregnancy, Childbirth and Beyond: Herbal Therapeutics for the Childbearing Year", "authors": "Carole Guyett", "edition": "", "topic": "Nutrition, Herbs & Holistic Care"},
         {"section": "mastering", "title": "Neurodivergent and Expecting: An Insider's Guide to Planning, Pregnancy, and Postpartum", "authors": "Katie Rose Pryal, PhD", "edition": "", "topic": "Inclusive Care: LGBTQ+ & Disability"},
         {"section": "leading", "title": "Freestanding Birth Centers: Innovation, Evidence, Optimal Outcomes", "authors": "Linda Cole, Melissa Avery", "edition": "", "topic": "Practice, Business & Wellbeing"},
-        {"section": "leading", "title": "The Roar Behind the Silence: Why Kindness, Compassion and Respect Matter in Maternity Care", "authors": "Sheena Byrom, Soo Downe", "edition": "", "topic": "Ethics, Decisions & Communication"},
+        {"section": "leading", "title": "The Roar Behind the Silence: Why Kindness, Compassion and Respect Matter in Maternity Care", "authors": "Sheena Byrom, Soo Downe", "edition": "", "topic": "Ethics, Decisions & Communication", "topPick": true},
         {"section": "leading", "title": "Nurse Practitioner's Business Practice and Legal Guide", "authors": "Carolyn Buppert", "edition": "6th", "topic": "Practice, Business & Wellbeing"},
         {"section": "leading", "title": "Medical Bondage: Race, Gender, and the Origins of American Gynecology", "authors": "Deirdre Cooper Owens", "edition": "", "topic": "Birth Justice & Equity", "topPick": true},
         {"section": "leading", "title": "Birthing Outside the System: The Canary in the Coal Mine", "authors": "Hannah Dahlen, Bashi Kumar-Hazard, Virginia Schmied", "edition": "", "topic": "Midwifery Models, Law & Politics", "topPick": true},
