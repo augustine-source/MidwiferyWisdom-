@@ -2275,7 +2275,7 @@ function simpleBar(label, have, target, text) {
 }
 function practiceSizeCardHtml() {
   const P = loadPractice();
-  return `<div class="card" id="practice-size"><h2>My practice size</h2><p>How many clients do you want due each month?</p>
+  return `<div class="card" id="practice-size"><h2>Practice size</h2><p>How many clients do you want due each month?</p>
     <div class="row2"><label>Fewest<input type="number" inputmode="numeric" min="0" max="200" data-size="min" value="${esc(P.min ?? "")}"></label>
       <label>Most<input type="number" inputmode="numeric" min="0" max="200" data-size="max" value="${esc(P.max ?? "")}"></label></div>
     <p class="error" id="size-error" hidden>Fewest can't be more than most.</p>
@@ -2299,7 +2299,7 @@ function eligibilityCardHtml() {
     <h3>Or</h3>
     ${x.first ? simpleBar(`${E.credentialYears} years since credentialing`, x.years, E.credentialYears, `${x.years.toFixed(1)} of ${E.credentialYears} years`)
       + `<p class="muted">From your ${esc(x.first.type)}, issued ${esc(niceDate(x.first.issuedOn))}.</p>`
-      : `<p class="muted">Add your CPM, CNM or CM with its date issued in My credentials and licenses.</p>`}
+      : `<p class="muted">Add your CPM, CNM or CM with its date issued in Credentials and licenses.</p>`}
     ${routeA || routeB ? `<p><a href="${esc(R.preceptorRegistrationForm.file)}" download target="_blank" rel="noopener">Download ${esc(R.preceptorRegistrationForm.title)}: ${esc(R.preceptorRegistrationForm.name)} ›</a></p>` : ""}
     <h3>And</h3>
     ${simpleBar(`${E.oohBirths} out-of-hospital births in the last ${E.oohYears} years`, x.ooh, E.oohBirths, `${x.ooh} of ${E.oohBirths}`)}
@@ -2314,7 +2314,7 @@ function eligibilityCardHtml() {
 }
 function credentialsCardHtml() {
   const list = credentialEntries();
-  return `<div class="card" id="credentials"><h2>My credentials and licenses</h2>
+  return `<div class="card" id="credentials"><h2>Credentials and licenses</h2>
     ${list.length ? list.map(c => `<div class="log-item"><button class="log-open" data-cred-open="${esc(c.id)}"><strong>${esc(credentialName(c))}</strong><br>
       <span class="muted">${[c.issuedOn ? `Issued ${esc(niceDate(c.issuedOn))}` : "", c.endsOn ? (c.endsOn < today() ? `<span style="color:var(--no)">Renewal was due ${esc(niceDate(c.endsOn))}</span>` : `Renew by ${esc(niceDate(c.endsOn))}`) : "", c.file ? "📎" : ""].filter(Boolean).join(" · ") || "No dates yet"}</span>
       <span class="edit-mark">Edit ›</span></button></div>`).join("") : `<p class="muted">None added yet.</p>`}
@@ -2422,7 +2422,7 @@ function practiceProgressHtml() {
   return `<div class="card" id="practice-progress"><h2>My practice</h2>
     <div class="count-row"><div class="count-box"><strong>${onCall}</strong><span>on call for</span></div><div class="count-box"><strong>${inCare}</strong><span>clients in care</span></div></div>
     <h3>Due dates by month</h3>${bars}
-    ${min != null && max != null ? `<p class="muted">Green is your range of ${min} to ${max} a month. Change it in Me → My practice size.</p>` : `<p class="muted">Set your practice size in Me to see your range.</p>`}</div>`;
+    ${min != null && max != null ? `<p class="muted">Green is your range of ${min} to ${max} a month. Change it in Me → Practice size.</p>` : `<p class="muted">Set your practice size in Me to see your range.</p>`}</div>`;
 }
 
 // Me: every card folds up under its title, closed to start; the ones she opens stay open while she uses the app (Tiney, Dec 10 2026).
@@ -2464,7 +2464,7 @@ function renderMe() {
   html += `<button class="primary" id="add-preceptor" style="margin-top:12px">＋ Add a preceptor</button></div>`;
   }
   if (shows("application")) html += applicationCardHtml();
-  html += `<div class="card" id="my-cycles"><h2>My midwifery life cycle</h2><div id="cycle-picker">${cyclePickerHtml(lifeCycles())}</div>
+  html += `<div class="card" id="my-cycles"><h2>Midwifery life cycle</h2><div id="cycle-picker">${cyclePickerHtml(lifeCycles())}</div>
     <p class="error" id="cycle-error" hidden>Keep at least one ticked.</p></div>
 `;
   if (shows("docsNote")) html += `<div class="card"><p class="muted">Documents, deadlines and settings will live here too.</p></div>`;
@@ -2505,7 +2505,7 @@ function applicationCardHtml() {
       <label class="ghost small btn" style="display:inline-block;margin-top:4px">${list.length ? "＋ Add another file" : "＋ Upload signed scan"}
         <input type="file" accept="image/*,application/pdf" data-app-add="${esc(sl.id)}" hidden></label></div>`;
   };
-  let html = `<div class="card" id="application"><h2>My NARM application</h2>
+  let html = `<div class="card" id="application"><h2>NARM application</h2>
     <p class="muted">Keep the signed scans you submit to Certemy here, all in one place. Saved on this phone and in your backup.</p>
     <span class="q">How are you submitting?</span>
     <div class="chips row">${[["sections", "One section at a time"], ["all", "All at once"]].map(([v, l]) =>
@@ -3012,7 +3012,7 @@ function renderPreceptorPage(id) {
         return `<p>${q.met ? `Last meeting: ${esc(q.met)}. ` : ""}Next one due: <strong>${esc(q.due)}</strong></p>`; })()}
       <a href="${esc(JOURNAL.quarterlyFormUrl)}" target="_blank" rel="noopener">Print NARM's Quarterly Evaluation form (blank) ›</a></div>
 
-    <div class="card"><h2>My private journal</h2>
+    <div class="card"><h2>Private journal</h2>
       <p class="muted">Only you can see this. It stays on this phone.</p>
       <button class="primary" id="quarterly">Quarterly check-in</button>`;
   if (!checkins.length) html += `<p class="muted">No check-ins yet. After you log an experience with her, you'll be offered a quick check-in.</p>`;
