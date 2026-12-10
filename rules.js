@@ -961,13 +961,13 @@ const PEP_RULES = {
       { id: "preeclampsia", label: "Preeclampsia", points: 1 },
       { id: "vaginalBirths", label: "Previous vaginal births (+1 each)", points: 1, count: true },
       { id: "postdates", label: "Post-dates", points: -1 },
-      { id: "firstBaby", label: "First baby", points: -1 },
+      { id: "firstBaby", label: "First baby or non-labor VBAC", points: -1 },
       { id: "prom", label: "Rupture of membranes before labor", points: -1 }
     ],
     bands: [
       { min: -99, max: 6, title: "Unfavorable.", text: "The cervix isn't ready yet. Cervical ripening is often considered before induction." },
       { min: 7, max: 7, title: "Borderline.", text: "" },
-      { min: 8, max: 99, title: "Favorable.", text: "The cervix is ready. Spontaneous labor or induction is likely to go well." }
+      { min: 8, max: 99, title: "Favorable.", text: "The cervix is ready. Spontaneous labor or cervical ripening is likely to go well." }
     ]
   },
 
