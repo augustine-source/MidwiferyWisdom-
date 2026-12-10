@@ -235,7 +235,9 @@ const SHOWS = {
   primaryLog: ["credentialing"],
   applying: ["credentialing"],                                // Log: the Applying and Testing checklists (Tiney, Dec 9 2026)                              // Log: Primary-only logging when Apprenticing is off (Tiney, Dec 9 2026)                                // "Documents, deadlines and settings" note on Me (Tiney, Dec 9 2026)
   dueTracker: ["practicing"],
-  practice: ["practicing"],                                   // Me: practice size, preceptor eligibility, credentials; Progress: My practice (Dec 10 2026)                                 // Log: due date tracker (Tiney, Dec 10 2026)
+  practice: ["practicing"],
+  studyCard: ["exploring", "apprenticing", "credentialing", "founding"],   // Learn: "Study tied to what you log"
+  referenceCard: ["practicing", "precepting"],                        // Learn: "Reference Materials" instead (Tiney, Dec 10 2026)                                   // Me: practice size, preceptor eligibility, credentials; Progress: My practice (Dec 10 2026)                                 // Log: due date tracker (Tiney, Dec 10 2026)
   reading: ["exploring", "apprenticing", "credentialing", "practicing", "precepting", "founding"]   // reading log (Log) and reading lists (Progress)
 };
 function lifeCycles() { return loadSettings().lifeCycles || []; }
@@ -1971,7 +1973,8 @@ function renderLearn() {
   const byTitle = (a, b) => a.title.localeCompare(b.title);
   const topics = [...new Set(lib.books.map(b => b.topic))].sort((a, b) => a.localeCompare(b));
   view.innerHTML = `<h1>Learn</h1>
-    <div class="card"><h2>Study tied to what you log</h2><p class="muted">Coming soon.</p></div>
+    ${shows("studyCard") ? `<div class="card"><h2>Study tied to what you log</h2><p class="muted">Coming soon.</p></div>` : ""}
+    ${shows("referenceCard") ? `<div class="card"><h2>Reference Materials</h2><p class="muted">Coming soon.</p></div>` : ""}
     <div class="card"><details class="card-fold" id="bedside" ${bedsideOpen ? "open" : ""}><summary><h2>Bedside Tools</h2></summary><div class="stack"><button class="ghost" id="open-edd" type="button">${esc(R.dueDate.title)} ›</button><p class="muted">More tools coming soon.</p></div></details></div>
     <div class="card" id="lib-card"><details class="library"><summary>${esc(lib.title)}</summary>
       <p class="muted">${lib.books.length} books in ${topics.length} topics. ${MARKS_LEGEND}</p>
