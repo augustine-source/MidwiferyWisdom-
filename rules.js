@@ -929,6 +929,21 @@ const PEP_RULES = {
     ]
   },
 
+  // LATCH breastfeeding score (Tiney, Dec 10 2026): same layout as APGAR, one column for one feeding. Reference only, nothing saved.
+  // Criteria: Jensen, Wallace & Kelsay (1994), JOGNN 23(1):27-32, in plain, gender-neutral words ("client" for the nursing parent).
+  latch: {
+    title: "LATCH score",
+    intro: "Tap the rating for each sign for one feeding. The total adds up below. Nothing is saved.",
+    columns: [{ id: "score", label: "Score" }],
+    signs: [
+      { id: "latch", name: "L: Latch", ratings: ["Too sleepy or reluctant; no latch", "Repeated attempts; holds nipple in mouth; needs stimulating to suck", "Grasps breast; tongue down; lips flanged; rhythmic sucking"] },
+      { id: "audible", name: "A: Audible swallowing", ratings: ["None", "A few, with stimulation", "Spontaneous and intermittent (under 24 hours old) or spontaneous and frequent (over 24 hours old)"] },
+      { id: "type", name: "T: Type of nipple", ratings: ["Inverted", "Flat", "Everted (after stimulation)"] },
+      { id: "comfort", name: "C: Comfort (breast and nipple)", ratings: ["Engorged; cracked, bleeding, large blisters or bruises; severe discomfort", "Filling; reddened, small blisters or bruises; mild to moderate discomfort", "Soft; not tender"] },
+      { id: "hold", name: "H: Hold (positioning)", ratings: ["Full assist: the helper holds the baby at the breast", "Minimal assist: pillows or support; taught on one side, the client does the other; helper starts, then the client takes over", "No assist: the client positions and holds the baby"] }
+    ]
+  },
+
   // Edinburgh Postnatal Depression Scale (Tiney, Dec 10 2026): the client answers on the midwife's phone at a home visit.
   // Items and scoring as published: Cox, Holden & Sagovsky (1987); free to reproduce with the source cited.
   // Each answer lists its score; answers stay in the printed order (items 3 and 5-10 score from 3 down to 0).
