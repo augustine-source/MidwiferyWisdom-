@@ -232,7 +232,6 @@ const SHOWS = {
   myPath: ["exploring"],
   birthWork: ["exploring"],
   schools: ["exploring"],                                     // "School comparisons" worksheet (Log)                                   // doula and childbirth education trainings (Me)
-  docsNote: ["credentialing"],
   primaryLog: ["credentialing"],
   applying: ["credentialing"],                                // Log: the Applying and Testing checklists (Tiney, Dec 9 2026)                              // Log: Primary-only logging when Apprenticing is off (Tiney, Dec 9 2026)                                // "Documents, deadlines and settings" note on Me (Tiney, Dec 9 2026)
   dueTracker: ["practicing"],
@@ -2486,7 +2485,6 @@ function renderMe() {
   html += `<div class="card" id="my-cycles"><h2>Midwifery life cycle</h2><div id="cycle-picker">${cyclePickerHtml(lifeCycles())}</div>
     <p class="error" id="cycle-error" hidden>Keep at least one ticked.</p></div>
 `;
-  if (shows("docsNote")) html += `<div class="card"><p class="muted">Documents, deadlines and settings will live here too.</p></div>`;
   if (shows("practice")) html += practiceSizeCardHtml();
   html += backupCardHtml();
   view.innerHTML = html + disclaimer();

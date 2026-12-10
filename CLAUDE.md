@@ -281,7 +281,7 @@ Education, Bedside Tools and other tools are filtered by the life cycles a user 
 - **Log:** one big button; a few taps to record an experience.
 - **Progress:** each phase as a fill-up view; what's missing and what's expiring.
 - **Learn:** study tied to what's been logged and where she's weak; also Bedside Tools. On every life cycle, Learn shows two separate boxes, "Study tied to what you log" and "Bedside Tools" (each "Coming soon"), then the library (Tiney, Dec 9 2026). Bedside Tools folds up under its title with an arrow and starts closed (Tiney, Dec 10 2026).
-- **Me:** preceptors, certifications, documents, deadlines, settings. Every Me card folds up under its title with an arrow and starts closed; a card she opens stays open while she uses the app (Tiney, Dec 10 2026; app.js → foldMeCards). Me card titles never start with "My" (it's obvious inside Me): Credentials and licenses, Practice size, Midwifery life cycle, NARM application, Private journal (Tiney, Dec 10 2026). The "Documents, deadlines and settings will live here too" note on Me shows only for Credentialing (Tiney, Dec 9 2026).
+- **Me:** preceptors, certifications, documents, deadlines, settings. Every Me card folds up under its title with an arrow and starts closed; a card she opens stays open while she uses the app (Tiney, Dec 10 2026; app.js → foldMeCards). Me card titles never start with "My" (it's obvious inside Me): Credentials and licenses, Practice size, Midwifery life cycle, NARM application, Private journal (Tiney, Dec 10 2026). The "Documents, deadlines and settings will live here too" placeholder note was deleted (Tiney, Dec 10 2026).
 Every new feature must plug into one of these five. Do not add new top-level navigation.
 
 ### Phase map
