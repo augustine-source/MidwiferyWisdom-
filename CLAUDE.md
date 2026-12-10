@@ -475,6 +475,7 @@ Build these as automated tests. Each must pass before any new screens are built.
 
 ## Next task (updated Dec 8 2026)
 - **Done:** all the NARM rules live in one file (rules.js), and the 23 test scenarios are built and passing. Run `node tests/scenarios.test.js` after any rule change.
+- **On hold (Tiney, Dec 10 2026):** the lab reference ranges tool (not started; format undecided: look-up list or enter a result and check it).
 - **On hold (Tiney, Dec 8 2026):** password protection, pre-filling hours for MWC courses, the design for free-text notes, and checking the app's wording about NARM's complaint deadline against NARM's policy. Added Dec 9 2026: Amazon affiliate links on the reading lists (Tiney is finding her Amazon Associates tracking ID).
 - **Small items:** turn on the link to download the sample agreement once MWC's website page exists. Add the link to MWC's clickable state-law map (Exploring) once Tiney's design team sends it (drafted, link pending, Dec 9 2026). Idea (paused by Tiney, Dec 9 2026): show her state's details in a pop-up in My path, plus the link to the whole map; needs either a web address per state or the state details as a spreadsheet.
 - **Form generation (step 2):** Forms 110, 111, 112, 113, 102 and 200 are built. The planned "check the counts match" on signed pages was dropped (Tiney, Dec 9 2026: a competent student makes sure every form is initialed).
