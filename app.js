@@ -2435,7 +2435,7 @@ function renderMe() {
   if (meState.step === "credential") return renderCredentialForm(meState.id);
   const ps = loadPreceptors();
   const logs = loadLogs();
-  let html = `<h1>Me</h1>${shows("birthWork") ? birthWorkCardHtml() : ""}${shows("practice") ? credentialsCardHtml() + practiceSizeCardHtml() + eligibilityCardHtml() : ""}${shows("trainings") ? certsCardHtml() : ""}`;
+  let html = `<h1>Me</h1>${shows("birthWork") ? birthWorkCardHtml() : ""}${shows("practice") ? credentialsCardHtml() + eligibilityCardHtml() : ""}${shows("trainings") ? certsCardHtml() : ""}`;
   if (shows("preceptors")) {
   html += `<div class="card"><h2>Preceptors</h2>`;
   if (!ps.length) html += `<p class="muted">No preceptors added yet.</p>`;
@@ -2455,6 +2455,7 @@ function renderMe() {
     <p class="error" id="cycle-error" hidden>Keep at least one ticked.</p></div>
 `;
   if (shows("docsNote")) html += `<div class="card"><p class="muted">Documents, deadlines and settings will live here too.</p></div>`;
+  if (shows("practice")) html += practiceSizeCardHtml();
   html += backupCardHtml();
   view.innerHTML = html + disclaimer();
   wireBackupCard();
