@@ -52,8 +52,10 @@
   table.compare tbody th { position: sticky; left: 0; background: #fff; font-weight: 600; min-width: 120px; color: var(--muted); }
   table.compare thead th:first-child { position: sticky; left: 0; background: #fff; }
   table.compare .link-btn { font-weight: 700; text-align: left; padding: 0; }
-  .apply-steps { padding-left: 1.4em; margin: 8px 0; }
-  .apply-steps > li { margin: 0 0 12px; }
+  .apply-steps { list-style: none; padding-left: 0; margin: 8px 0; counter-reset: step; }
+  .apply-steps > li { margin: 0 0 12px; counter-increment: step; position: relative; padding-left: 1.9em; }
+  .apply-steps > li::before { content: counter(step) "."; position: absolute; left: 0; top: 9px; font-weight: 600; color: var(--muted); }
+  .apply-steps > li:has(> strong:first-child)::before { top: 0; }
   .apply-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
   .apply-row input[type=date] { width: auto; margin-left: 2.1em; }
   .gate-row { display: flex; gap: 18px; margin-bottom: 8px; }
@@ -232,10 +234,10 @@
 </nav>
 
 <!-- VERSION: stamp-version.sh changes this on every save, so phones fetch the new files instead of old saved copies -->
-<script>window.APP_VERSION = "20261210060759";</script>
-<script src="rules.js?v=20261210060759"></script>
-<script src="engine.js?v=20261210060759"></script>
-<script src="app.js?v=20261210060759"></script>
+<script>window.APP_VERSION = "20261210061218";</script>
+<script src="rules.js?v=20261210061218"></script>
+<script src="engine.js?v=20261210061218"></script>
+<script src="app.js?v=20261210061218"></script>
 <script>
   // If this page is an old saved copy, load the newest version.
   // Checks when the page opens and each time she comes back to the app (switching back from another app or tab).
