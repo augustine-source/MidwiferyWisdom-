@@ -184,7 +184,7 @@ Re-check these sources before each major release; NARM updates them often.
 
 ### First offer
 - A **free NARM log tracker with the rules built in**, for students. Logging, back-entry, progress and core rule warnings are free and stay free. Paywalling the checks would feel like a trap and kill the logging habit.
-- Preceptors are always free.
+- Preceptors are always free. (Since Dec 10 2026 the whole app is free at every stage: see "Free at every stage" below.)
 
 ### Goal
 Universal adoption by US midwives (and eventually beyond). Anyone, at any point in their midwifery life, should have a reason to download the app AND a reason to stay.
@@ -314,11 +314,9 @@ Every new feature must plug into one of these five. Do not add new top-level nav
    - Explore a data partnership with NARM for live Registered Preceptor status.
 5. **After certification:** state licensure navigator; recertification tracker (30 contact hours / 3 years by category, 5 peer review hours); CEU and peer review logging; handoff to practicing-midwife tools.
 
-### Monetization (proposal, not final)
-- Free: tracker, back-entry, progress, core rule warnings, Bedside Tools.
-- Student Pro subscription (~$15/month): learning layers, readiness, deadline and certification tracking, sync.
-- One-time purchases: application packet builder per phase submission; practice exams ($69 each); practice documents suite.
-- Open decision for Phase 2: whether Skool Standard membership includes Student Pro.
+### Free at every stage (decided by Tiney, Dec 10 2026)
+- **The app stays free at all stages, for every life cycle and every feature.** No subscriptions, no in-app purchases, nothing locked.
+- This replaces the earlier monetization proposal (Student Pro subscription, one-time purchases such as practice exams and an application packet builder, and the Skool Standard question).
 
 ### Bedside Tools (reference only)
 - Lives inside Learn. Free. Acquisition hook.
