@@ -971,6 +971,19 @@ const PEP_RULES = {
     ]
   },
 
+  // Newborn weight loss % (Tiney, Dec 10 2026): birth weight and today's weight in lb + oz or grams (switch). Nothing saved.
+  // Bands approved by Tiney from AAP / Academy of Breastfeeding Medicine guidance.
+  weightLoss: {
+    title: "Newborn weight loss %",
+    intro: "Enter the birth weight and today's weight. Nothing is saved.",
+    gramsPerOunce: 28.349523125,
+    bands: [
+      { min: 0, max: 7, maxExclusive: true, title: "Under 7%:", text: "within the expected range." },
+      { min: 7, max: 10, title: "7–10%:", text: "evaluate feeding." },
+      { min: 10, max: 100, minExclusive: true, title: "More than 10%:", text: "needs prompt evaluation of feeding and the baby." }
+    ]
+  },
+
   // Edinburgh Postnatal Depression Scale (Tiney, Dec 10 2026): the client answers on the midwife's phone at a home visit.
   // Items and scoring as published: Cox, Holden & Sagovsky (1987); free to reproduce with the source cited.
   // Each answer lists its score; answers stay in the printed order (items 3 and 5-10 score from 3 down to 0).

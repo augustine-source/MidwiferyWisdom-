@@ -1994,6 +1994,7 @@ function renderLearn() {
   if (learnState.step === "edd") return renderDueDateTool();
   if (["apgar", "latch", "bishop"].includes(learnState.step)) return renderScoreTool(learnState.step);
   if (learnState.step === "epds") return renderEpdsTool();
+  if (learnState.step === "weight") return renderWeightTool();
   const lib = R.readingLists.mwcLibrary, read = booksRead();
   const byTitle = (a, b) => a.title.localeCompare(b.title);
   const topics = [...new Set(lib.books.map(b => b.topic))].sort((a, b) => a.localeCompare(b));
@@ -2001,7 +2002,7 @@ function renderLearn() {
     ${shows("studyCard") ? `<div class="card"><h2>Study tied to what you log</h2><p class="muted">Coming soon.</p></div>` : ""}
     ${shows("referenceCard") ? `<div class="card"><h2>Reference Materials</h2><p class="muted">Coming soon.</p></div>` : ""}
     ${shows("founding") ? businessCoursesHtml() : ""}
-    <div class="card"><details class="card-fold" id="bedside" ${bedsideOpen ? "open" : ""}><summary><h2>Bedside Tools</h2></summary><div class="stack"><button class="ghost" id="open-edd" type="button">${esc(R.dueDate.title)} ›</button><button class="ghost" id="open-apgar" type="button">${esc(R.apgar.title)} ›</button><button class="ghost" id="open-epds" type="button">${esc(R.epds.title)} ›</button><button class="ghost" id="open-latch" type="button">${esc(R.latch.title)} ›</button><button class="ghost" id="open-bishop" type="button">${esc(R.bishop.title)} ›</button><p class="muted">More tools coming soon.</p></div></details></div>
+    <div class="card"><details class="card-fold" id="bedside" ${bedsideOpen ? "open" : ""}><summary><h2>Bedside Tools</h2></summary><div class="stack"><button class="ghost" id="open-edd" type="button">${esc(R.dueDate.title)} ›</button><button class="ghost" id="open-apgar" type="button">${esc(R.apgar.title)} ›</button><button class="ghost" id="open-epds" type="button">${esc(R.epds.title)} ›</button><button class="ghost" id="open-latch" type="button">${esc(R.latch.title)} ›</button><button class="ghost" id="open-bishop" type="button">${esc(R.bishop.title)} ›</button><button class="ghost" id="open-weight" type="button">${esc(R.weightLoss.title)} ›</button><p class="muted">More tools coming soon.</p></div></details></div>
     <div class="card" id="lib-card"><details class="library"><summary>${esc(lib.title)}</summary>
       <p class="muted">${lib.books.length} books in ${topics.length} topics. ${MARKS_LEGEND}</p>
       <input type="search" id="lib-search" placeholder="Search by title or author" aria-label="Search the library">
@@ -2016,6 +2017,7 @@ function renderLearn() {
   view.querySelector("#bedside").ontoggle = e => { bedsideOpen = e.target.open; };
   view.querySelector("#open-edd").onclick = () => { learnState = { step: "edd" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-apgar").onclick = () => { learnState = { step: "apgar" }; renderLearn(); window.scrollTo(0, 0); };
+  view.querySelector("#open-weight").onclick = () => { learnState = { step: "weight" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-bishop").onclick = () => { learnState = { step: "bishop" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-latch").onclick = () => { learnState = { step: "latch" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-epds").onclick = () => { learnState = { step: "epds" }; renderLearn(); window.scrollTo(0, 0); };
@@ -2187,6 +2189,53 @@ function renderScoreTool(key) {
   });
   document.getElementById("back").onclick = () => { learnState = { step: "home" }; renderLearn(); };
   document.getElementById("score-clear").onclick = () => { scoreInput[key] = {}; renderScoreTool(key); };
+}
+
+// ---------- Bedside Tools: newborn weight loss % (Tiney, Dec 10 2026) ----------
+let weightInput = { unit: "lb" };   // memory only
+function renderWeightTool() {
+  const W = R.weightLoss, inp = weightInput, lb = inp.unit === "lb";
+  const fields = (id, label) => `<fieldset><span class="q">${esc(label)}</span>${lb
+    ? `<div class="row2"><label>Pounds<input type="number" inputmode="numeric" min="0" max="20" data-w="${id}Lb" value="${esc(inp[id + "Lb"] ?? "")}"></label>
+       <label>Ounces<input type="number" inputmode="decimal" min="0" max="15.9" step="0.1" data-w="${id}Oz" value="${esc(inp[id + "Oz"] ?? "")}"></label></div>`
+    : `<label>Grams<input type="number" inputmode="numeric" min="0" max="9000" data-w="${id}G" value="${esc(inp[id + "G"] ?? "")}"></label>`}</fieldset>`;
+  view.innerHTML = `<button class="back" id="back">‹ Back</button><h1>${esc(W.title)}</h1><p class="muted">${esc(W.intro)}</p>
+    <div class="card stack">
+      <div class="chips row">${[["lb", "lb + oz"], ["g", "Grams"]].map(([v, t]) => `<label><input type="radio" name="w-unit" value="${v}" ${inp.unit === v ? "checked" : ""}><span>${t}</span></label>`).join("")}</div>
+      ${fields("birth", "Birth weight")}${fields("now", "Today's weight")}
+    </div>
+    <div class="card" id="w-result"></div>
+    <button class="ghost" id="w-clear" type="button">Clear</button>`;
+  const grams = id => {
+    if (lb) { const l = inp[id + "Lb"], o = inp[id + "Oz"]; if ((l ?? "") === "" && (o ?? "") === "") return null; return ((+l || 0) * 16 + (+o || 0)) * W.gramsPerOunce; }
+    const g = inp[id + "G"]; return (g ?? "") === "" ? null : +g;
+  };
+  const fmt = g => {
+    if (!lb) return `${Math.round(g)} g`;
+    const oz = Math.round(g / W.gramsPerOunce * 10) / 10, l = Math.floor(oz / 16), o = Math.round((oz - l * 16) * 10) / 10;
+    return `${l ? `${l} lb ` : ""}${o} oz`;
+  };
+  const draw = () => {
+    const b = grams("birth"), n = grams("now"), box = document.getElementById("w-result");
+    if (!b || n === null) { box.innerHTML = `<h2>Result</h2><p class="muted">Enter both weights.</p>`; return; }
+    const diff = b - n, pct = diff / b * 100, p1 = Math.round(Math.abs(pct) * 10) / 10;
+    if (diff < 0) { box.innerHTML = `<h2>Result</h2><p class="epds-total">+${p1}%</p><p>Gained ${fmt(-diff)} since birth.</p>`; return; }
+    const band = W.bands.find(x => (x.minExclusive ? p1 > x.min : p1 >= x.min) && (x.maxExclusive ? p1 < x.max : p1 <= x.max));
+    box.innerHTML = `<h2>Result</h2><p class="epds-total">${p1}% <span class="muted">lost</span></p><p class="muted">${fmt(diff)} below birth weight.</p>
+      ${band ? `<p><strong>${esc(band.title)}</strong> ${esc(band.text)}</p>` : ""}`;
+  };
+  view.querySelectorAll("[data-w]").forEach(i => i.oninput = () => { inp[i.dataset.w] = i.value; draw(); });
+  view.querySelectorAll('input[name="w-unit"]').forEach(r => r.onchange = () => {
+    // Switching converts what she typed, so nothing is lost (lb + oz ↔ grams).
+    const conv = {};
+    ["birth", "now"].forEach(id => { const g = grams(id); if (g === null) return;
+      if (r.value === "g") conv[id + "G"] = String(Math.round(g));
+      else { const oz = g / W.gramsPerOunce; conv[id + "Lb"] = String(Math.floor(oz / 16)); conv[id + "Oz"] = String(Math.round((oz % 16) * 10) / 10); } });
+    weightInput = { unit: r.value, ...conv }; renderWeightTool();
+  });
+  document.getElementById("back").onclick = () => { learnState = { step: "home" }; renderLearn(); };
+  document.getElementById("w-clear").onclick = () => { weightInput = { unit: inp.unit }; renderWeightTool(); };
+  draw();
 }
 
 // ---------- Bedside Tools: EPDS (Tiney, Dec 10 2026) ----------
