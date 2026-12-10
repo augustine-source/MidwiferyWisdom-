@@ -877,7 +877,8 @@ function renderProgress() {
   if (births) html += f201CardHtml();
   if (shows("reading")) html += readingProgressHtml();   // Reading always last on Progress (Tiney, Dec 10 2026)
   view.innerHTML = html + disclaimer();
-  view.querySelectorAll("#phases > details, #reading-progress > details").forEach(d => d.ontoggle = () => {
+  foldCards(view.querySelectorAll("#phases, #f201"), progCardsOpen);
+  view.querySelectorAll("#phases > details.card-fold > details, #reading-progress > details").forEach(d => d.ontoggle = () => {
     if (d.open) phasesOpen.add(d.dataset.group); else phasesOpen.delete(d.dataset.group);
   });
   wireReadingProgress();
@@ -2442,15 +2443,18 @@ function practiceProgressHtml() {
 
 // Me: every card folds up under its title, closed to start; the ones she opens stay open while she uses the app (Tiney, Dec 10 2026).
 const meCardsOpen = new Set();
-function foldMeCards() {
-  view.querySelectorAll(":scope > .card").forEach(card => {
+function foldMeCards() { foldCards(view.querySelectorAll(":scope > .card"), meCardsOpen); }
+// Progress: Clinical experience and Form 201 skills fold the same way, closed to start (Tiney, Dec 10 2026).
+const progCardsOpen = new Set();
+function foldCards(cards, openSet) {
+  cards.forEach(card => {
     const h2 = card.querySelector(":scope > h2"); if (!h2) return;
     const key = h2.textContent.trim(), d = document.createElement("details"), sum = document.createElement("summary");
-    d.className = "card-fold"; d.open = meCardsOpen.has(key);
+    d.className = "card-fold"; d.open = openSet.has(key);
     sum.appendChild(h2);
     d.appendChild(sum); while (card.firstChild) d.appendChild(card.firstChild);
     card.appendChild(d);
-    d.ontoggle = () => { if (d.open) meCardsOpen.add(key); else meCardsOpen.delete(key); };
+    d.ontoggle = () => { if (d.open) openSet.add(key); else openSet.delete(key); };
   });
 }
 function renderMe() {
