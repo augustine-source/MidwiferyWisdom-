@@ -1029,7 +1029,7 @@ const PEP_RULES = {
     ],
     results: {
       none: { title: "No hypertension.", text: "BP under 140/90. Continue routine care. Recheck if symptoms appear.", cls: "pass" },
-      recheck: { title: "One high reading.", text: "Recheck to confirm: in 4 hours for 140–159/90–109, or within 15 minutes for 160/110 or higher.", cls: "repeat" },
+      recheck: { title: "High reading, not yet confirmed.", text: "Recheck to confirm: in 4 hours for 140–159/90–109, or within 15 minutes for 160/110 or higher.", cls: "repeat" },
       early: { title: "Before 20 weeks.", text: "High BP before 20 weeks points to chronic hypertension. Consult with a physician.", cls: "repeat" },
       gh: { title: "Gestational hypertension.", text: "Consult with a physician. Increase monitoring of BP, symptoms and labs.", cls: "repeat" },
       pe: { title: "Preeclampsia without severe features.", text: "Consult with a physician promptly. Plan care and the timing of birth together. Care may need to transfer.", cls: "fail" },
