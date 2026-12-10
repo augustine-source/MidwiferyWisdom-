@@ -951,7 +951,7 @@ const PEP_RULES = {
     conceptionNote: "No guideline sets how far apart a conception date and an LMP date must be. A date confirmed by ovulation tracking is usually exact to 1 to 3 days; a remembered date of intercourse is less exact, since conception can happen up to 5 days later.",
     // Fundal height: centimeters roughly equal weeks between 20 and 36 weeks. A rough estimate only; ACOG doesn't use it
     // to set due dates. Flag (information only) when it differs from the LMP weeks by more than 2 cm (Tiney, Dec 10 2026).
-    fundal: { fromWeeks: 20, toWeeks: 36, flagCm: 2, note: "A rough estimate only: between 20 and 36 weeks, centimeters roughly equal weeks. ACOG does not use fundal height to set a due date." },
+    fundal: { fromWeeks: 20, toWeeks: 36, flagCm: 2, note: "A rough estimate only: between 20 and 36 weeks, centimeters roughly equal weeks. ACOG does not recommend using fundal height to set a due date." },
     methods: { naegele: "Naegele's rule", nichols: "Nichols' Rule", naegeleBleed: "Naegele's rule, bleeding date as LMP", nicholsBleed: "Nichols' Rule, bleeding date as LMP", ovulation: "Ovulation day", ultrasound: "Ultrasound", conception: "Conception date", fundal: "Fundal height", other: "Other or already set" }
   },
   // Practicing → Log: due date tracker (Tiney, Dec 10 2026). Pregnant list (weeks from the due date she chose), then
