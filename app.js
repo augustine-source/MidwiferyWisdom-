@@ -235,6 +235,7 @@ const SHOWS = {
   docsNote: ["credentialing"],
   primaryLog: ["credentialing"],
   applying: ["credentialing"],                                // Log: the Applying and Testing checklists (Tiney, Dec 9 2026)                              // Log: Primary-only logging when Apprenticing is off (Tiney, Dec 9 2026)                                // "Documents, deadlines and settings" note on Me (Tiney, Dec 9 2026)
+  dueTracker: ["practicing"],                                 // Log: due date tracker (Tiney, Dec 10 2026)
   reading: ["exploring", "apprenticing", "practicing", "precepting", "founding"]   // reading log (Log) and reading lists (Progress)
 };
 function lifeCycles() { return loadSettings().lifeCycles || []; }
@@ -284,7 +285,8 @@ function renderCyclesAsk() {
 // ---------- Navigation ----------
 let logState = { step: "list" };   // list | choose | form | result
 let meState = { step: "home" };    // home | preceptor (detail) | preceptorForm | checkin | required | course
-let nextProgState = null;          // set before going to #progress to open a screen there
+let nextProgState = null;
+let nextLogState = null;           // set before going to #log to open a screen there (e.g. "Log this" from the due date calculator)          // set before going to #progress to open a screen there
 function route() {
   if (!loadSettings().welcomedOn) return renderWelcome();
   if (!loadSettings().lifeCycles) return renderCyclesAsk();
@@ -296,14 +298,15 @@ function route() {
   window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", () => {
-  logState = { step: "list" };
+  logState = nextLogState || { step: "list" }; nextLogState = null;
+  learnState = { step: "home" };
   progState = nextProgState || { step: "home" }; nextProgState = null;
   if (!(location.hash === "#me" && meState.step === "checkin")) meState = { step: "home" };
   route();
 });
 // Tapping the tab you are already on goes back to its start
 document.querySelectorAll("nav.tabs a").forEach(a => a.addEventListener("click", e => {
-  if (a.getAttribute("href") === (location.hash || "#home")) { e.preventDefault(); logState = { step: "list" }; meState = { step: "home" }; progState = { step: "home" }; route(); }
+  if (a.getAttribute("href") === (location.hash || "#home")) { e.preventDefault(); logState = { step: "list" }; learnState = { step: "home" }; meState = { step: "home" }; progState = { step: "home" }; route(); }
 }));
 
 const disclaimer = () => `<footer>${esc(R.disclaimer)} Rules last checked: ${esc(R.verifiedOn)}.</footer>`;
@@ -528,20 +531,21 @@ function renderLog() {
   if (logState.step === "result") return renderResult();
   if (logState.step === "f201") return renderF201Today();
   if (logState.step === "school") return renderSchoolForm(logState.schoolId);
+  if (logState.step === "dueAdd") return renderDueAdd(logState.picks);
   const primaryOnly = primaryOnlyLog();
   if (!shows("births") && !primaryOnly) {
     const kept = loadLogs().length;
-    view.innerHTML = `<h1>Log</h1>${shows("myPath") ? myPathHtml() : ""}${shows("schools") ? schoolsCardHtml() : ""}${shows("reading") ? readingCardHtml() : shows("myPath") ? "" : `<div class="card"><p>Nothing to log yet for the life cycles you've chosen.</p>
+    view.innerHTML = `<h1>Log</h1>${shows("dueTracker") ? dueCardHtml() : ""}${shows("myPath") ? myPathHtml() : ""}${shows("schools") ? schoolsCardHtml() : ""}${shows("reading") ? readingCardHtml() : shows("myPath") || shows("dueTracker") ? "" : `<div class="card"><p>Nothing to log yet for the life cycles you've chosen.</p>
       <p class="muted">You can change your life cycles anytime in Me.</p></div>`}
       ${kept ? `<p class="muted">Your ${kept} earlier log${kept === 1 ? " is" : "s are"} kept. Turn Apprenticing on in Me to see ${kept === 1 ? "it" : "them"}.</p>` : ""}` + disclaimer();
-    wireReadingCard(); wireSchoolsCard(); if (shows("myPath")) wireMyPath();
+    wireReadingCard(); wireSchoolsCard(); if (shows("myPath")) wireMyPath(); wireDueCard();
     return;
   }
 
   const list = loadLogs().slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""))
     .filter(r => !primaryOnly || r.kind === "study" || r.role === "primary");
   const note = logState.note; logState.note = null;
-  let html = `<h1>Log</h1>${note ? block("yes", "✓ Form 201", note) : ""}${shows("myPath") ? myPathHtml() : ""}<button class="primary" id="new-log">＋ Log an experience</button>
+  let html = `<h1>Log</h1>${note ? block("yes", "✓ Form 201", note) : ""}${shows("dueTracker") ? dueCardHtml() : ""}${shows("myPath") ? myPathHtml() : ""}<button class="primary" id="new-log">＋ Log an experience</button>
     <div class="card" style="margin-top:16px"><details class="library" data-logcard="logs" ${logCardsOpen.has("logs") ? "open" : ""}><summary>Experience <span class="muted">(${list.length})</span></summary>`;
   const logItem = r => `
     <div class="log-item">
@@ -565,7 +569,7 @@ function renderLog() {
   if (shows("schools")) html += schoolsCardHtml();
   if (shows("reading")) html += readingCardHtml();
   view.innerHTML = html + disclaimer();
-  wireReadingCard(); wireSchoolsCard(); wireChecklistCards(); if (shows("myPath")) wireMyPath();
+  wireReadingCard(); wireSchoolsCard(); wireChecklistCards(); if (shows("myPath")) wireMyPath(); wireDueCard();
 
   document.getElementById("new-log").onclick = () => askHighSchool(() => { logState = { step: "choose" }; renderLog(); });
   view.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => {
@@ -1977,12 +1981,13 @@ function wireReadingProgress() {
 
 // ---------- LEARN ----------
 function renderLearn() {
+  if (learnState.step === "edd") return renderDueDateTool();
   const lib = R.readingLists.mwcLibrary, read = booksRead();
   const byTitle = (a, b) => a.title.localeCompare(b.title);
   const topics = [...new Set(lib.books.map(b => b.topic))].sort((a, b) => a.localeCompare(b));
   view.innerHTML = `<h1>Learn</h1>
     <div class="card"><h2>Study tied to what you log</h2><p class="muted">Coming soon.</p></div>
-    <div class="card"><h2>Bedside Tools</h2><p class="muted">Coming soon.</p></div>
+    <div class="card stack"><h2>Bedside Tools</h2><button class="ghost" id="open-edd" type="button">${esc(R.dueDate.title)} ›</button><p class="muted">More tools coming soon.</p></div>
     <div class="card" id="lib-card"><details class="library"><summary>${esc(lib.title)}</summary>
       <p class="muted">${lib.books.length} books in ${topics.length} topics. ${MARKS_LEGEND}</p>
       <input type="search" id="lib-search" placeholder="Search by title or author" aria-label="Search the library">
@@ -1994,6 +1999,7 @@ function renderLearn() {
       <ul class="plain books" id="lib-results" hidden>${[...lib.books].sort(byTitle).map(b => bookItemHtml(b, read)).join("")}</ul>
       <p class="muted" id="lib-none" hidden>No books match.</p>
     </details></div>` + disclaimer();
+  view.querySelector("#open-edd").onclick = () => { learnState = { step: "edd" }; renderLearn(); window.scrollTo(0, 0); };
   const search = view.querySelector("#lib-search"), results = view.querySelector("#lib-results");
   search.addEventListener("input", () => {
     const q = search.value.trim().toLowerCase();
@@ -2009,6 +2015,188 @@ function renderLearn() {
     view.querySelectorAll("input[data-book]").forEach(other => { if (other.dataset.book === box.dataset.book) other.checked = box.checked; });
   });
 }
+// ---------- Bedside Tools: due date calculator (Tiney, Dec 10 2026) ----------
+// Advisory only (rules.js → dueDate). Inputs live in memory only; nothing is saved unless she taps "Log this".
+let learnState = { step: "home" };
+let eddInput = { naegele: true, nichols: true, cons: {} };
+const DD = () => R.dueDate;
+// Calendar month add that clamps to the month's last day (May 31 + 9 months → Feb 28/29).
+function addMonthsClamped(dateStr, n) {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  const t = new Date(Date.UTC(y, m - 1 + n, 1)), last = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate();
+  t.setUTCDate(Math.min(d, last)); return t.toISOString().slice(0, 10);
+}
+function daysBetween(a, b) { return Math.round((Date.parse(b + "T12:00:00Z") - Date.parse(a + "T12:00:00Z")) / 864e5); }
+function niceDate(s) { return new Date(s + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }); }
+function gaText(days) { return days < 0 ? "Not pregnant yet by this date" : `${Math.floor(days / 7)}w ${days % 7}d`; }
+function gaToday(edd) { return daysBetween(addDays(edd, -DD().gestationDays), today()); }
+function eddResults(inp) {
+  const D = DD(), out = [], notes = [];
+  const cycleAdj = inp.cons.cycle && inp.cycleLen ? Number(inp.cycleLen) - D.standardCycle : 0;
+  const adjText = cycleAdj ? ` Moved ${Math.abs(cycleAdj)} day${Math.abs(cycleAdj) === 1 ? "" : "s"} ${cycleAdj > 0 ? "later" : "earlier"} for a ${inp.cycleLen}-day cycle.` : "";
+  if (inp.lmp) {
+    if (inp.naegele) out.push({ id: "naegele", label: D.naegele.label, edd: addDays(addDays(addMonthsClamped(inp.lmp, D.naegele.months), D.naegele.days), cycleAdj), notes: [D.naegele.source + "." + adjText] });
+    if (inp.nichols && inp.firstBaby) {
+      const first = inp.firstBaby === "yes";
+      out.push({ id: "nichols", label: D.nichols.label, edd: addDays(addDays(addMonthsClamped(inp.lmp, D.nichols.months), first ? D.nichols.firstBabyDays : D.nichols.laterBabyDays), cycleAdj),
+        notes: [`${first ? "First baby" : "Not the first baby"}: ${first ? "− 14" : "− 18"} days.${adjText}`, D.nichols.source + "."] });
+    }
+  }
+  if (inp.cons.ovulation && inp.ovulation) out.push({ id: "ovulation", label: "Ovulation day", edd: addDays(inp.ovulation, D.conceptionToDue), notes: [`Ovulation + ${D.conceptionToDue} days.`] });
+  const lmpRes = out.find(r => r.id === "naegele") || out.find(r => r.id === "nichols");
+  const vsLmp = edd => { if (!lmpRes) return ""; const d = daysBetween(lmpRes.edd, edd); return d === 0 ? `Same as ${lmpRes.label}.` : `${Math.abs(d)} day${Math.abs(d) === 1 ? "" : "s"} ${d > 0 ? "later" : "earlier"} than ${lmpRes.label}.`; };
+  if (inp.usDate && inp.usWeeks !== undefined && inp.usWeeks !== "") {
+    const ga = Number(inp.usWeeks) * 7 + Number(inp.usDays || 0), edd = addDays(inp.usDate, D.gestationDays - ga);
+    const n = [`Scan on ${niceDate(inp.usDate)} at ${gaText(ga)}.`];
+    if (lmpRes) {
+      const diff = Math.abs(daysBetween(lmpRes.edd, edd)), t = D.ultrasoundRedating.find(x => ga <= x.untilDays);
+      n.push(vsLmp(edd), `For a scan ${t.range}, ACOG's guideline suggests changing the due date when the difference is more than ${t.days} days. ${diff > t.days ? "This difference is more than that." : "This difference is within that."} (${D.ultrasoundSource})`);
+    }
+    out.push({ id: "ultrasound", label: "Ultrasound", edd, notes: n });
+  }
+  if (inp.conception) out.push({ id: "conception", label: "Conception date", edd: addDays(inp.conception, D.conceptionToDue), notes: [`Conception + ${D.conceptionToDue} days.`, vsLmp(addDays(inp.conception, D.conceptionToDue)), D.conceptionNote].filter(Boolean) });
+  if (inp.fundal) {
+    const cm = Number(inp.fundal), on = inp.fundalDate || today(), edd = addDays(on, D.gestationDays - Math.round(cm * 7)), n = [`${cm} cm on ${niceDate(on)}.`, D.fundal.note];
+    if (lmpRes) {
+      const lmpWeeks = daysBetween(addDays(lmpRes.edd, -D.gestationDays), on) / 7;
+      if (lmpWeeks >= D.fundal.fromWeeks && lmpWeeks <= D.fundal.toWeeks && Math.abs(cm - lmpWeeks) > D.fundal.flagCm)
+        n.push(`Flag: ${cm} cm is more than ${D.fundal.flagCm} cm from ${Math.floor(lmpWeeks)} weeks by ${lmpRes.label}.`);
+    }
+    out.push({ id: "fundal", label: "Fundal height", edd, notes: n, flag: n.some(t => t.startsWith("Flag")) });
+  }
+  const rel = D.considerations.filter(c => c.kind === "reliability" && inp.cons[c.id]);
+  if (rel.length && inp.lmp) notes.push(`${rel.map(c => c.label).join("; ")}. ${D.reliabilityNote}`);
+  if (inp.cons.age40) notes.push(D.age40Note);
+  return { out, notes };
+}
+function renderDueDateTool() {
+  const D = DD(), inp = eddInput, cons = inp.cons;
+  const consRow = c => `<label><input type="checkbox" data-cons="${c.id}" ${cons[c.id] ? "checked" : ""}><span>${esc(c.label)}</span></label>
+    ${c.id === "cycle" && cons.cycle ? `<input type="number" data-in="cycleLen" inputmode="numeric" min="18" max="60" placeholder="Usual cycle length in days" value="${esc(inp.cycleLen || "")}" aria-label="Usual cycle length in days">` : ""}
+    ${c.id === "ovulation" && cons.ovulation ? `<input type="date" data-in="ovulation" max="${today()}" value="${esc(inp.ovulation || "")}" aria-label="Day of ovulation">` : ""}`;
+  view.innerHTML = `<button class="back" id="back">‹ Back</button><h1>${esc(D.title)}</h1><p class="muted">${esc(D.intro)}</p>
+    <div class="card stack" id="edd-form">
+      <h2>Last menstrual period</h2>
+      <label>First day of the client's last period<input type="date" data-in="lmp" max="${today()}" value="${esc(inp.lmp || "")}"></label>
+      <div class="chips">
+        <label><input type="checkbox" data-in="naegele" ${inp.naegele ? "checked" : ""}><span>${esc(D.naegele.label)}</span></label>
+        <label><input type="checkbox" data-in="nichols" ${inp.nichols ? "checked" : ""}><span>${esc(D.nichols.label)}</span></label>
+      </div>
+      ${inp.nichols ? `<fieldset><span class="q">Is this the client's first baby?</span><div class="chips row">${["yes", "no"].map(v => `<label><input type="radio" name="firstBaby" data-in="firstBaby" value="${v}" ${inp.firstBaby === v ? "checked" : ""}><span>${v === "yes" ? "Yes" : "No"}</span></label>`).join("")}</div></fieldset>` : ""}
+      <details class="domain" ${Object.values(cons).some(Boolean) ? "open" : ""}><summary>Considerations</summary><div class="chips">${D.considerations.map(consRow).join("")}</div></details>
+    </div>
+    <div class="card stack">
+      <h2>Outside assessment</h2>
+      <fieldset><span class="q">Ultrasound</span>
+        <label>Date of the scan<input type="date" data-in="usDate" max="${today()}" value="${esc(inp.usDate || "")}"></label>
+        <div class="row2"><label>Weeks at the scan<input type="number" data-in="usWeeks" inputmode="numeric" min="4" max="42" value="${esc(inp.usWeeks ?? "")}"></label>
+        <label>Days<input type="number" data-in="usDays" inputmode="numeric" min="0" max="6" value="${esc(inp.usDays ?? "")}"></label></div></fieldset>
+      <label>Known conception date<input type="date" data-in="conception" max="${today()}" value="${esc(inp.conception || "")}"></label>
+      <fieldset><span class="q">Fundal height</span>
+        <div class="row2"><label>Centimeters<input type="number" data-in="fundal" inputmode="decimal" min="10" max="45" step="0.5" value="${esc(inp.fundal || "")}"></label>
+        <label>Date measured<input type="date" data-in="fundalDate" max="${today()}" value="${esc(inp.fundalDate || today())}"></label></div></fieldset>
+    </div>
+    <div class="card" id="edd-results"></div>
+    <button class="ghost" id="edd-clear" type="button" style="width:100%">Clear</button>` + disclaimer();
+  const drawResults = () => {
+    const { out, notes } = eddResults(eddInput), box = document.getElementById("edd-results");
+    box.innerHTML = `<h2>Due dates</h2>${out.length ? out.map(r => `<div class="edd-row${r.flag ? " flag" : ""}"><p><strong>${esc(r.label)}</strong><br>
+      <span class="edd-date">${esc(niceDate(r.edd))}</span> <span class="muted">· today ${esc(gaText(gaToday(r.edd)))}</span></p>
+      ${r.notes.filter(Boolean).map(t => `<p class="muted edd-note">${esc(t)}</p>`).join("")}</div>`).join("") : `<p class="muted">Enter a date above to see due dates.</p>`}
+      ${notes.map(t => `<p class="note">${esc(t)}</p>`).join("")}
+      ${out.length && shows("dueTracker") ? `<button class="primary" id="edd-log" type="button">Log this</button>` : ""}`;
+    const log = document.getElementById("edd-log");
+    if (log) log.onclick = () => { nextLogState = { step: "dueAdd", picks: out.map(r => ({ id: r.id, label: r.label, edd: r.edd })) }; location.hash = "#log"; };
+  };
+  const form = view;
+  form.querySelectorAll("[data-in]").forEach(el => el.addEventListener(el.type === "checkbox" || el.type === "radio" ? "change" : "input", () => {
+    const k = el.dataset.in;
+    eddInput[k] = el.type === "checkbox" ? el.checked : el.value;
+    if (el.type === "checkbox" || el.type === "radio") { const y = window.scrollY; renderDueDateTool(); window.scrollTo(0, y); } else drawResults();
+  }));
+  form.querySelectorAll("[data-cons]").forEach(el => el.onchange = () => { eddInput.cons[el.dataset.cons] = el.checked; const y = window.scrollY; renderDueDateTool(); window.scrollTo(0, y); });
+  document.getElementById("back").onclick = () => { learnState = { step: "home" }; renderLearn(); };
+  document.getElementById("edd-clear").onclick = () => { eddInput = { naegele: true, nichols: true, cons: {} }; renderDueDateTool(); };
+  drawResults();
+}
+
+// ---------- Practicing → Log: due date tracker (Tiney, Dec 10 2026) ----------
+// settings.dueDates = [{ id, code, edd, method, g, p, addedOn, birthedAt? }]. Client codes only.
+function loadDue() {
+  const st = loadSettings(), list = st.dueDates || [], T = R.dueTracker;
+  const keep = list.filter(c => !c.birthedAt || (Date.now() - Date.parse(c.birthedAt)) / 864e5 < T.dropAfterDays);
+  if (keep.length !== list.length) { st.dueDates = keep; saveSettings(st); }   // drop off at 8 weeks
+  return keep;
+}
+function saveDue(list) { const st = loadSettings(); st.dueDates = list; saveSettings(st); }
+function sinceBirthText(birthedAt) {
+  const T = R.dueTracker, hrs = (Date.now() - Date.parse(birthedAt)) / 36e5;
+  if (hrs < T.hoursUntil) return `Hour ${Math.max(0, Math.floor(hrs))}`;
+  const days = Math.floor(hrs / 24);
+  return days < T.daysUntil ? `Day ${days}` : `Week ${Math.floor(days / 7)}`;
+}
+function dueCardHtml() {
+  const list = loadDue(), preg = list.filter(c => !c.birthedAt).sort((a, b) => a.edd.localeCompare(b.edd)), born = list.filter(c => c.birthedAt).sort((a, b) => b.birthedAt.localeCompare(a.birthedAt));
+  const gp = c => [c.g !== "" && c.g != null ? `G${c.g}` : "", c.p !== "" && c.p != null ? `P${c.p}` : ""].filter(Boolean).join(" ");
+  const pregRow = c => `<div class="log-item due-item" data-due="${esc(c.id)}"><div class="log-main"><strong>${esc(c.code)}</strong>${gp(c) ? ` <span class="muted">${esc(gp(c))}</span>` : ""}<br>
+      <span>${esc(gaText(gaToday(c.edd)))}</span> <span class="muted">· due ${esc(niceDate(c.edd))} (${esc(R.dueDate.methods[c.method] || c.method || "")})</span>
+      <div class="birthed-form stack" hidden><label>Date of birth<input type="date" data-bdate max="${today()}" value="${today()}"></label><label>Time of birth<input type="time" data-btime></label>
+        <p class="error" data-berr hidden>Add the date and time of birth.</p><button class="primary" data-bsave type="button">Save</button></div></div>
+      <div class="due-btns"><button class="ghost small" data-birthed type="button">Birthed</button><button class="link-btn delete-link" data-remove type="button">Remove</button></div></div>`;
+  const bornRow = (c, baby) => `<div class="log-item"><div class="log-main"><strong>${esc(c.code)}${baby ? esc(R.dueTracker.babySuffix) : ""}</strong> <span class="muted">· ${esc(sinceBirthText(c.birthedAt))}</span></div></div>`;
+  const tab = (id, name, items, row) => `<details class="domain" data-logcard="due-${id}" ${logCardsOpen.has("due-" + id) ? "open" : ""}><summary>${name}<span class="f-count">${items.length}</span></summary>
+    ${items.length ? items.map(row).join("") : `<p class="muted">No clients here.</p>`}</details>`;
+  return `<div class="card" id="due-card"><h2>My clients</h2><button class="primary" id="add-due" type="button">＋ Add a due date</button>
+    ${tab("preg", "Pregnant", preg, pregRow)}${tab("pp", "Postpartum", born, c => bornRow(c, false))}${tab("nb", "Newborn", born, c => bornRow(c, true))}
+    <p class="muted">Client codes only. Clients drop off when the baby is 8 weeks old. Work out a due date with the calculator in Learn → Bedside Tools.</p></div>`;
+}
+function wireDueCard() {
+  const card = document.getElementById("due-card"); if (!card) return;
+  const redraw = () => { const y = window.scrollY; renderLog(); window.scrollTo(0, y); };
+  card.querySelectorAll("details[data-logcard]").forEach(d => d.ontoggle = () => { if (d.open) logCardsOpen.add(d.dataset.logcard); else logCardsOpen.delete(d.dataset.logcard); });
+  document.getElementById("add-due").onclick = () => { logState = { step: "dueAdd" }; renderLog(); window.scrollTo(0, 0); };
+  card.querySelectorAll("[data-due]").forEach(row => {
+    const id = row.dataset.due, rec = loadDue().find(c => c.id === id);
+    row.querySelector("[data-birthed]").onclick = e => { e.target.hidden = true; row.querySelector(".birthed-form").hidden = false; };
+    row.querySelector("[data-remove]").onclick = () => { if (!confirm(`Remove ${rec.code} from your list?`)) return; saveDue(loadDue().filter(c => c.id !== id)); redraw(); };
+    row.querySelector("[data-bsave]").onclick = () => {
+      const d = row.querySelector("[data-bdate]").value, t = row.querySelector("[data-btime]").value;
+      if (!d || !t) { row.querySelector("[data-berr]").hidden = false; return; }
+      saveDue(loadDue().map(c => c.id === id ? { ...c, birthedAt: new Date(`${d}T${t}`).toISOString() } : c));
+      logCardsOpen.add("due-pp"); redraw();
+    };
+  });
+}
+function renderDueAdd(picks) {
+  const M = R.dueDate.methods;
+  view.innerHTML = `<button class="back" id="back">‹ Back</button><h1>Add a due date</h1>
+    <form id="due-form" class="card" novalidate><p class="error" id="form-error" hidden></p>
+      ${picks ? `<fieldset><span class="q">Which due date are you using?</span><div class="chips">${picks.map((p, i) => `<label><input type="radio" name="pick" value="${i}"><span>${esc(p.label)}: <strong>${esc(niceDate(p.edd))}</strong></span></label>`).join("")}</div></fieldset>`
+        : `<fieldset><label class="q" for="due-edd">Due date</label><input type="date" id="due-edd"></fieldset>
+           <fieldset><span class="q">How was it worked out?</span><div class="chips">${Object.entries(M).map(([k, v]) => `<label><input type="radio" name="method" value="${k}"><span>${esc(v)}</span></label>`).join("")}</div></fieldset>`}
+      <fieldset><label class="q" for="due-code">Client code</label><input type="text" id="due-code" name="clientCode" autocomplete="off"></fieldset>
+      <div class="row2"><fieldset><label class="q" for="due-g">G</label><input type="number" id="due-g" inputmode="numeric" min="1" max="30"></fieldset>
+        <fieldset><label class="q" for="due-p">P</label><input type="number" id="due-p" inputmode="numeric" min="0" max="30"></fieldset></div>
+      <button class="primary" type="submit">Save</button></form>` + disclaimer();
+  const back = () => { logState = { step: "list" }; renderLog(); };
+  document.getElementById("back").onclick = back;
+  const form = document.getElementById("due-form");
+  form.addEventListener("focusin", e => { if (e.target.name === "clientCode") clientCodeTip(e.target); });
+  form.onsubmit = e => {
+    e.preventDefault();
+    const err = msg => { const el = document.getElementById("form-error"); el.textContent = msg; el.hidden = false; window.scrollTo(0, 0); };
+    let edd, method;
+    if (picks) { const i = (form.querySelector('input[name="pick"]:checked') || {}).value; if (i === undefined) return err("Choose the due date you're using."); edd = picks[i].edd; method = picks[i].id; }
+    else { edd = document.getElementById("due-edd").value; method = (form.querySelector('input[name="method"]:checked') || {}).value; if (!edd) return err("Add the due date."); if (!method) return err("Choose how the due date was worked out."); }
+    const code = document.getElementById("due-code").value.trim();
+    if (!code) return err("Add the client code.");
+    const list = loadDue();
+    if (list.some(c => c.code.toLowerCase() === code.toLowerCase())) return err("That client code is already on your list.");
+    list.push({ id: crypto.randomUUID(), code, edd, method, g: document.getElementById("due-g").value, p: document.getElementById("due-p").value, addedOn: today() });
+    saveDue(list); logCardsOpen.add("due-preg"); back();
+  };
+}
+
 function renderMe() {
   if (meState.step === "preceptor") return renderPreceptorPage(meState.preceptorId);
   if (meState.step === "preceptorForm") return renderPreceptorForm(meState.editing);

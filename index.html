@@ -67,6 +67,11 @@
   .path-result p { margin: 0 0 8px; }
   .path-result h3 { margin: 0 0 8px; font-size: 1rem; }
   .plain-steps { margin: 0; padding-left: 1.3em; } .plain-steps li { margin-bottom: 6px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .row2 > * { margin: 0; }
+  .edd-row { border-top: 1px solid var(--line); padding: 10px 0; } .edd-row p { margin: 0 0 4px; } .edd-row.flag { border-left: 3px solid var(--check, #c98a00); padding-left: 10px; }
+  .edd-date { font-size: 1.15rem; font-weight: 700; } .edd-note { font-size: .85rem; }
+  #edd-results .note { background: var(--accent-soft); border-radius: 10px; padding: 10px; font-size: .9rem; }
+  .due-btns { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
   .path-option { padding: 8px 0; border-top: 1px solid var(--line); }
   .path-option:first-of-type { border-top: 0; }
   #path-state { margin-bottom: 4px; }
@@ -206,10 +211,10 @@
 </nav>
 
 <!-- VERSION: stamp-version.sh changes this on every save, so phones fetch the new files instead of old saved copies -->
-<script>window.APP_VERSION = "20261209165450";</script>
-<script src="rules.js?v=20261209165450"></script>
-<script src="engine.js?v=20261209165450"></script>
-<script src="app.js?v=20261209165450"></script>
+<script>window.APP_VERSION = "20261210021135";</script>
+<script src="rules.js?v=20261210021135"></script>
+<script src="engine.js?v=20261210021135"></script>
+<script src="app.js?v=20261210021135"></script>
 <script>
   // If this page is an old saved copy, load the newest version.
   // Checks when the page opens and each time she comes back to the app (switching back from another app or tab).

@@ -911,6 +911,56 @@ const PEP_RULES = {
       note: "Your learning style is one piece of the decision, along with where you want to practice and what's legal in your state."
     }
   },
+  // ---------- Bedside Tools → Due date calculator (Tiney, Dec 10 2026) ----------
+  // ADVISORY ONLY: shows every method's due date side by side with the evidence and takes no stance. The midwife
+  // decides the due date and records it in her own charting. Nothing typed here is saved unless she taps "Log this".
+  dueDate: {
+    title: "Due date calculator",
+    intro: "Shows the due date by each method side by side, with the evidence. Advisory only: you choose the due date and record it in your charting.",
+    gestationDays: 280,          // LMP to due date
+    conceptionToDue: 266,        // conception or ovulation to due date
+    // Naegele: LMP + 1 year − 3 months + 7 days. Assumes a 28-day cycle.
+    naegele: { months: 9, days: 7, label: "Naegele's rule", source: "LMP + 1 year − 3 months + 7 days" },
+    // Wood's rule (Nichols' rule): Carol Wood Nichols, "Postdate Pregnancy, Part II", Journal of Nurse-Midwifery, 1985.
+    // First baby: LMP + 1 year − 2 months − 14 days; later babies: − 18 days. Confirmed by Tiney, Dec 10 2026.
+    nichols: { months: 10, firstBabyDays: -14, laterBabyDays: -18, label: "Wood's rule (Nichols' rule)",
+      source: "Nichols CW, Postdate Pregnancy Part II, Journal of Nurse-Midwifery, 1985. First baby: LMP + 1 year − 2 months − 14 days; later babies: − 18 days" },
+    // Both LMP rules move later or earlier by the days her usual cycle is longer or shorter than 28.
+    standardCycle: 28,
+    // Considerations (Tiney, Dec 10 2026). "date" ones change a date; "reliability" ones make the LMP less reliable;
+    // "length" ones show a recommendation about the length of pregnancy without changing any date.
+    considerations: [
+      { id: "cycle", kind: "date", label: "The client's usual cycle is longer or shorter than 28 days" },
+      { id: "ovulation", kind: "date", label: "The client knows the day of ovulation (charting, ovulation tests or temperature)" },
+      { id: "irregular", kind: "reliability", label: "Irregular cycles" },
+      { id: "unsure", kind: "reliability", label: "Not sure of the date of her last period" },
+      { id: "birthControl", kind: "reliability", label: "Hormonal birth control in the 3 months before pregnancy" },
+      { id: "noPeriod", kind: "reliability", label: "Breastfeeding, or no period since a recent birth or miscarriage" },
+      { id: "bleeding", kind: "reliability", label: "Bleeding in early pregnancy that may have been mistaken for a period" },
+      { id: "age40", kind: "length", label: "The client is 40 or older" }
+    ],
+    reliabilityNote: "The LMP may be less reliable here. An outside assessment, such as an ultrasound, can help.",
+    age40Note: "ACOG and SMFM suggest birth between 39w0d and 39w6d for people 40 or older (Obstetric Care Consensus #11, 2022).",
+    // ACOG Committee Opinion 700 (2017, with AIUM and SMFM): the LMP–ultrasound difference that supports changing the due
+    // date grows with how far along she was at the scan. Shown as information only (Tiney, Dec 10 2026).
+    // Numbers taken from secondary sources quoting CO 700 (ACOG's site was blocked): confirm against ACOG's text.
+    ultrasoundRedating: [
+      { untilDays: 62,  days: 5,  range: "before 9 weeks" },
+      { untilDays: 111, days: 7,  range: "9w0d to 15w6d" },
+      { untilDays: 153, days: 10, range: "16w0d to 21w6d" },
+      { untilDays: 195, days: 14, range: "22w0d to 27w6d" },
+      { untilDays: 9999, days: 21, range: "28 weeks or later" }
+    ],
+    ultrasoundSource: "ACOG Committee Opinion 700, Methods for Estimating the Due Date (2017)",
+    conceptionNote: "No guideline sets how far apart a conception date and an LMP date must be. A date confirmed by ovulation tracking is usually exact to 1 to 3 days; a remembered date of intercourse is less exact, since conception can happen up to 5 days later.",
+    // Fundal height: centimeters roughly equal weeks between 20 and 36 weeks. A rough estimate only; ACOG doesn't use it
+    // to set due dates. Flag (information only) when it differs from the LMP weeks by more than 2 cm (Tiney, Dec 10 2026).
+    fundal: { fromWeeks: 20, toWeeks: 36, flagCm: 2, note: "A rough estimate only: between 20 and 36 weeks, centimeters roughly equal weeks. ACOG does not use fundal height to set a due date." },
+    methods: { naegele: "Naegele's rule", nichols: "Wood's rule (Nichols')", ovulation: "Ovulation day", ultrasound: "Ultrasound", conception: "Conception date", fundal: "Fundal height", other: "Other or already set" }
+  },
+  // Practicing → Log: due date tracker (Tiney, Dec 10 2026). Pregnant list (weeks from the due date she chose), then
+  // after "Birthed" the Postpartum and Newborn lists (hours to 48 hours, days to day 6, then weeks); both drop off at 8 weeks.
+  dueTracker: { dropAfterDays: 56, hoursUntil: 48, daysUntil: 7, babySuffix: "-baby" },
   // ---------- Exploring: "School comparisons" worksheet on Log (Tiney, Dec 9 2026) ----------
   // The app never lists schools (they change, and MWC doesn't want to be associated with them): she types her own.
   schoolComparison: {
