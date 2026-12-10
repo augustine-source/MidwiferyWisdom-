@@ -1951,6 +1951,7 @@ function wireReadingProgress() {
 }
 
 // ---------- LEARN ----------
+let bedsideOpen = false;   // Bedside Tools starts closed; stays open while she uses the app (Tiney, Dec 10 2026)
 function renderLearn() {
   if (learnState.step === "edd") return renderDueDateTool();
   const lib = R.readingLists.mwcLibrary, read = booksRead();
@@ -1958,7 +1959,7 @@ function renderLearn() {
   const topics = [...new Set(lib.books.map(b => b.topic))].sort((a, b) => a.localeCompare(b));
   view.innerHTML = `<h1>Learn</h1>
     <div class="card"><h2>Study tied to what you log</h2><p class="muted">Coming soon.</p></div>
-    <div class="card stack"><h2>Bedside Tools</h2><button class="ghost" id="open-edd" type="button">${esc(R.dueDate.title)} ›</button><p class="muted">More tools coming soon.</p></div>
+    <div class="card"><details class="card-fold" id="bedside" ${bedsideOpen ? "open" : ""}><summary><h2>Bedside Tools</h2></summary><div class="stack"><button class="ghost" id="open-edd" type="button">${esc(R.dueDate.title)} ›</button><p class="muted">More tools coming soon.</p></div></details></div>
     <div class="card" id="lib-card"><details class="library"><summary>${esc(lib.title)}</summary>
       <p class="muted">${lib.books.length} books in ${topics.length} topics. ${MARKS_LEGEND}</p>
       <input type="search" id="lib-search" placeholder="Search by title or author" aria-label="Search the library">
@@ -1970,6 +1971,7 @@ function renderLearn() {
       <ul class="plain books" id="lib-results" hidden>${[...lib.books].sort(byTitle).map(b => bookItemHtml(b, read)).join("")}</ul>
       <p class="muted" id="lib-none" hidden>No books match.</p>
     </details></div>` + disclaimer();
+  view.querySelector("#bedside").ontoggle = e => { bedsideOpen = e.target.open; };
   view.querySelector("#open-edd").onclick = () => { learnState = { step: "edd" }; renderLearn(); window.scrollTo(0, 0); };
   const search = view.querySelector("#lib-search"), results = view.querySelector("#lib-results");
   search.addEventListener("input", () => {
