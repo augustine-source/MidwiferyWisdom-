@@ -1995,6 +1995,7 @@ function renderLearn() {
   if (["apgar", "latch", "bishop"].includes(learnState.step)) return renderScoreTool(learnState.step);
   if (learnState.step === "epds") return renderEpdsTool();
   if (learnState.step === "weight") return renderWeightTool();
+  if (learnState.step === "cchd") return renderCchdTool();
   const lib = R.readingLists.mwcLibrary, read = booksRead();
   const byTitle = (a, b) => a.title.localeCompare(b.title);
   const topics = [...new Set(lib.books.map(b => b.topic))].sort((a, b) => a.localeCompare(b));
@@ -2002,7 +2003,7 @@ function renderLearn() {
     ${shows("studyCard") ? `<div class="card"><h2>Study tied to what you log</h2><p class="muted">Coming soon.</p></div>` : ""}
     ${shows("referenceCard") ? `<div class="card"><h2>Reference Materials</h2><p class="muted">Coming soon.</p></div>` : ""}
     ${shows("founding") ? businessCoursesHtml() : ""}
-    <div class="card"><details class="card-fold" id="bedside" ${bedsideOpen ? "open" : ""}><summary><h2>Bedside Tools</h2></summary><div class="stack"><button class="ghost" id="open-edd" type="button">${esc(R.dueDate.title)} ›</button><button class="ghost" id="open-apgar" type="button">${esc(R.apgar.title)} ›</button><button class="ghost" id="open-epds" type="button">${esc(R.epds.title)} ›</button><button class="ghost" id="open-latch" type="button">${esc(R.latch.title)} ›</button><button class="ghost" id="open-bishop" type="button">${esc(R.bishop.title)} ›</button><button class="ghost" id="open-weight" type="button">${esc(R.weightLoss.title)} ›</button><p class="muted">More tools coming soon.</p></div></details></div>
+    <div class="card"><details class="card-fold" id="bedside" ${bedsideOpen ? "open" : ""}><summary><h2>Bedside Tools</h2></summary><div class="stack"><button class="ghost" id="open-edd" type="button">${esc(R.dueDate.title)} ›</button><button class="ghost" id="open-apgar" type="button">${esc(R.apgar.title)} ›</button><button class="ghost" id="open-epds" type="button">${esc(R.epds.title)} ›</button><button class="ghost" id="open-latch" type="button">${esc(R.latch.title)} ›</button><button class="ghost" id="open-bishop" type="button">${esc(R.bishop.title)} ›</button><button class="ghost" id="open-weight" type="button">${esc(R.weightLoss.title)} ›</button><button class="ghost" id="open-cchd" type="button">${esc(R.cchd.title)} ›</button><p class="muted">More tools coming soon.</p></div></details></div>
     <div class="card" id="lib-card"><details class="library"><summary>${esc(lib.title)}</summary>
       <p class="muted">${lib.books.length} books in ${topics.length} topics. ${MARKS_LEGEND}</p>
       <input type="search" id="lib-search" placeholder="Search by title or author" aria-label="Search the library">
@@ -2017,6 +2018,7 @@ function renderLearn() {
   view.querySelector("#bedside").ontoggle = e => { bedsideOpen = e.target.open; };
   view.querySelector("#open-edd").onclick = () => { learnState = { step: "edd" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-apgar").onclick = () => { learnState = { step: "apgar" }; renderLearn(); window.scrollTo(0, 0); };
+  view.querySelector("#open-cchd").onclick = () => { learnState = { step: "cchd" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-weight").onclick = () => { learnState = { step: "weight" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-bishop").onclick = () => { learnState = { step: "bishop" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-latch").onclick = () => { learnState = { step: "latch" }; renderLearn(); window.scrollTo(0, 0); };
@@ -2235,6 +2237,56 @@ function renderWeightTool() {
   });
   document.getElementById("back").onclick = () => { learnState = { step: "home" }; renderLearn(); };
   document.getElementById("w-clear").onclick = () => { weightInput = { unit: inp.unit }; renderWeightTool(); };
+  draw();
+}
+
+// ---------- Bedside Tools: CCHD screening (Tiney, Dec 10 2026; AAP 2025 algorithm) ----------
+let cchdInput = {};   // memory only
+function cchdResult(rh, ft, repeat) {
+  const C = R.cchd, diff = Math.abs(rh - ft);
+  if (rh >= C.passAtOrAbove && ft >= C.passAtOrAbove && diff <= C.maxDifference) return "pass";
+  if (repeat || rh <= C.failAtOrBelow || ft <= C.failAtOrBelow) return "fail";
+  return "repeat";
+}
+function renderCchdTool() {
+  const C = R.cchd, inp = cchdInput;
+  const pair = (n, label) => `<div class="card stack" id="cchd-${n}"><h2>${esc(label)}</h2><div class="row2">
+      <label>Right hand %<input type="number" inputmode="numeric" min="50" max="100" data-c="rh${n}" value="${esc(inp["rh" + n] ?? "")}"></label>
+      <label>Foot %<input type="number" inputmode="numeric" min="50" max="100" data-c="ft${n}" value="${esc(inp["ft" + n] ?? "")}"></label></div>
+      <div id="cchd-res${n}"></div></div>`;
+  view.innerHTML = `<button class="back" id="back">‹ Back</button><h1>${esc(C.title)}</h1><p class="muted">${esc(C.intro)}</p>
+    <div class="card stack"><h2>1. Baby's age</h2>
+      <div class="row2"><label>Date of birth<input type="date" data-c="bDate" max="${today()}" value="${esc(inp.bDate || "")}"></label>
+      <label>Time of birth<input type="time" data-c="bTime" value="${esc(inp.bTime || "")}"></label></div>
+      <p id="cchd-age" class="muted"></p></div>
+    <div class="card stack"><h2>2. Place the sensor</h2><ul class="cchd-steps">${C.placement.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>
+    ${pair(1, "3. Readings")}
+    <div id="cchd-repeat"></div>
+    <p><a href="${esc(C.linkUrl)}" target="_blank" rel="noopener" class="small-link">${esc(C.linkLabel)}</a></p>
+    <button class="ghost" id="cchd-clear" type="button">Clear</button>`;
+  const num = k => (inp[k] ?? "") === "" ? null : +inp[k];
+  const resHtml = r => `<p class="cchd-result cchd-${r}"><strong>${esc(C.results[r].title)}</strong> ${esc(C.results[r].text)}</p>`;
+  const draw = () => {
+    const ageBox = document.getElementById("cchd-age");
+    if (inp.bDate && inp.bTime) {
+      const born = new Date(`${inp.bDate}T${inp.bTime}`), hrs = (Date.now() - born) / 36e5;
+      const ready = new Date(born.getTime() + C.minHours * 36e5);
+      ageBox.innerHTML = hrs >= C.minHours ? `The baby is <strong>${Math.floor(hrs)} hours</strong> old. Ready to screen.`
+        : hrs < 0 ? "That time is in the future." : `The baby is <strong>${Math.floor(hrs)} hours</strong> old. Screen at 24 hours or later: from ${esc(ready.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }))}.`;
+    } else ageBox.textContent = "Enter the date and time of birth to work out the baby's age.";
+    const rh1 = num("rh1"), ft1 = num("ft1"), res1 = document.getElementById("cchd-res1"), rep = document.getElementById("cchd-repeat");
+    const r1 = rh1 !== null && ft1 !== null ? cchdResult(rh1, ft1, false) : null;
+    res1.innerHTML = r1 ? resHtml(r1) : "";
+    if (r1 === "repeat") {
+      if (!document.getElementById("cchd-2")) { rep.innerHTML = pair(2, "4. Repeat readings (1 hour later)"); wire(rep); }
+      const rh2 = num("rh2"), ft2 = num("ft2");
+      document.getElementById("cchd-res2").innerHTML = rh2 !== null && ft2 !== null ? resHtml(cchdResult(rh2, ft2, true)) : "";
+    } else rep.innerHTML = "";
+  };
+  const wire = root => root.querySelectorAll("[data-c]").forEach(i => i.oninput = i.onchange = () => { inp[i.dataset.c] = i.value; draw(); });
+  wire(view);
+  document.getElementById("back").onclick = () => { learnState = { step: "home" }; renderLearn(); };
+  document.getElementById("cchd-clear").onclick = () => { cchdInput = {}; renderCchdTool(); };
   draw();
 }
 

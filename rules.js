@@ -984,6 +984,30 @@ const PEP_RULES = {
     ]
   },
 
+  // CCHD pulse oximetry screening (Tiney, Dec 10 2026), following the AAP 2025 clinical report (Pediatrics 155(1):e2024069667),
+  // as summarized on state algorithm cards (e.g. Texas DSHS). Nothing saved.
+  cchd: {
+    title: "CCHD screening",
+    intro: "Pulse oximetry screening for critical congenital heart disease. Nothing is saved.",
+    minHours: 24,
+    placement: [
+      "Right hand (palm or wrist): pre-ductal.",
+      "Either foot (sole): post-ductal.",
+      "The baby should be calm, warm and on room air.",
+      "Wait for a steady waveform and a stable number, then enter the reading that shows most often."
+    ],
+    failAtOrBelow: 89,      // first screen: 89% or less in either is a fail, no repeat
+    passAtOrAbove: 95,      // both 95% or more
+    maxDifference: 3,       // and 3% or less apart
+    results: {
+      pass: { title: "Pass.", text: "Screening is complete." },
+      repeat: { title: "Repeat in 1 hour.", text: "Enter the repeat readings below." },
+      fail: { title: "Fail.", text: "Refer for immediate clinical assessment." }
+    },
+    linkLabel: "AAP newborn CCHD screening (2025 algorithm) ›",
+    linkUrl: "https://www.aap.org/en/patient-care/congenital-heart-defects/newborn-screening-for-critical-congenital-heart-defect-cchd/"
+  },
+
   // Edinburgh Postnatal Depression Scale (Tiney, Dec 10 2026): the client answers on the midwife's phone at a home visit.
   // Items and scoring as published: Cox, Holden & Sagovsky (1987); free to reproduce with the source cited.
   // Each answer lists its score; answers stay in the printed order (items 3 and 5-10 score from 3 down to 0).
