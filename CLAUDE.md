@@ -318,7 +318,7 @@ Every new feature must plug into one of these five. Do not add new top-level nav
 - **The app stays free at all stages, for every life cycle and every feature.** No subscriptions, no in-app purchases, nothing locked.
 - This replaces the earlier monetization proposal (Student Pro subscription, one-time purchases such as practice exams and an application packet builder, and the Skool Standard question).
 
-### Bedside Tools (reference only)
+### Bedside Tools (reference only) — shown in the app as "Digital Tools" (renamed by Tiney, Dec 10 2026)
 - Lives inside Learn. Free. Acquisition hook.
 - **No patient identifiers of any kind, not even client codes. Nothing is saved.** Calculate on screen, optionally copy chart-ready text, then clear. Works offline.
 - Guide first ("how to assess this"), score second, chart-ready text third. Community-birth framing (what the result means at home or in a birth center, when it points to consult or transfer).
