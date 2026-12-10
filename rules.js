@@ -638,7 +638,7 @@ const PEP_RULES = {
       // to one life cycle (Tiney, Dec 9 2026).
       sections: [
         { id: "beginning", name: "Beginning Midwifery", lifeCycle: "exploring" },
-        { id: "learning", name: "Learning Midwifery", lifeCycle: "apprenticing" },
+        { id: "learning", name: "Learning Midwifery", lifeCycle: ["apprenticing", "credentialing"] },   // Credentialing added by Tiney, Dec 10 2026
         { id: "mastering", name: "Mastering Midwifery", lifeCycle: "practicing" },
         { id: "precepting", name: "Teaching Midwifery", lifeCycle: "precepting" },   // Tiney, Dec 9 2026
         { id: "leading", name: "Leading Midwifery", lifeCycle: "founding" }   // Tiney, Dec 9 2026: no list for Credentialing; "Practicing" renamed Leading (the business stage)

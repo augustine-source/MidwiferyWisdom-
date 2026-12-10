@@ -236,7 +236,7 @@ const SHOWS = {
   applying: ["credentialing"],                                // Log: the Applying and Testing checklists (Tiney, Dec 9 2026)                              // Log: Primary-only logging when Apprenticing is off (Tiney, Dec 9 2026)                                // "Documents, deadlines and settings" note on Me (Tiney, Dec 9 2026)
   dueTracker: ["practicing"],
   practice: ["practicing"],                                   // Me: practice size, preceptor eligibility, credentials; Progress: My practice (Dec 10 2026)                                 // Log: due date tracker (Tiney, Dec 10 2026)
-  reading: ["exploring", "apprenticing", "practicing", "precepting", "founding"]   // reading log (Log) and reading lists (Progress)
+  reading: ["exploring", "apprenticing", "credentialing", "practicing", "precepting", "founding"]   // reading log (Log) and reading lists (Progress)
 };
 function lifeCycles() { return loadSettings().lifeCycles || []; }
 function shows(part) { const on = lifeCycles(); return SHOWS[part].some(c => on.includes(c)); }
@@ -1789,7 +1789,7 @@ const logCardsOpen = new Set();   // Log's drop-downs start closed (Tiney, Dec 9
 // Log: a search box over the library where she marks books Read, or adds a book that isn't there (settings.myBooks).
 // Progress: each section's list for her life cycles, with a bar and ✓ (see only). Learn: the library to browse.
 function myBooks() { return loadSettings().myBooks || []; }
-function readingSections() { const on = lifeCycles(); return R.readingLists.mwcLibrary.sections.filter(sec => on.includes(sec.lifeCycle)); }
+function readingSections() { const on = lifeCycles(); return R.readingLists.mwcLibrary.sections.filter(sec => [].concat(sec.lifeCycle).some(c => on.includes(c))); }
 function allBooks() { return [...R.readingLists.mwcLibrary.books, ...myBooks().map(b => ({ ...b, mine: true }))]; }
 function readCount() { const read = booksRead(); return new Set(allBooks().map(b => bookKey(b.title)).filter(k => read[k])).size; }
 function readingCardHtml() {
