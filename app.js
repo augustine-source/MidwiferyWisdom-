@@ -463,6 +463,10 @@ function renderSimpleHome() {
   html += shows("dueTracker")
     ? `<div class="card stack"><h2>Welcome</h2><p>Keep your clients' due dates, your practice size and your credentials in one place.</p>
       <button class="primary" id="home-add-due" type="button">＋ Add a due date</button></div>`   // Practicing (Tiney, Dec 10 2026)
+    : shows("myPath")   // Exploring (wording by Tiney, Dec 10 2026)
+    ? `<div class="card stack"><h2>Welcome</h2><p>You're exploring midwifery: learning what it is, where it's practiced, and which path to becoming a midwife fits your life. Take your time; there's no wrong order.</p>
+      <p>Start in Log with <strong>My midwifery pathway</strong>. Answer a few questions about what you envision, and get recommendations. Plus compare schools side by side, track the books you've read and the birth work trainings you've attended. When you've chosen a pathway, Progress shows your next steps.</p>
+      <a class="btn primary" href="#log">Go to Log</a></div>`
     : `<div class="card stack"><h2>Welcome</h2><p class="muted">You're ${esc(names.join(", "))}.</p>
     <p>Browse the Midwifery Wisdom Library in Learn.</p><a class="btn primary" href="#learn">Go to Learn</a></div>`;
   view.innerHTML = html + disclaimer();
