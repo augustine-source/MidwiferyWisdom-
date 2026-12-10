@@ -66,6 +66,13 @@
   .cchd-repeat { background: #fff6e0; border: 1.5px solid #c98a00; }
   .cchd-fail { background: #fdecea; border: 1.5px solid #c0392b; }
   .small-link { font-size: .9rem; }
+  .ctx-sum { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ctx-box { display: flex; flex-direction: column; gap: 2px; text-align: center; background: var(--accent-soft); border-radius: 10px; padding: 10px; }
+  .ctx-box strong { font-size: 1.5rem; }
+  .ctx-btn { width: 100%; min-height: 96px; font-size: 1.3rem; margin: 14px 0 6px; }
+  .ctx-btn.ctx-on { background: #c0392b; }
+  .ctx-table { width: 100%; border-collapse: collapse; }
+  .ctx-table th, .ctx-table td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); }
   .score-band { grid-column: 1 / -1; margin: 10px 0 0; text-align: left; }
   .chips label.adj-count { align-items: center; justify-content: space-between; }
   .adj-count span { flex: 1; }
@@ -269,10 +276,10 @@
 </nav>
 
 <!-- VERSION: stamp-version.sh changes this on every save, so phones fetch the new files instead of old saved copies -->
-<script>window.APP_VERSION = "20261210095919";</script>
-<script src="rules.js?v=20261210095919"></script>
-<script src="engine.js?v=20261210095919"></script>
-<script src="app.js?v=20261210095919"></script>
+<script>window.APP_VERSION = "20261210100828";</script>
+<script src="rules.js?v=20261210100828"></script>
+<script src="engine.js?v=20261210100828"></script>
+<script src="app.js?v=20261210100828"></script>
 <script>
   // If this page is an old saved copy, load the newest version.
   // Checks when the page opens and each time she comes back to the app (switching back from another app or tab).

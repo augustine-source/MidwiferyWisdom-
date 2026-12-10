@@ -1051,6 +1051,15 @@ const PEP_RULES = {
     source: "Stafford I, et al. Visually estimated and calculated blood loss in vaginal and cesarean delivery. Am J Obstet Gynecol 2008;199:519.e1-7."
   },
 
+  // Contraction timer (Tiney, Dec 10 2026): for the midwife at a birth. Times only, kept on the phone until Clear
+  // (an exception to "nothing saved", so a locked phone or reload doesn't lose them). Averages over the last 5 and the last hour.
+  contractions: {
+    title: "Contraction timer",
+    intro: "Tap Start when a contraction begins and Stop when it ends. Frequency is start to start. Times stay on this phone until you tap Clear.",
+    lastN: 5,
+    lastMinutes: 60
+  },
+
   // Edinburgh Postnatal Depression Scale (Tiney, Dec 10 2026): the client answers on the midwife's phone at a home visit.
   // Items and scoring as published: Cox, Holden & Sagovsky (1987); free to reproduce with the source cited.
   // Each answer lists its score; answers stay in the printed order (items 3 and 5-10 score from 3 down to 0).

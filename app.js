@@ -1998,6 +1998,7 @@ function renderLearn() {
   if (learnState.step === "cchd") return renderCchdTool();
   if (learnState.step === "pe") return renderPreeclampsiaTool();
   if (learnState.step === "ebl") return renderBloodLossTool();
+  if (learnState.step === "ctx") return renderContractionTimer();
   const lib = R.readingLists.mwcLibrary, read = booksRead();
   const byTitle = (a, b) => a.title.localeCompare(b.title);
   const topics = [...new Set(lib.books.map(b => b.topic))].sort((a, b) => a.localeCompare(b));
@@ -2005,7 +2006,7 @@ function renderLearn() {
     ${shows("studyCard") ? `<div class="card"><h2>Study tied to what you log</h2><p class="muted">Coming soon.</p></div>` : ""}
     ${shows("referenceCard") ? `<div class="card"><h2>Reference Materials</h2><p class="muted">Coming soon.</p></div>` : ""}
     ${shows("founding") ? businessCoursesHtml() : ""}
-    <div class="card"><details class="card-fold" id="bedside" ${bedsideOpen ? "open" : ""}><summary><h2>Digital Tools</h2></summary><div class="stack"><button class="ghost" id="open-edd" type="button">${esc(R.dueDate.title)} ›</button><button class="ghost" id="open-apgar" type="button">${esc(R.apgar.title)} ›</button><button class="ghost" id="open-epds" type="button">${esc(R.epds.title)} ›</button><button class="ghost" id="open-latch" type="button">${esc(R.latch.title)} ›</button><button class="ghost" id="open-bishop" type="button">${esc(R.bishop.title)} ›</button><button class="ghost" id="open-weight" type="button">${esc(R.weightLoss.title)} ›</button><button class="ghost" id="open-cchd" type="button">${esc(R.cchd.title)} ›</button><button class="ghost" id="open-pe" type="button">${esc(R.preeclampsia.title)} ›</button><button class="ghost" id="open-ebl" type="button">${esc(R.bloodLoss.title)} ›</button><p class="muted">More tools coming soon.</p></div></details></div>
+    <div class="card"><details class="card-fold" id="bedside" ${bedsideOpen ? "open" : ""}><summary><h2>Digital Tools</h2></summary><div class="stack"><button class="ghost" id="open-edd" type="button">${esc(R.dueDate.title)} ›</button><button class="ghost" id="open-apgar" type="button">${esc(R.apgar.title)} ›</button><button class="ghost" id="open-epds" type="button">${esc(R.epds.title)} ›</button><button class="ghost" id="open-latch" type="button">${esc(R.latch.title)} ›</button><button class="ghost" id="open-bishop" type="button">${esc(R.bishop.title)} ›</button><button class="ghost" id="open-weight" type="button">${esc(R.weightLoss.title)} ›</button><button class="ghost" id="open-cchd" type="button">${esc(R.cchd.title)} ›</button><button class="ghost" id="open-pe" type="button">${esc(R.preeclampsia.title)} ›</button><button class="ghost" id="open-ebl" type="button">${esc(R.bloodLoss.title)} ›</button><button class="ghost" id="open-ctx" type="button">${esc(R.contractions.title)} ›</button><p class="muted">More tools coming soon.</p></div></details></div>
     <div class="card" id="lib-card"><details class="library"><summary>${esc(lib.title)}</summary>
       <p class="muted">${lib.books.length} books in ${topics.length} topics. ${MARKS_LEGEND}</p>
       <input type="search" id="lib-search" placeholder="Search by title or author" aria-label="Search the library">
@@ -2020,6 +2021,7 @@ function renderLearn() {
   view.querySelector("#bedside").ontoggle = e => { bedsideOpen = e.target.open; };
   view.querySelector("#open-edd").onclick = () => { learnState = { step: "edd" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-apgar").onclick = () => { learnState = { step: "apgar" }; renderLearn(); window.scrollTo(0, 0); };
+  view.querySelector("#open-ctx").onclick = () => { learnState = { step: "ctx" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-ebl").onclick = () => { learnState = { step: "ebl" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-pe").onclick = () => { learnState = { step: "pe" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-cchd").onclick = () => { learnState = { step: "cchd" }; renderLearn(); window.scrollTo(0, 0); };
@@ -2387,6 +2389,64 @@ function renderBloodLossTool() {
   document.getElementById("back").onclick = () => { learnState = { step: "home" }; renderLearn(); };
   document.getElementById("b-clear").onclick = () => { eblInput = { unit: inp.unit }; renderBloodLossTool(); };
   draw();
+}
+
+// ---------- Digital Tools: contraction timer (Tiney, Dec 10 2026) ----------
+// Stored under its own key, times only: [{ s: startMs, e: endMs|null }]. Kept until Clear.
+const CTX_KEY = "mwa:v1:contractions";
+const loadCtx = () => { try { return JSON.parse(localStorage.getItem(CTX_KEY)) || []; } catch { return []; } };
+const saveCtx = list => list.length ? localStorage.setItem(CTX_KEY, JSON.stringify(list)) : localStorage.removeItem(CTX_KEY);
+const mss = ms => { const t = Math.round(ms / 1000); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; };
+let ctxTick = null;
+function ctxSummary(list) {
+  const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+  const stats = set => {
+    const durs = set.filter(c => c.e).map(c => c.e - c.s);
+    const gaps = set.slice(1).map((c, i) => c.s - set[i].s);
+    return { n: set.length, dur: avg(durs), freq: avg(gaps) };
+  };
+  const done = list.filter(c => c.e);
+  return { last: stats(done.slice(-R.contractions.lastN)), hour: stats(done.filter(c => c.s >= Date.now() - R.contractions.lastMinutes * 6e4)) };
+}
+function renderContractionTimer() {
+  const C = R.contractions;
+  clearInterval(ctxTick);
+  const draw = () => {
+    const list = loadCtx(), running = list.length && !list[list.length - 1].e ? list[list.length - 1] : null, sm = ctxSummary(list);
+    const box = (label, st) => `<div class="ctx-box"><span class="muted">${label}</span>
+      <div><strong>${st.dur !== null ? mss(st.dur) : "–"}</strong><span class="muted small"> long</span></div>
+      <div><strong>${st.freq !== null ? mss(st.freq) : "–"}</strong><span class="muted small"> apart</span></div>
+      <span class="muted small">${st.n} contraction${st.n === 1 ? "" : "s"}</span></div>`;
+    const rows = list.slice().reverse().map((c, i, arr) => {
+      const prev = arr[i + 1];
+      return `<tr><td>${new Date(c.s).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" })}</td>
+        <td>${c.e ? mss(c.e - c.s) : "…"}</td><td>${prev ? mss(c.s - prev.s) : "–"}</td></tr>`;
+    }).join("");
+    view.innerHTML = `<button class="back" id="back">‹ Back</button><h1>${esc(C.title)}</h1><p class="muted">${esc(C.intro)}</p>
+      <div class="card"><h2>Averages</h2><div class="ctx-sum">${box(`Last ${C.lastN}`, sm.last)}${box("Last hour", sm.hour)}</div></div>
+      <button class="primary ctx-btn ${running ? "ctx-on" : ""}" id="ctx-toggle" type="button">${running ? `Stop <span id="ctx-run">${mss(Date.now() - running.s)}</span>` : "Start contraction"}</button>
+      ${!running && list.length ? `<p class="muted" style="text-align:center">Resting <span id="ctx-rest">${mss(Date.now() - list[list.length - 1].e)}</span></p>` : ""}
+      ${list.length ? `<div class="card"><h2>Contractions</h2><table class="ctx-table"><thead><tr><th>Started</th><th>Length</th><th>Apart</th></tr></thead><tbody>${rows}</tbody></table>
+        <div class="row2" style="margin-top:12px"><button class="ghost" id="ctx-undo" type="button">Undo last</button><button class="ghost" id="ctx-clear" type="button">Clear</button></div></div>` : ""}`;
+    document.getElementById("back").onclick = () => { clearInterval(ctxTick); learnState = { step: "home" }; renderLearn(); };
+    document.getElementById("ctx-toggle").onclick = () => {
+      const l = loadCtx(), last = l[l.length - 1];
+      if (last && !last.e) last.e = Date.now(); else l.push({ s: Date.now(), e: null });
+      saveCtx(l); draw();
+    };
+    const undo = document.getElementById("ctx-undo");
+    if (undo) undo.onclick = () => { const l = loadCtx(); l.pop(); saveCtx(l); draw(); };
+    const clr = document.getElementById("ctx-clear");
+    if (clr) clr.onclick = () => { if (confirm("Clear all contraction times?")) { saveCtx([]); draw(); } };
+  };
+  draw();
+  ctxTick = setInterval(() => {
+    if (learnState.step !== "ctx" || !document.getElementById("ctx-toggle")) { clearInterval(ctxTick); return; }
+    const list = loadCtx(), last = list[list.length - 1];
+    const run = document.getElementById("ctx-run"), rest = document.getElementById("ctx-rest");
+    if (run && last && !last.e) run.textContent = mss(Date.now() - last.s);
+    if (rest && last && last.e) rest.textContent = mss(Date.now() - last.e);
+  }, 1000);
 }
 
 // ---------- Bedside Tools: EPDS (Tiney, Dec 10 2026) ----------
