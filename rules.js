@@ -2048,9 +2048,8 @@ const PEP_RULES = {
   // Founding (Tiney, Dec 10 2026): a Home letter and, in Learn, MWC's business courses plus the Skool VIP link
   // (same Skool link as the community for now). Wording approved by Tiney.
   founding: {
-    letterTitle: "Founding",
+    letterTitle: "Welcome, founder.",   // the letter's own opening is the card heading (Tiney, Dec 10 2026)
     letter: [
-      "<strong>Welcome, founder.</strong>",
       "Every birth center, practice and midwifery business you build creates something the profession needs: jobs for midwives, places for students to train, and more families who can choose midwifery care. Founders shape what midwifery looks like in their communities. Your voice carries weight with lawmakers, insurers, hospitals and the next generation of midwives.",
       "We know how much it takes to build something from the ground up, and how few resources there are for it. We're working hard to bring founder tools into this app. Until then, the Midwifery Wisdom business courses and our Skool VIP community are in Learn to support you now."
     ],
