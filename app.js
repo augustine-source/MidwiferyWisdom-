@@ -903,7 +903,7 @@ function myPathHtml() {
   const shortOf = (p, id) => (p.matchNote && p.matchNote[id]) || P.learning.styles.find(s => s.id === id).short;
   const part = (key, title, status, body) => `<details class="domain" data-path="${key}" ${myPathOpen.has(key) ? "open" : ""}>
     <summary>${esc(title)}<span class="f-count">${status ? `<span class="done-mark">✓</span> ${esc(status)}` : "Not done yet"}</span></summary>${body}</details>`;
-  let html = `<div class="card" id="my-path"><h2>My midwifery pathway</h2>`;
+  let html = `<div class="card" id="my-path"><details class="card-fold" id="my-path-fold" ${myPathOpen.has("card") ? "open" : ""}><summary><h2>My midwifery pathway</h2></summary>`;
   html += part("setting", P.setting.question, setting && setting.label.replace(/ \(.*\)$/, ""), `
     <div class="chips">${P.setting.options.map(o => `<label><input type="radio" name="path-setting" value="${o.id}" ${o.id === m.setting ? "checked" : ""}><span>${esc(o.label)}</span></label>`).join("")}</div>
     ${setting ? `<div class="path-result"><p>${esc(setting.text)}</p><p class="muted"><em>${esc(P.setting.note)}</em></p></div>` : ""}`);
@@ -933,20 +933,20 @@ function myPathHtml() {
   html += part("chosen", D.question, chosen && chosen.short, `
     <div class="chips">${P.learning.paths.map(p => `<label><input type="radio" name="path-chosen" value="${p.id}" ${p.id === m.chosen ? "checked" : ""}><span>${esc(p.title)}</span></label>`).join("")}</div>
     ${chosen ? `<p class="muted">${esc(D.seeProgress)}</p>` : ""}`);
-  return html + `</div>`;
+  return html + `</details></div>`;
 }
 // Progress → "Decisions made" (Exploring): only her chosen pathway and its next steps (Tiney, Dec 9 2026).
 function decisionsMadeHtml() {
   const P = R.myPath, m = myPath(), chosen = P.learning.paths.find(p => p.id === m.chosen);
   const steps = chosen && P.chosen.nextSteps[chosen.id];
   return `<div class="card" id="decisions-made"><h2>Decisions made</h2>${chosen ? `<p class="muted">${esc(P.chosen.question)}</p><p><strong>${esc(chosen.title)}</strong></p>
-    <div class="path-result"><h3>Next steps</h3><ol class="plain-steps">${steps.map(t => `<li>${esc(t)}</li>`).join("")}</ol></div>
-    <p class="muted">You can change this anytime in Log.</p>` : `<p>${esc(P.chosen.none)}</p>`}</div>`;
+    <div class="path-result"><h3>Next steps</h3><ol class="plain-steps">${steps.map(t => `<li>${esc(t)}</li>`).join("")}</ol></div>` : `<p>${esc(P.chosen.none)}</p>`}</div>`;
 }
 function wireMyPath() {
   const card = document.getElementById("my-path"); if (!card) return;
   const redraw = () => { const y = window.scrollY; renderLog(); window.scrollTo(0, y); };
   card.querySelectorAll('input[name="path-chosen"]').forEach(r => r.onchange = () => { const m = myPath(); m.chosen = r.value; saveMyPath(m); redraw(); });
+  document.getElementById("my-path-fold").ontoggle = e => { if (e.target.open) myPathOpen.add("card"); else myPathOpen.delete("card"); };
   card.querySelectorAll("details[data-path]").forEach(d => d.ontoggle = () => { if (d.open) myPathOpen.add(d.dataset.path); else myPathOpen.delete(d.dataset.path); });
   card.querySelectorAll('input[name="path-setting"]').forEach(r => r.onchange = () => { const m = myPath(); m.setting = r.value; saveMyPath(m); redraw(); });
   card.querySelectorAll("input[data-ready]").forEach(r => r.onchange = () => { const m = myPath(); m.readiness = { ...(m.readiness || {}), [r.dataset.ready]: r.value }; saveMyPath(m); redraw(); });
@@ -1935,8 +1935,8 @@ function readingProgressHtml() {
   html += tabs.map(sec => {
     const books = sec.books.slice().sort(byTitle);
     const have = books.filter(b => read[bookKey(b.title)]).length, total = books.length, key = "read-" + sec.id;
-    return `<details class="domain" data-group="${key}" ${phasesOpen.has(key) ? "open" : ""}><summary>${esc(sec.name)}<span class="f-count">${have >= total ? `<span class="done-mark">✓</span> ` : ""}${have} of ${total} read</span></summary>
-      <div class="bar-row${have >= total ? " done" : ""}"><div class="bar"><div style="width:${Math.round(have / total * 100)}%"></div></div></div>
+    return `<div class="bar-row read-bar${have >= total ? " done" : ""}"><div class="bar"><div style="width:${Math.round(have / total * 100)}%"></div></div></div>
+      <details class="domain" data-group="${key}" ${phasesOpen.has(key) ? "open" : ""}><summary>${esc(sec.name)}<span class="f-count">${have >= total ? `<span class="done-mark">✓</span> ` : ""}${have} of ${total} read</span></summary>
       <ul class="plain books">${books.map(b => bookItemHtml(b, read)).join("")}</ul></details>`;
   }).join("");
   // Every book she added stays listed (unticking one by mistake doesn't make it vanish); the count is the ones read.

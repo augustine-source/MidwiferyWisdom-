@@ -803,7 +803,7 @@ const PEP_RULES = {
           "Take a doula training or other childbirth education training.",
           "Start Phase 1: attend 10 births in any role, such as observer or doula.",
           "Turn on Apprenticing in Me to log every birth and visit as it happens.",
-          "Take CPR and neonatal resuscitation courses with a hands-on part.",
+          "Take CPR and neonatal resuscitation courses with a hands-on component.",
           "Find a NARM Registered Preceptor, put your work agreement in writing, and start the assisting phase while you do your self study here in this app."
         ],
         meac: [
@@ -858,7 +858,7 @@ const PEP_RULES = {
       joinedLabel: "I joined"
     },   // MWC's clickable state-law map: link pending from Tiney's design team
     setting: {
-      question: "Where do you want to practice when you're done?",
+      question: "Where do you envision catching babies?",
       options: [
         { id: "community", label: "Home or birth center (community birth)",
           text: "Most community midwives in the US are Certified Professional Midwives (CPMs). There are two main routes to the CPM: an apprenticeship with a qualified preceptor (NARM's PEP route), or a MEAC-accredited midwifery school. Many states also license CPMs. CNMs can attend births in any setting; how independently they practice depends on the state. A small number of states also license naturopathic midwives: naturopathic doctors who've completed extra midwifery training." },
@@ -1061,9 +1061,9 @@ const PEP_RULES = {
     // The only two universally required to practice (Tiney). Fixed rows, no add button.
     required: [
       { id: "cpr", label: "Maternal resuscitation, CPR/BLS",
-        note: "NARM: adult CPR must be current and include a hands-on part. Online-only does not count." },
+        note: "NARM: adult CPR must be current and include a hands-on component. Online-only does not count." },
       { id: "nrp", label: "Neonatal resuscitation (NRP)",
-        note: "NARM: neonatal resuscitation must be current and include a hands-on part. Online-only does not count." }
+        note: "NARM: neonatal resuscitation must be current and include a hands-on component. Online-only does not count." }
     ],
 
     // NARM: a cultural awareness course or module within the last 3 years.
