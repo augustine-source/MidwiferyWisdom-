@@ -2425,6 +2425,19 @@ function practiceProgressHtml() {
     ${min != null && max != null ? `<p class="muted">Green is your range of ${min} to ${max} a month. Change it in Me → My practice size.</p>` : `<p class="muted">Set your practice size in Me to see your range.</p>`}</div>`;
 }
 
+// Me: every card folds up under its title, closed to start; the ones she opens stay open while she uses the app (Tiney, Dec 10 2026).
+const meCardsOpen = new Set();
+function foldMeCards() {
+  view.querySelectorAll(":scope > .card").forEach(card => {
+    const h2 = card.querySelector(":scope > h2"); if (!h2) return;
+    const key = h2.textContent.trim(), d = document.createElement("details"), sum = document.createElement("summary");
+    d.className = "card-fold"; d.open = meCardsOpen.has(key);
+    sum.appendChild(h2);
+    d.appendChild(sum); while (card.firstChild) d.appendChild(card.firstChild);
+    card.appendChild(d);
+    d.ontoggle = () => { if (d.open) meCardsOpen.add(key); else meCardsOpen.delete(key); };
+  });
+}
 function renderMe() {
   if (meState.step === "preceptor") return renderPreceptorPage(meState.preceptorId);
   if (meState.step === "preceptorForm") return renderPreceptorForm(meState.editing);
@@ -2458,6 +2471,7 @@ function renderMe() {
   if (shows("practice")) html += practiceSizeCardHtml();
   html += backupCardHtml();
   view.innerHTML = html + disclaimer();
+  foldMeCards();
   wireBackupCard();
   wirePracticeCards();
   wireTrainingsCard();
