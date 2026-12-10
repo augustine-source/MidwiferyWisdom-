@@ -1011,7 +1011,7 @@ const PEP_RULES = {
   // Preeclampsia check (Tiney, Dec 10 2026): does the client meet ACOG's criteria now (ACOG Practice Bulletin 222, 2020)?
   // Result wording, including what to do next, approved by Tiney. Nothing saved.
   preeclampsia: {
-    title: "Preeclampsia check",
+    title: "Preeclampsia screening",   // renamed by Tiney, Dec 10 2026
     intro: "Enter the readings, urine protein and any symptoms or labs to see whether ACOG's criteria are met. Nothing is saved.",
     high: { sys: 140, dia: 90 }, severe: { sys: 160, dia: 110 }, fromWeeks: 20,
     proteinuria: [
