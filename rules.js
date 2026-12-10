@@ -637,11 +637,11 @@ const PEP_RULES = {
       // Each book's stage of learning (the Masterlist sheet's Section column). Each section is shown on Progress
       // to one life cycle (Tiney, Dec 9 2026).
       sections: [
-        { id: "beginning", name: "Beginning", lifeCycle: "exploring" },
-        { id: "learning", name: "Learning", lifeCycle: "apprenticing" },
-        { id: "mastering", name: "Mastering", lifeCycle: "practicing" },
-        { id: "precepting", name: "Precepting", lifeCycle: "precepting" },   // Tiney, Dec 9 2026
-        { id: "leading", name: "Leading", lifeCycle: "founding" }   // Tiney, Dec 9 2026: no list for Credentialing; "Practicing" renamed Leading (the business stage)
+        { id: "beginning", name: "Beginning Midwifery", lifeCycle: "exploring" },
+        { id: "learning", name: "Learning Midwifery", lifeCycle: "apprenticing" },
+        { id: "mastering", name: "Mastering Midwifery", lifeCycle: "practicing" },
+        { id: "precepting", name: "Teaching Midwifery", lifeCycle: "precepting" },   // Tiney, Dec 9 2026
+        { id: "leading", name: "Leading Midwifery", lifeCycle: "founding" }   // Tiney, Dec 9 2026: no list for Credentialing; "Practicing" renamed Leading (the business stage)
       ],
       books: [
         {"section": "beginning", "title": "Simkin's Labor Progress Handbook: Early Interventions to Prevent and Treat Dystocia", "authors": "Penny Simkin, Lisa Hanson, Ruth Ancheta", "edition": "5th (2024)", "topic": "Labor & Birth Skills"},
