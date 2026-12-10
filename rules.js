@@ -2045,6 +2045,27 @@ const PEP_RULES = {
     ]
   },
 
+  // Founding (Tiney, Dec 10 2026): a Home letter and, in Learn, MWC's business courses plus the Skool VIP link
+  // (same Skool link as the community for now). Wording approved by Tiney.
+  founding: {
+    letterTitle: "Founding",
+    letter: [
+      "<strong>Welcome, founder.</strong>",
+      "Every birth center, practice and midwifery business you build creates something the profession needs: jobs for midwives, places for students to train, and more families who can choose midwifery care. Founders shape what midwifery looks like in their communities. Your voice carries weight with lawmakers, insurers, hospitals and the next generation of midwives.",
+      "We know how much it takes to build something from the ground up, and how few resources there are for it. We're working hard to bring founder tools into this app. Until then, the Midwifery Wisdom business courses and our Skool VIP community are in Learn to support you now."
+    ],
+    coursesTitle: "Midwifery Wisdom business courses",
+    courses: [
+      { name: "Start Right", text: "The foundations of opening your own midwifery practice: setting up your business, choosing your structure and building systems that keep you legal, organized and sustainable from day one." },
+      { name: "Marketing for Midwives", text: "How to reach the families you want to serve. You'll learn about your message, your online presence and referral relationships, and how to tell your story without feeling salesy." },
+      { name: "Birth Business Club", text: "An ongoing community for birth business owners. Get support, accountability and fresh ideas from people building practices like yours." },
+      { name: "Birth Center Incubator", text: "A guided path from the idea of a birth center to opening day: planning, money, licensing, accreditation, space and team." },
+      { name: "How Midwives Make Money", text: "The money side of midwifery: setting your fees, building income streams beyond births, billing and insurance, and paying yourself well." }
+    ],
+    vipUrl: "https://www.skool.com/midwiferywisdom/about",
+    vipLabel: "Join the Midwifery Wisdom Skool VIP ›"
+  },
+
   disclaimer: "This app is a study and tracking companion. It is not affiliated with or endorsed by NARM, and it is not a midwifery education program. It does not sign or verify anything. Your preceptor must still wet-sign NARM's forms in black ink."
 };
 

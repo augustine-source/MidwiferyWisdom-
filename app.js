@@ -236,7 +236,8 @@ const SHOWS = {
   applying: ["credentialing"],                                // Log: the Applying and Testing checklists (Tiney, Dec 9 2026)                              // Log: Primary-only logging when Apprenticing is off (Tiney, Dec 9 2026)                                // "Documents, deadlines and settings" note on Me (Tiney, Dec 9 2026)
   dueTracker: ["practicing"],
   practice: ["practicing"],
-  studyCard: ["exploring", "apprenticing", "credentialing", "founding"],   // Learn: "Study tied to what you log"
+  studyCard: ["exploring", "apprenticing", "credentialing"],   // Learn: "Study tied to what you log"
+  founding: ["founding"],                                     // Home letter; Learn business courses replace the study box (Tiney, Dec 10 2026)
   referenceCard: ["practicing", "precepting"],                        // Learn: "Reference Materials" instead (Tiney, Dec 10 2026)                                   // Me: practice size, preceptor eligibility, credentials; Progress: My practice (Dec 10 2026)                                 // Log: due date tracker (Tiney, Dec 10 2026)
   reading: ["exploring", "apprenticing", "credentialing", "practicing", "precepting", "founding"]   // reading log (Log) and reading lists (Progress)
 };
@@ -443,6 +444,7 @@ function renderHome() {
   }
   html += quarterlyHtml();
   html += readyForSkillHtml();
+  html += foundingLetterHtml();
   view.innerHTML = html + disclaimer();
   wireQuarterly(renderHome);
   const card = document.getElementById("attention");
@@ -451,6 +453,18 @@ function renderHome() {
 }
 
 // Home for someone not Apprenticing: training reminders (if Trainings shows) and where to go.
+// Founding (Tiney, Dec 10 2026). Founding alone: the letter is the Welcome card; with other life cycles it is its own card under theirs.
+function foundingLetterHtml() {
+  if (!shows("founding")) return "";
+  const F = R.founding;
+  return `<div class="card stack" id="founding-welcome"><h2>${esc(F.letterTitle)}</h2>${F.letter.map(p => `<p>${p}</p>`).join("")}</div>`;
+}
+function businessCoursesHtml() {
+  const F = R.founding;
+  return `<div class="card stack" id="business-courses"><h2>${esc(F.coursesTitle)}</h2>
+    ${F.courses.map(c => `<p><strong>${esc(c.name)}</strong><br>${esc(c.text)}</p>`).join("")}
+    <a class="btn primary" href="${esc(F.vipUrl)}" target="_blank" rel="noopener">${esc(F.vipLabel)}</a></div>`;
+}
 function renderSimpleHome() {
   const attention = shows("trainings") ? certAttention() : [];
   const names = LIFE_CYCLES.filter(c => lifeCycles().includes(c.id)).map(c => c.name);
@@ -474,11 +488,13 @@ function renderSimpleHome() {
     ? `<div class="card stack"><h2>Welcome</h2><p>You're exploring midwifery: learning what it is, where it's practiced, and which path to becoming a midwife fits your life. Take your time; there's no wrong order.</p>
       <p>Start in Log with <strong>My midwifery pathway</strong>. Answer a few questions about what you envision, and get recommendations. Plus compare schools side by side, track the books you've read and the birth work trainings you've attended. When you've chosen a pathway, Progress shows your next steps.</p>
       <a class="btn primary" href="#log">Go to Log</a></div>`
+    : lifeCycles().every(c => c === "founding") ? ""   // Founding alone: the letter is the Welcome
     : `<div class="card stack"><h2>Welcome</h2><p class="muted">You're ${esc(names.join(", "))}.</p>
     <p>Browse the Midwifery Wisdom Library in Learn.</p><a class="btn primary" href="#learn">Go to Learn</a></div>`;
   // Precepting companion card, under the Practicing welcome, no button (wording approved by Tiney, Dec 10 2026).
   if (lifeCycles().includes("precepting") && !preceptingBlock(lifeCycles()))
     html += `<div class="card stack" id="precepting-welcome"><h2>Precepting</h2><p><strong>Thank you for teaching the next generation of midwives.</strong> Precepting tools are coming soon: follow each of your students and their progress (with their permission), prepare their quarterly evaluations, and get reminders for your NARM preceptor registration renewal.</p></div>`;
+  html += foundingLetterHtml();
   view.innerHTML = html + disclaimer();
   const card = document.getElementById("attention");
   if (card) enableSwipeToHide(card);
@@ -1981,6 +1997,7 @@ function renderLearn() {
   view.innerHTML = `<h1>Learn</h1>
     ${shows("studyCard") ? `<div class="card"><h2>Study tied to what you log</h2><p class="muted">Coming soon.</p></div>` : ""}
     ${shows("referenceCard") ? `<div class="card"><h2>Reference Materials</h2><p class="muted">Coming soon.</p></div>` : ""}
+    ${shows("founding") ? businessCoursesHtml() : ""}
     <div class="card"><details class="card-fold" id="bedside" ${bedsideOpen ? "open" : ""}><summary><h2>Bedside Tools</h2></summary><div class="stack"><button class="ghost" id="open-edd" type="button">${esc(R.dueDate.title)} ›</button><p class="muted">More tools coming soon.</p></div></details></div>
     <div class="card" id="lib-card"><details class="library"><summary>${esc(lib.title)}</summary>
       <p class="muted">${lib.books.length} books in ${topics.length} topics. ${MARKS_LEGEND}</p>
