@@ -975,7 +975,7 @@ const PEP_RULES = {
   // Items and scoring as published: Cox, Holden & Sagovsky (1987); free to reproduce with the source cited.
   // Each answer lists its score; answers stay in the printed order (items 3 and 5-10 score from 3 down to 0).
   epds: {
-    title: "Edinburgh Postnatal Depression Scale (EPDS)",
+    title: "EPDS Assessment",   // shortened by Tiney, Dec 10 2026
     midwifeNote: "Hand the phone to the client to answer on their own. The questions open full screen, one at a time. When they're done, the last screen asks them to hand the phone back. Tap the lower left corner of that screen to see the total and the question 10 flag. Nothing is saved.",
     citation: "Cox, J.L., Holden, J.M., and Sagovsky, R. (1987). Detection of postnatal depression: Development of the 10-item Edinburgh Postnatal Depression Scale. British Journal of Psychiatry 150:782-786.",
     clientIntro: "As you are pregnant or have recently had a baby, we would like to know how you are feeling. Please choose the answer that comes closest to how you have felt in the past 7 days, not just how you feel today.",
