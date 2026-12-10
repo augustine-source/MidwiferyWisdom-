@@ -1993,6 +1993,7 @@ let bedsideOpen = false;   // Bedside Tools starts closed; stays open while she 
 function renderLearn() {
   if (learnState.step === "edd") return renderDueDateTool();
   if (learnState.step === "apgar") return renderApgarTool();
+  if (learnState.step === "epds") return renderEpdsTool();
   const lib = R.readingLists.mwcLibrary, read = booksRead();
   const byTitle = (a, b) => a.title.localeCompare(b.title);
   const topics = [...new Set(lib.books.map(b => b.topic))].sort((a, b) => a.localeCompare(b));
@@ -2000,7 +2001,7 @@ function renderLearn() {
     ${shows("studyCard") ? `<div class="card"><h2>Study tied to what you log</h2><p class="muted">Coming soon.</p></div>` : ""}
     ${shows("referenceCard") ? `<div class="card"><h2>Reference Materials</h2><p class="muted">Coming soon.</p></div>` : ""}
     ${shows("founding") ? businessCoursesHtml() : ""}
-    <div class="card"><details class="card-fold" id="bedside" ${bedsideOpen ? "open" : ""}><summary><h2>Bedside Tools</h2></summary><div class="stack"><button class="ghost" id="open-edd" type="button">${esc(R.dueDate.title)} ›</button><button class="ghost" id="open-apgar" type="button">${esc(R.apgar.title)} ›</button><p class="muted">More tools coming soon.</p></div></details></div>
+    <div class="card"><details class="card-fold" id="bedside" ${bedsideOpen ? "open" : ""}><summary><h2>Bedside Tools</h2></summary><div class="stack"><button class="ghost" id="open-edd" type="button">${esc(R.dueDate.title)} ›</button><button class="ghost" id="open-apgar" type="button">${esc(R.apgar.title)} ›</button><button class="ghost" id="open-epds" type="button">${esc(R.epds.title)} ›</button><p class="muted">More tools coming soon.</p></div></details></div>
     <div class="card" id="lib-card"><details class="library"><summary>${esc(lib.title)}</summary>
       <p class="muted">${lib.books.length} books in ${topics.length} topics. ${MARKS_LEGEND}</p>
       <input type="search" id="lib-search" placeholder="Search by title or author" aria-label="Search the library">
@@ -2015,6 +2016,7 @@ function renderLearn() {
   view.querySelector("#bedside").ontoggle = e => { bedsideOpen = e.target.open; };
   view.querySelector("#open-edd").onclick = () => { learnState = { step: "edd" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-apgar").onclick = () => { learnState = { step: "apgar" }; renderLearn(); window.scrollTo(0, 0); };
+  view.querySelector("#open-epds").onclick = () => { learnState = { step: "epds" }; renderLearn(); window.scrollTo(0, 0); };
   const search = view.querySelector("#lib-search"), results = view.querySelector("#lib-results");
   search.addEventListener("input", () => {
     const q = search.value.trim().toLowerCase();
@@ -2168,6 +2170,57 @@ function renderApgarTool() {
   });
   document.getElementById("back").onclick = () => { learnState = { step: "home" }; renderLearn(); };
   document.getElementById("apgar-clear").onclick = () => { apgarInput = {}; renderApgarTool(); };
+}
+
+// ---------- Bedside Tools: EPDS (Tiney, Dec 10 2026) ----------
+// The midwife opens it from Learn; the client answers full screen, one question at a time, then hands the phone back.
+// A hidden tap in the lower left corner of the last screen shows the total and the question 10 flag. Nothing is saved.
+function renderEpdsTool() {
+  const E9 = R.epds;
+  view.innerHTML = `<button class="back" id="back">‹ Back</button><h1>${esc(E9.title)}</h1>
+    <div class="card stack"><p>${esc(E9.midwifeNote)}</p><button class="primary" id="epds-start" type="button">Start the EPDS</button></div>
+    <p class="muted">${esc(E9.citation)}</p>`;
+  document.getElementById("back").onclick = () => { learnState = { step: "home" }; renderLearn(); };
+  document.getElementById("epds-start").onclick = openEpds;
+}
+function openEpds() {
+  const E9 = R.epds, answers = [];
+  let step = -1;   // -1 intro, 0-9 questions, 10 hand back, 11 result
+  const box = document.createElement("div");
+  box.className = "epds-overlay"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true");
+  document.body.appendChild(box); document.body.classList.add("no-scroll");
+  const close = () => { answers.length = 0; box.remove(); document.body.classList.remove("no-scroll"); };
+  const draw = () => {
+    let html = `<button class="epds-close" id="epds-close" type="button" aria-label="Close">✕</button><div class="epds-body">`;
+    if (step === -1) {
+      html += `<h1>${esc(E9.title.replace(/ \(EPDS\)$/, ""))}</h1><p>${esc(E9.clientIntro)}</p>
+        <button class="primary" id="epds-next" type="button">Begin</button>`;
+    } else if (step < 10) {
+      const it = E9.items[step];
+      html += `<p class="muted">Question ${step + 1} of 10</p><p class="epds-stem">${esc(E9.stem)}</p><h2>${esc(it.q)}</h2>
+        <div class="chips">${it.a.map(([t], i) => `<label><input type="radio" name="epds-a" value="${i}" ${answers[step] === i ? "checked" : ""}><span>${esc(t)}</span></label>`).join("")}</div>
+        <div class="row2"><button class="ghost" id="epds-back" type="button">Back</button>
+        <button class="primary" id="epds-next" type="button" ${answers[step] === undefined ? "disabled" : ""}>${step === 9 ? "Finish" : "Next"}</button></div>`;
+    } else if (step === 10) {
+      html += `<p class="epds-handback">${esc(E9.handBack)}</p>`;
+    } else {
+      const total = answers.reduce((s, a, i) => s + E9.items[i].a[a][1], 0);
+      const q10 = E9.items[E9.selfHarmItem].a[answers[E9.selfHarmItem]];
+      html += `<h1>EPDS result</h1><div class="card"><p class="muted">Total score</p><p class="epds-total">${total} <span class="muted">of 30</span></p></div>
+        ${q10[1] > 0 ? `<div class="card epds-flag"><p><strong>⚠ ${esc(E9.selfHarmFlag.replace("{answer}", q10[0]))}</strong></p></div>` : `<p class="muted">Question 10: "${esc(q10[0])}".</p>`}
+        <p class="muted">Nothing is saved. Closing clears the answers.</p><button class="primary" id="epds-done" type="button">Close</button>`;
+    }
+    html += `</div>${step === 10 ? `<button class="epds-corner" id="epds-corner" type="button" aria-label="Show result"></button>` : ""}`;
+    box.innerHTML = html; box.scrollTop = 0;
+    box.querySelector("#epds-close").onclick = close;
+    const next = box.querySelector("#epds-next"), back = box.querySelector("#epds-back");
+    if (next) next.onclick = () => { step++; draw(); };
+    if (back) back.onclick = () => { step--; draw(); };
+    box.querySelectorAll('input[name="epds-a"]').forEach(r => r.onchange = () => { answers[step] = +r.value; next.disabled = false; });
+    const corner = box.querySelector("#epds-corner"); if (corner) corner.onclick = () => { step = 11; draw(); };
+    const done = box.querySelector("#epds-done"); if (done) done.onclick = close;
+  };
+  draw();
 }
 
 // ---------- Practicing → Log: due date tracker (Tiney, Dec 10 2026) ----------

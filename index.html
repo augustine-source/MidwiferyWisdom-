@@ -57,6 +57,16 @@
   .apgar-total { display: flex; flex-direction: column; gap: 2px; }
   .apgar-total strong { font-size: 1.8rem; }
   .apgar-total .small { font-size: .75rem; }
+  body.no-scroll { overflow: hidden; }
+  .epds-overlay { position: fixed; inset: 0; z-index: 1000; background: var(--bg); overflow-y: auto; }
+  .epds-body { max-width: 560px; margin: 0 auto; padding: 56px 20px 120px; display: flex; flex-direction: column; gap: 16px; }
+  .epds-close { position: absolute; top: 10px; right: 12px; background: none; border: 0; font-size: 1.3rem; color: var(--muted); padding: 10px; width: auto; }
+  .epds-stem { margin: 0; font-weight: 600; color: var(--muted); }
+  .epds-body h2 { font-size: 1.3rem; margin: 0; }
+  .epds-handback { font-size: 1.4rem; text-align: center; margin-top: 30vh; }
+  .epds-corner { position: fixed; left: 0; bottom: 0; width: 90px; height: 90px; background: transparent; border: 0; padding: 0; opacity: 0; }
+  .epds-total { font-size: 2.4rem; font-weight: 700; margin: 0; }
+  .epds-flag { border: 2px solid #c0392b; background: #fdecea; }
   .read-mark { font-size: .9rem; white-space: nowrap; color: var(--yes, green); min-width: 52px; text-align: right; }
   #add-book label { display: block; margin-top: 8px; }
   #add-book button { width: 100%; margin-top: 12px; }
@@ -246,10 +256,10 @@
 </nav>
 
 <!-- VERSION: stamp-version.sh changes this on every save, so phones fetch the new files instead of old saved copies -->
-<script>window.APP_VERSION = "20261210085636";</script>
-<script src="rules.js?v=20261210085636"></script>
-<script src="engine.js?v=20261210085636"></script>
-<script src="app.js?v=20261210085636"></script>
+<script>window.APP_VERSION = "20261210090447";</script>
+<script src="rules.js?v=20261210090447"></script>
+<script src="engine.js?v=20261210090447"></script>
+<script src="app.js?v=20261210090447"></script>
 <script>
   // If this page is an old saved copy, load the newest version.
   // Checks when the page opens and each time she comes back to the app (switching back from another app or tab).

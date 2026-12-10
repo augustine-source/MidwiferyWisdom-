@@ -929,6 +929,32 @@ const PEP_RULES = {
     ]
   },
 
+  // Edinburgh Postnatal Depression Scale (Tiney, Dec 10 2026): the client answers on the midwife's phone at a home visit.
+  // Items and scoring as published: Cox, Holden & Sagovsky (1987); free to reproduce with the source cited.
+  // Each answer lists its score; answers stay in the printed order (items 3 and 5-10 score from 3 down to 0).
+  epds: {
+    title: "Edinburgh Postnatal Depression Scale (EPDS)",
+    midwifeNote: "Hand the phone to the client to answer on their own. The questions open full screen, one at a time. When they're done, the last screen asks them to hand the phone back. Tap the lower left corner of that screen to see the total and the question 10 flag. Nothing is saved.",
+    citation: "Cox, J.L., Holden, J.M., and Sagovsky, R. (1987). Detection of postnatal depression: Development of the 10-item Edinburgh Postnatal Depression Scale. British Journal of Psychiatry 150:782-786.",
+    clientIntro: "As you are pregnant or have recently had a baby, we would like to know how you are feeling. Please choose the answer that comes closest to how you have felt in the past 7 days, not just how you feel today.",
+    stem: "In the past 7 days:",
+    handBack: "Thank you. Please hand the phone back to your midwife.",
+    items: [
+      { q: "I have been able to laugh and see the funny side of things", a: [["As much as I always could", 0], ["Not quite so much now", 1], ["Definitely not so much now", 2], ["Not at all", 3]] },
+      { q: "I have looked forward with enjoyment to things", a: [["As much as I ever did", 0], ["Rather less than I used to", 1], ["Definitely less than I used to", 2], ["Hardly at all", 3]] },
+      { q: "I have blamed myself unnecessarily when things went wrong", a: [["Yes, most of the time", 3], ["Yes, some of the time", 2], ["Not very often", 1], ["No, never", 0]] },
+      { q: "I have been anxious or worried for no good reason", a: [["No, not at all", 0], ["Hardly ever", 1], ["Yes, sometimes", 2], ["Yes, very often", 3]] },
+      { q: "I have felt scared or panicky for no very good reason", a: [["Yes, quite a lot", 3], ["Yes, sometimes", 2], ["No, not much", 1], ["No, not at all", 0]] },
+      { q: "Things have been getting on top of me", a: [["Yes, most of the time I haven't been able to cope at all", 3], ["Yes, sometimes I haven't been coping as well as usual", 2], ["No, most of the time I have coped quite well", 1], ["No, I have been coping as well as ever", 0]] },
+      { q: "I have been so unhappy that I have had difficulty sleeping", a: [["Yes, most of the time", 3], ["Yes, sometimes", 2], ["Not very often", 1], ["No, not at all", 0]] },
+      { q: "I have felt sad or miserable", a: [["Yes, most of the time", 3], ["Yes, quite often", 2], ["Not very often", 1], ["No, not at all", 0]] },
+      { q: "I have been so unhappy that I have been crying", a: [["Yes, most of the time", 3], ["Yes, quite often", 2], ["Only occasionally", 1], ["No, never", 0]] },
+      { q: "The thought of harming myself has occurred to me", a: [["Yes, quite often", 3], ["Sometimes", 2], ["Hardly ever", 1], ["Never", 0]] }
+    ],
+    selfHarmItem: 9,   // question 10 (0-based index)
+    selfHarmFlag: "Question 10 (thoughts of self-harm) was answered: \"{answer}\". By the scale's guidance, any answer other than Never needs follow-up right away, whatever the total."
+  },
+
   dueDate: {
     title: "Due date calculator",
     intro: "Shows the due date by each method side by side, with the evidence. Advisory only: you choose the due date and record it in your charting.",
