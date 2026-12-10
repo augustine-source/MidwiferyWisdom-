@@ -457,7 +457,8 @@ function renderHome() {
 function foundingLetterHtml() {
   if (!shows("founding")) return "";
   const F = R.founding;
-  return `<div class="card stack" id="founding-welcome"><h2>${esc(F.letterTitle)}</h2>${F.letter.map(p => `<p>${p}</p>`).join("")}</div>`;
+  return `<div class="card stack" id="founding-welcome"><h2>${esc(F.letterTitle)}</h2>${F.letter.map(p => `<p>${p}</p>`).join("")}
+    <a class="btn primary" href="${esc(F.vipUrl)}" target="_blank" rel="noopener">${esc(F.vipLabel)}</a></div>`;
 }
 function businessCoursesHtml() {
   const F = R.founding;
