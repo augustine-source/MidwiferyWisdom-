@@ -2012,7 +2012,7 @@ function eddResults(inp) {
     if (inp.nichols && inp.firstBaby) {
       const first = inp.firstBaby === "yes";
       rows.push({ id: "nichols" + tag, label: D.nichols.label + (tag ? " (bleeding date as LMP)" : ""), edd: addDays(addDays(addMonthsClamped(lmp, D.nichols.months), first ? D.nichols.firstBabyDays : D.nichols.laterBabyDays), cycleAdj),
-        notes: [extraNote, `${first ? "First baby" : "Not the first baby"}: ${first ? "− 14" : "− 18"} days.${adjText}`, D.nichols.source + "."] });
+        notes: [extraNote, `${first ? "First baby" : "Later baby"}: LMP + 1 year − 2 months − ${first ? "14" : "18"} days.${adjText}`] });
     }
     return rows;
   };
