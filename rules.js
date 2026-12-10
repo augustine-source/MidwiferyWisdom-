@@ -944,6 +944,33 @@ const PEP_RULES = {
     ]
   },
 
+  // Bishop score (Tiney, Dec 10 2026): same layout as LATCH, plus the common modified-Bishop adjustments and what the total means.
+  // Criteria: Bishop (1964). Bands approved by Tiney: 0-6 Unfavorable, 7 Borderline, 8 or more Favorable (on the adjusted total).
+  bishop: {
+    title: "Bishop score",
+    intro: "Tap the rating for each sign, then tick any adjustments. The total and what it means show below. Nothing is saved.",
+    columns: [{ id: "score", label: "Score" }],
+    signs: [
+      { id: "dilation", name: "Dilation", ratings: ["Closed", "1–2 cm", "3–4 cm", "5 cm or more"] },
+      { id: "effacement", name: "Effacement", ratings: ["0–30%", "40–50%", "60–70%", "80% or more"] },
+      { id: "station", name: "Station", ratings: ["−3", "−2", "−1 or 0", "+1 or +2"] },
+      { id: "consistency", name: "Consistency", ratings: ["Firm", "Medium", "Soft"] },
+      { id: "position", name: "Position", ratings: ["Posterior", "Mid", "Anterior"] }
+    ],
+    adjustments: [
+      { id: "preeclampsia", label: "Preeclampsia", points: 1 },
+      { id: "vaginalBirths", label: "Previous vaginal births (+1 each)", points: 1, count: true },
+      { id: "postdates", label: "Post-dates", points: -1 },
+      { id: "firstBaby", label: "First baby", points: -1 },
+      { id: "prom", label: "Rupture of membranes before labor", points: -1 }
+    ],
+    bands: [
+      { min: -99, max: 6, title: "Unfavorable.", text: "The cervix isn't ready yet. Cervical ripening is often considered before induction." },
+      { min: 7, max: 7, title: "Borderline.", text: "" },
+      { min: 8, max: 99, title: "Favorable.", text: "The cervix is ready. Spontaneous labor or induction is likely to go well." }
+    ]
+  },
+
   // Edinburgh Postnatal Depression Scale (Tiney, Dec 10 2026): the client answers on the midwife's phone at a home visit.
   // Items and scoring as published: Cox, Holden & Sagovsky (1987); free to reproduce with the source cited.
   // Each answer lists its score; answers stay in the printed order (items 3 and 5-10 score from 3 down to 0).
