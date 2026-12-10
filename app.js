@@ -219,7 +219,7 @@ const LIFE_CYCLES = [
   { id: "exploring", name: "Exploring", line: "I'm learning about midwifery and choosing a path." },
   { id: "apprenticing", name: "Apprenticing", line: "I'm a student logging births with a preceptor." },
   { id: "credentialing", name: "Credentialing", line: "I'm applying and testing for my CPM and/or state license." },
-  { id: "practicing", name: "Practicing", line: "I'm a midwife with my own clients.", soon: true },
+  { id: "practicing", name: "Practicing", line: "I'm a midwife with my own clients." },
   { id: "precepting", name: "Precepting", line: "I'm a NARM Registered Preceptor teaching students.", soon: true },
   { id: "founding", name: "Founding", line: "I'm starting a birth center or practice.", soon: true }
 ];
