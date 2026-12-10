@@ -2210,7 +2210,7 @@ function openEpds() {
   const draw = () => {
     let html = `<button class="epds-close" id="epds-close" type="button" aria-label="Close">✕</button><div class="epds-body">`;
     if (step === -1) {
-      html += `<h1>${esc(E9.title)}</h1><p>${esc(E9.clientIntro)}</p>
+      html += `<h1>${esc(E9.clientTitle)}</h1><p>${esc(E9.clientIntro)}</p>
         <button class="primary" id="epds-next" type="button">Begin</button>`;
     } else if (step < 10) {
       const it = E9.items[step];
