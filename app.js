@@ -2420,10 +2420,9 @@ function practiceProgressHtml() {
       <div class="zone-bar" style="${zones}"><div style="width:${pct(n)}%"></div></div>${marks}</div>`;
   }).join("");
   return `<div class="card" id="practice-progress"><h2>My practice</h2>
-    <div class="count-row"><div class="count-box"><strong>${inCare}</strong><span>clients in care</span></div><div class="count-box"><strong>${onCall}</strong><span>on call for (36 weeks to birth)</span></div></div>
+    <div class="count-row"><div class="count-box"><strong>${onCall}</strong><span>on call for (36 weeks to birth)</span></div><div class="count-box"><strong>${inCare}</strong><span>clients in care</span></div></div>
     <h3>Due dates by month</h3>${bars}
-    ${min != null && max != null ? `<p class="muted">Green is your range of ${min} to ${max} a month. Change it in Me → My practice size.</p>` : `<p class="muted">Set your practice size in Me to see your range.</p>`}
-    <p class="muted">In care: pregnant clients plus postpartum clients until the baby is 8 weeks old. From Log → My clients.</p></div>`;
+    ${min != null && max != null ? `<p class="muted">Green is your range of ${min} to ${max} a month. Change it in Me → My practice size.</p>` : `<p class="muted">Set your practice size in Me to see your range.</p>`}</div>`;
 }
 
 function renderMe() {
