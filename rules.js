@@ -952,7 +952,14 @@ const PEP_RULES = {
       { q: "The thought of harming myself has occurred to me", a: [["Yes, quite often", 3], ["Sometimes", 2], ["Hardly ever", 1], ["Never", 0]] }
     ],
     selfHarmItem: 9,   // question 10 (0-based index)
-    selfHarmFlag: "Question 10 (thoughts of self-harm) was answered: \"{answer}\". By the scale's guidance, any answer other than Never needs follow-up right away, whatever the total."
+    selfHarmFlag: "Question 10 (thoughts of self-harm) was answered: \"{answer}\". Refer immediately for a same-day safety assessment, whatever the total.",
+    // What the total means (wording approved by Tiney, Dec 10 2026). Cutoffs from Cox et al. (1987); actions from common perinatal practice guidelines.
+    // Only the band that matches the total shows, on the midwife's result screen.
+    bands: [
+      { min: 0, max: 9, title: "Depression unlikely.", text: "Rescreen at a later visit if concerns come up." },
+      { min: 10, max: 12, title: "Possible depression.", text: "Monitor closely and rescreen in 2–4 weeks. Consider referral." },
+      { min: 13, max: 30, title: "Probable depression.", text: "Refer for further assessment." }
+    ]
   },
 
   dueDate: {

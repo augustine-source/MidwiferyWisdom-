@@ -2206,7 +2206,8 @@ function openEpds() {
     } else {
       const total = answers.reduce((s, a, i) => s + E9.items[i].a[a][1], 0);
       const q10 = E9.items[E9.selfHarmItem].a[answers[E9.selfHarmItem]];
-      html += `<h1>EPDS result</h1><div class="card"><p class="muted">Total score</p><p class="epds-total">${total} <span class="muted">of 30</span></p></div>
+      html += `<h1>EPDS result</h1><div class="card"><p class="muted">Total score</p><p class="epds-total">${total} <span class="muted">of 30</span></p>
+        ${(b => b ? `<p><strong>${esc(b.title)}</strong> ${esc(b.text)}</p>` : "")(E9.bands.find(b => total >= b.min && total <= b.max))}</div>
         ${q10[1] > 0 ? `<div class="card epds-flag"><p><strong>⚠ ${esc(E9.selfHarmFlag.replace("{answer}", q10[0]))}</strong></p></div>` : `<p class="muted">Question 10: "${esc(q10[0])}".</p>`}
         <p class="muted">Nothing is saved. Closing clears the answers.</p><button class="primary" id="epds-done" type="button">Close</button>`;
     }
