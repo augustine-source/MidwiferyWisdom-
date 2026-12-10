@@ -2323,6 +2323,7 @@ function renderPreeclampsiaTool() {
     <div class="card stack"><h2>Urine protein</h2>${ticks(P.proteinuria, "pr")}</div>
     <div class="card stack"><h2>Symptoms and labs</h2>${ticks(P.severeFeatures, "sf")}</div>
     <div class="card" id="pe-result"></div>
+    <p><a href="${esc(P.linkUrl)}" target="_blank" rel="noopener" class="small-link">${esc(P.linkLabel)}</a></p>
     <button class="ghost" id="pe-clear" type="button">Clear</button>`;
   const draw = () => {
     const r = preeclampsiaResult(inp), box = document.getElementById("pe-result");

@@ -1034,7 +1034,9 @@ const PEP_RULES = {
       gh: { title: "Gestational hypertension.", text: "Consult with a physician. Increase monitoring of BP, symptoms and labs.", cls: "repeat" },
       pe: { title: "Preeclampsia without severe features.", text: "Consult with a physician promptly. Plan care and the timing of birth together. Care may need to transfer.", cls: "fail" },
       peSevere: { title: "Preeclampsia with severe features.", text: "Urgent. Transfer to hospital care now.", cls: "fail" }
-    }
+    },
+    linkLabel: "ACOG Practice Bulletin 222: Gestational Hypertension and Preeclampsia ›",
+    linkUrl: "https://www.acog.org/clinical/clinical-guidance/practice-bulletin/articles/2020/06/gestational-hypertension-and-preeclampsia"
   },
 
   // Edinburgh Postnatal Depression Scale (Tiney, Dec 10 2026): the client answers on the midwife's phone at a home visit.
