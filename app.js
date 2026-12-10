@@ -868,7 +868,7 @@ function renderProgress() {
   if (narmForms) html += `<details class="domain" data-group="${allForms}" ${phasesOpen.has(allForms) ? "open" : ""}><summary>${allForms}</summary>
     <p class="muted">Blank forms to print. The forms the app fills in are inside each phase above.</p>
     <ul class="plain">${R.blankForms.map(f => `<li><a href="${esc(f.file)}" target="_blank" rel="noopener">${esc(f.title)}: ${esc(f.name)} ›</a></li>`).join("")}</ul>
-    <button class="ghost" data-f201-ref style="width:100%;margin-top:12px">Print my dates on Form 201 (reference copy) ›</button>
+    ${births ? "" : `<button class="ghost" data-f201-ref style="width:100%;margin-top:12px">Print my dates on Form 201 (reference copy) ›</button>`}
     <button class="primary" id="print-all" style="width:100%;margin-top:12px">Print every form (one PDF)</button>
     <p class="error" id="print-all-error" hidden></p>
     <p class="muted">Every NARM form in one file: ${R.printAllOrder.map(id => (R.forms[id] || R.blankForms.find(f => f.id === id)).title.replace("Form ", "")).join(", ")}. The forms the app fills in use what you picked on each form's screen (or the first ones in date order if you haven't picked).</p>
