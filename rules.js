@@ -1039,6 +1039,18 @@ const PEP_RULES = {
     linkUrl: "https://www.acog.org/clinical/clinical-guidance/practice-bulletin/articles/2020/06/gestational-hypertension-and-preeclampsia"
   },
 
+  // Calculated blood loss from a postpartum hematocrit (Tiney, Dec 10 2026): Stafford et al., Am J Obstet Gynecol 2008;199:519.e1-7.
+  // Blood volume = 0.75 × (height in × 50 + weight lb × 25); loss = volume × (Hct before − Hct after) / Hct before. Nothing saved.
+  bloodLoss: {
+    title: "Calculated blood loss",
+    intro: "Works out blood loss from the drop in hematocrit (Stafford formula). Nothing is saved.",
+    timingNote: "The postpartum draw is most accurate 24–48 hours after birth. Hemoglobin and hematocrit fall fastest in the first 6–12 hours, so an earlier draw can underestimate the loss.",
+    pphMl: 1000,
+    pph: "In the PPH range: 1,000 mL or more (ACOG definition).",
+    belowPph: "Below the PPH range (under 1,000 mL).",
+    source: "Stafford I, et al. Visually estimated and calculated blood loss in vaginal and cesarean delivery. Am J Obstet Gynecol 2008;199:519.e1-7."
+  },
+
   // Edinburgh Postnatal Depression Scale (Tiney, Dec 10 2026): the client answers on the midwife's phone at a home visit.
   // Items and scoring as published: Cox, Holden & Sagovsky (1987); free to reproduce with the source cited.
   // Each answer lists its score; answers stay in the printed order (items 3 and 5-10 score from 3 down to 0).

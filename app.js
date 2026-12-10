@@ -1997,6 +1997,7 @@ function renderLearn() {
   if (learnState.step === "weight") return renderWeightTool();
   if (learnState.step === "cchd") return renderCchdTool();
   if (learnState.step === "pe") return renderPreeclampsiaTool();
+  if (learnState.step === "ebl") return renderBloodLossTool();
   const lib = R.readingLists.mwcLibrary, read = booksRead();
   const byTitle = (a, b) => a.title.localeCompare(b.title);
   const topics = [...new Set(lib.books.map(b => b.topic))].sort((a, b) => a.localeCompare(b));
@@ -2004,7 +2005,7 @@ function renderLearn() {
     ${shows("studyCard") ? `<div class="card"><h2>Study tied to what you log</h2><p class="muted">Coming soon.</p></div>` : ""}
     ${shows("referenceCard") ? `<div class="card"><h2>Reference Materials</h2><p class="muted">Coming soon.</p></div>` : ""}
     ${shows("founding") ? businessCoursesHtml() : ""}
-    <div class="card"><details class="card-fold" id="bedside" ${bedsideOpen ? "open" : ""}><summary><h2>Digital Tools</h2></summary><div class="stack"><button class="ghost" id="open-edd" type="button">${esc(R.dueDate.title)} ›</button><button class="ghost" id="open-apgar" type="button">${esc(R.apgar.title)} ›</button><button class="ghost" id="open-epds" type="button">${esc(R.epds.title)} ›</button><button class="ghost" id="open-latch" type="button">${esc(R.latch.title)} ›</button><button class="ghost" id="open-bishop" type="button">${esc(R.bishop.title)} ›</button><button class="ghost" id="open-weight" type="button">${esc(R.weightLoss.title)} ›</button><button class="ghost" id="open-cchd" type="button">${esc(R.cchd.title)} ›</button><button class="ghost" id="open-pe" type="button">${esc(R.preeclampsia.title)} ›</button><p class="muted">More tools coming soon.</p></div></details></div>
+    <div class="card"><details class="card-fold" id="bedside" ${bedsideOpen ? "open" : ""}><summary><h2>Digital Tools</h2></summary><div class="stack"><button class="ghost" id="open-edd" type="button">${esc(R.dueDate.title)} ›</button><button class="ghost" id="open-apgar" type="button">${esc(R.apgar.title)} ›</button><button class="ghost" id="open-epds" type="button">${esc(R.epds.title)} ›</button><button class="ghost" id="open-latch" type="button">${esc(R.latch.title)} ›</button><button class="ghost" id="open-bishop" type="button">${esc(R.bishop.title)} ›</button><button class="ghost" id="open-weight" type="button">${esc(R.weightLoss.title)} ›</button><button class="ghost" id="open-cchd" type="button">${esc(R.cchd.title)} ›</button><button class="ghost" id="open-pe" type="button">${esc(R.preeclampsia.title)} ›</button><button class="ghost" id="open-ebl" type="button">${esc(R.bloodLoss.title)} ›</button><p class="muted">More tools coming soon.</p></div></details></div>
     <div class="card" id="lib-card"><details class="library"><summary>${esc(lib.title)}</summary>
       <p class="muted">${lib.books.length} books in ${topics.length} topics. ${MARKS_LEGEND}</p>
       <input type="search" id="lib-search" placeholder="Search by title or author" aria-label="Search the library">
@@ -2019,6 +2020,7 @@ function renderLearn() {
   view.querySelector("#bedside").ontoggle = e => { bedsideOpen = e.target.open; };
   view.querySelector("#open-edd").onclick = () => { learnState = { step: "edd" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-apgar").onclick = () => { learnState = { step: "apgar" }; renderLearn(); window.scrollTo(0, 0); };
+  view.querySelector("#open-ebl").onclick = () => { learnState = { step: "ebl" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-pe").onclick = () => { learnState = { step: "pe" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-cchd").onclick = () => { learnState = { step: "cchd" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-weight").onclick = () => { learnState = { step: "weight" }; renderLearn(); window.scrollTo(0, 0); };
@@ -2335,6 +2337,55 @@ function renderPreeclampsiaTool() {
   });
   document.getElementById("back").onclick = () => { learnState = { step: "home" }; renderLearn(); };
   document.getElementById("pe-clear").onclick = () => { peInput = {}; renderPreeclampsiaTool(); };
+  draw();
+}
+
+// ---------- Bedside Tools: calculated blood loss (Tiney, Dec 10 2026; Stafford 2008) ----------
+let eblInput = { unit: "us" };   // memory only
+function renderBloodLossTool() {
+  const B = R.bloodLoss, inp = eblInput, us = inp.unit === "us";
+  const box = (k, label, attrs) => `<label>${label}<input type="number" ${attrs} data-b="${k}" value="${esc(inp[k] ?? "")}"></label>`;
+  view.innerHTML = `<button class="back" id="back">‹ Back</button><h1>${esc(B.title)}</h1><p class="muted">${esc(B.intro)}</p>
+    <div class="card stack">
+      <div class="chips row">${[["us", "ft, in + lb"], ["metric", "cm + kg"]].map(([v, t]) => `<label><input type="radio" name="b-unit" value="${v}" ${inp.unit === v ? "checked" : ""}><span>${t}</span></label>`).join("")}</div>
+      <fieldset><span class="q">Height</span>${us ? `<div class="row2">${box("ft", "Feet", 'inputmode="numeric" min="3" max="7"')}${box("in", "Inches", 'inputmode="decimal" min="0" max="11.9" step="0.5"')}</div>` : box("cm", "Centimeters", 'inputmode="decimal" min="100" max="220"')}</fieldset>
+      <fieldset><span class="q">Weight at the end of pregnancy</span>${us ? box("lb", "Pounds", 'inputmode="decimal" min="70" max="500"') : box("kg", "Kilograms", 'inputmode="decimal" min="30" max="230"')}</fieldset>
+    </div>
+    <div class="card stack"><h2>Hematocrit</h2><div class="row2">
+      ${box("pre", "Before birth %", 'inputmode="decimal" min="15" max="60" step="0.1"')}${box("post", "After birth %", 'inputmode="decimal" min="10" max="60" step="0.1"')}</div>
+      <p class="muted">${esc(B.timingNote)}</p></div>
+    <div class="card" id="b-result"></div>
+    <p class="muted small-link">${esc(B.source)}</p>
+    <button class="ghost" id="b-clear" type="button">Clear</button>`;
+  const n = k => (inp[k] ?? "") === "" ? null : +inp[k];
+  const draw = () => {
+    const out = document.getElementById("b-result");
+    const inches = us ? (n("ft") === null && n("in") === null ? null : (n("ft") || 0) * 12 + (n("in") || 0)) : (n("cm") === null ? null : n("cm") / 2.54);
+    const pounds = us ? n("lb") : (n("kg") === null ? null : n("kg") / 0.45359237);
+    const pre = n("pre"), post = n("post");
+    if (!inches || !pounds || !pre || post === null) { out.innerHTML = `<h2>Result</h2><p class="muted">Enter height, weight and both hematocrits.</p>`; return; }
+    const vol = 0.75 * (inches * 50 + pounds * 25), share = (pre - post) / pre;
+    if (share <= 0) { out.innerHTML = `<h2>Result</h2><p>No drop in hematocrit, so no loss can be calculated.</p><p class="muted">Pregnancy blood volume: about ${Math.round(vol).toLocaleString()} mL.</p>`; return; }
+    const loss = vol * share, pph = loss >= B.pphMl;
+    out.innerHTML = `<h2>Result</h2><p class="epds-total">${Math.round(loss).toLocaleString()} <span class="muted">mL</span></p>
+      <p class="muted">${Math.round(share * 1000) / 10}% of a pregnancy blood volume of about ${Math.round(vol).toLocaleString()} mL.</p>
+      <p class="cchd-result cchd-${pph ? "fail" : "pass"}">${esc(pph ? B.pph : B.belowPph)}</p>`;
+  };
+  view.querySelectorAll("[data-b]").forEach(i => i.oninput = () => { inp[i.dataset.b] = i.value; draw(); });
+  view.querySelectorAll('input[name="b-unit"]').forEach(r => r.onchange = () => {
+    // Switching converts what's typed (ft/in/lb ↔ cm/kg).
+    const keep = { unit: r.value, pre: inp.pre, post: inp.post };
+    if (r.value === "metric") {
+      if (n("ft") !== null || n("in") !== null) keep.cm = String(Math.round(((n("ft") || 0) * 12 + (n("in") || 0)) * 2.54));
+      if (n("lb") !== null) keep.kg = String(Math.round(n("lb") * 0.45359237 * 10) / 10);
+    } else {
+      if (n("cm") !== null) { const t = n("cm") / 2.54; keep.ft = String(Math.floor(t / 12)); keep.in = String(Math.round((t % 12) * 2) / 2); }
+      if (n("kg") !== null) keep.lb = String(Math.round(n("kg") / 0.45359237));
+    }
+    eblInput = keep; renderBloodLossTool();
+  });
+  document.getElementById("back").onclick = () => { learnState = { step: "home" }; renderLearn(); };
+  document.getElementById("b-clear").onclick = () => { eblInput = { unit: inp.unit }; renderBloodLossTool(); };
   draw();
 }
 
