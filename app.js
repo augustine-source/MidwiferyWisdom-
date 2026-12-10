@@ -834,7 +834,6 @@ function renderProgress() {
   if (shows("myPath")) html += decisionsMadeHtml();
   if (shows("practice")) html += practiceProgressHtml();
   if (shows("applying")) html += checklistProgressHtml();
-  if (shows("reading")) html += readingProgressHtml();
   if (!births && !narmForms && !shows("myPath") && !shows("reading") && !shows("practice")) html += `<div class="card"><p>Nothing to track yet for the life cycles you've chosen.</p><p class="muted">You can change your life cycles anytime in Me.</p></div>`;
   if (births || narmForms) html += `<div class="card" id="phases"><h2>Clinical experience</h2>`;
   // Credentialing without Apprenticing sees only Phase 4, with its Form 113 button (Tiney, Dec 9 2026).
@@ -872,6 +871,7 @@ function renderProgress() {
   </details>`;
   if (births || narmForms) html += `</div>`;
   if (births) html += f201CardHtml();
+  if (shows("reading")) html += readingProgressHtml();   // Reading always last on Progress (Tiney, Dec 10 2026)
   view.innerHTML = html + disclaimer();
   view.querySelectorAll("#phases > details, #reading-progress > details").forEach(d => d.ontoggle = () => {
     if (d.open) phasesOpen.add(d.dataset.group); else phasesOpen.delete(d.dataset.group);
