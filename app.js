@@ -460,12 +460,17 @@ function renderSimpleHome() {
       <p class="muted swipe-hint">‹ Swipe left to hide for 24 hours</p></div>`;
   }
   html += credentialRemindersHtml();
-  html += `<div class="card stack"><h2>Welcome</h2><p class="muted">You're ${esc(names.join(", "))}.</p>
+  html += shows("dueTracker")
+    ? `<div class="card stack"><h2>Welcome</h2><p>Keep your clients' due dates, your practice size and your credentials in one place.</p>
+      <button class="primary" id="home-add-due" type="button">＋ Add a due date</button></div>`   // Practicing (Tiney, Dec 10 2026)
+    : `<div class="card stack"><h2>Welcome</h2><p class="muted">You're ${esc(names.join(", "))}.</p>
     <p>Browse the Midwifery Wisdom Library in Learn.</p><a class="btn primary" href="#learn">Go to Learn</a></div>`;
   view.innerHTML = html + disclaimer();
   const card = document.getElementById("attention");
   if (card) enableSwipeToHide(card);
   wireCredentialReminders(renderSimpleHome);
+  const addDue = document.getElementById("home-add-due");
+  if (addDue) addDue.onclick = () => { nextLogState = { step: "dueAdd" }; location.hash = "#log"; };
 }
 
 // Swipe the "Needs your attention" card left to hide it for 24 hours.
