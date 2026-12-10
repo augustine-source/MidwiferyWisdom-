@@ -476,6 +476,9 @@ function renderSimpleHome() {
       <a class="btn primary" href="#log">Go to Log</a></div>`
     : `<div class="card stack"><h2>Welcome</h2><p class="muted">You're ${esc(names.join(", "))}.</p>
     <p>Browse the Midwifery Wisdom Library in Learn.</p><a class="btn primary" href="#learn">Go to Learn</a></div>`;
+  // Precepting companion card, under the Practicing welcome, no button (wording approved by Tiney, Dec 10 2026).
+  if (lifeCycles().includes("precepting") && !preceptingBlock(lifeCycles()))
+    html += `<div class="card stack" id="precepting-welcome"><h2>Precepting</h2><p><strong>Thank you for teaching the next generation of midwives.</strong> Precepting tools are coming soon: follow each of your students and their progress (with their permission), prepare their quarterly evaluations, and get reminders for your NARM preceptor registration renewal.</p></div>`;
   view.innerHTML = html + disclaimer();
   const card = document.getElementById("attention");
   if (card) enableSwipeToHide(card);
