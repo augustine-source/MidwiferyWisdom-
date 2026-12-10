@@ -2034,14 +2034,19 @@ function eddResults(inp) {
   const D = DD(), out = [], notes = [];
   const cycleAdj = inp.cons.cycle && inp.cycleLen ? Number(inp.cycleLen) - D.standardCycle : 0;
   const adjText = cycleAdj ? ` Moved ${Math.abs(cycleAdj)} day${Math.abs(cycleAdj) === 1 ? "" : "s"} ${cycleAdj > 0 ? "later" : "earlier"} for a ${inp.cycleLen}-day cycle.` : "";
-  if (inp.lmp) {
-    if (inp.naegele) out.push({ id: "naegele", label: D.naegele.label, edd: addDays(addDays(addMonthsClamped(inp.lmp, D.naegele.months), D.naegele.days), cycleAdj), notes: [D.naegele.source + "." + adjText] });
+  // Bleeding mistaken for a period: its first day is assessed as a second possible LMP (Tiney, Dec 10 2026).
+  const lmpRows = (lmp, tag, extraNote) => {
+    const rows = [];
+    if (inp.naegele) rows.push({ id: "naegele" + tag, label: D.naegele.label + (tag ? " (bleeding date as LMP)" : ""), edd: addDays(addDays(addMonthsClamped(lmp, D.naegele.months), D.naegele.days), cycleAdj), notes: [extraNote, D.naegele.source + "." + adjText] });
     if (inp.nichols && inp.firstBaby) {
       const first = inp.firstBaby === "yes";
-      out.push({ id: "nichols", label: D.nichols.label, edd: addDays(addDays(addMonthsClamped(inp.lmp, D.nichols.months), first ? D.nichols.firstBabyDays : D.nichols.laterBabyDays), cycleAdj),
-        notes: [`${first ? "First baby" : "Not the first baby"}: ${first ? "− 14" : "− 18"} days.${adjText}`, D.nichols.source + "."] });
+      rows.push({ id: "nichols" + tag, label: D.nichols.label + (tag ? " (bleeding date as LMP)" : ""), edd: addDays(addDays(addMonthsClamped(lmp, D.nichols.months), first ? D.nichols.firstBabyDays : D.nichols.laterBabyDays), cycleAdj),
+        notes: [extraNote, `${first ? "First baby" : "Not the first baby"}: ${first ? "− 14" : "− 18"} days.${adjText}`, D.nichols.source + "."] });
     }
-  }
+    return rows;
+  };
+  if (inp.lmp) out.push(...lmpRows(inp.lmp, "", ""));
+  if (inp.cons.bleeding && inp.bleedDate) out.push(...lmpRows(inp.bleedDate, "Bleed", `Using the first day of the bleeding, ${niceDate(inp.bleedDate)}, as the LMP.`));
   if (inp.cons.ovulation && inp.ovulation) out.push({ id: "ovulation", label: "Ovulation day", edd: addDays(inp.ovulation, D.conceptionToDue), notes: [`Ovulation + ${D.conceptionToDue} days.`] });
   const lmpRes = out.find(r => r.id === "naegele") || out.find(r => r.id === "nichols");
   const vsLmp = edd => { if (!lmpRes) return ""; const d = daysBetween(lmpRes.edd, edd); return d === 0 ? `Same as ${lmpRes.label}.` : `${Math.abs(d)} day${Math.abs(d) === 1 ? "" : "s"} ${d > 0 ? "later" : "earlier"} than ${lmpRes.label}.`; };
@@ -2073,7 +2078,8 @@ function renderDueDateTool() {
   const D = DD(), inp = eddInput, cons = inp.cons;
   const consRow = c => `<label><input type="checkbox" data-cons="${c.id}" ${cons[c.id] ? "checked" : ""}><span>${esc(c.label)}</span></label>
     ${c.id === "cycle" && cons.cycle ? `<input type="number" data-in="cycleLen" inputmode="numeric" min="18" max="60" placeholder="Usual cycle length in days" value="${esc(inp.cycleLen || "")}" aria-label="Usual cycle length in days">` : ""}
-    ${c.id === "ovulation" && cons.ovulation ? `<input type="date" data-in="ovulation" max="${today()}" value="${esc(inp.ovulation || "")}" aria-label="Day of ovulation">` : ""}`;
+    ${c.id === "ovulation" && cons.ovulation ? `<input type="date" data-in="ovulation" max="${today()}" value="${esc(inp.ovulation || "")}" aria-label="Day of ovulation">` : ""}
+    ${c.id === "bleeding" && cons.bleeding ? `<label>First day of the bleeding<input type="date" data-in="bleedDate" max="${today()}" value="${esc(inp.bleedDate || "")}"></label>` : ""}`;
   view.innerHTML = `<button class="back" id="back">‹ Back</button><h1>${esc(D.title)}</h1><p class="muted">${esc(D.intro)}</p>
     <div class="card stack" id="edd-form">
       <h2>Last menstrual period</h2>
@@ -2173,7 +2179,7 @@ function renderDueAdd(picks) {
     <form id="due-form" class="card" novalidate><p class="error" id="form-error" hidden></p>
       ${picks ? `<fieldset><span class="q">Which due date are you using?</span><div class="chips">${picks.map((p, i) => `<label><input type="radio" name="pick" value="${i}"><span>${esc(p.label)}: <strong>${esc(niceDate(p.edd))}</strong></span></label>`).join("")}</div></fieldset>`
         : `<fieldset><label class="q" for="due-edd">Due date</label><input type="date" id="due-edd"></fieldset>
-           <fieldset><span class="q">How was it worked out?</span><div class="chips">${Object.entries(M).map(([k, v]) => `<label><input type="radio" name="method" value="${k}"><span>${esc(v)}</span></label>`).join("")}</div></fieldset>`}
+           <fieldset><span class="q">How was it worked out?</span><div class="chips">${Object.entries(M).filter(([k]) => !k.endsWith("Bleed")).map(([k, v]) => `<label><input type="radio" name="method" value="${k}"><span>${esc(v)}</span></label>`).join("")}</div></fieldset>`}
       <fieldset><label class="q" for="due-code">Client code</label><input type="text" id="due-code" name="clientCode" autocomplete="off"></fieldset>
       <div class="row2"><fieldset><label class="q" for="due-g">G</label><input type="number" id="due-g" inputmode="numeric" min="1" max="30"></fieldset>
         <fieldset><label class="q" for="due-p">P</label><input type="number" id="due-p" inputmode="numeric" min="0" max="30"></fieldset></div>
