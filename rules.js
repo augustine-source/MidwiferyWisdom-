@@ -921,9 +921,9 @@ const PEP_RULES = {
     conceptionToDue: 266,        // conception or ovulation to due date
     // Naegele: LMP + 1 year − 3 months + 7 days. Assumes a 28-day cycle.
     naegele: { months: 9, days: 7, label: "Naegele's rule", source: "LMP + 1 year − 3 months + 7 days" },
-    // Wood's rule (Nichols' rule): Carol Wood Nichols, "Postdate Pregnancy, Part II", Journal of Nurse-Midwifery, 1985.
+    // Nichols' Rule (named by Tiney, Dec 10 2026; formerly called Wood's rule): Carol Wood Nichols, "Postdate Pregnancy, Part II", Journal of Nurse-Midwifery, 1985.
     // First baby: LMP + 1 year − 2 months − 14 days; later babies: − 18 days. Confirmed by Tiney, Dec 10 2026.
-    nichols: { months: 10, firstBabyDays: -14, laterBabyDays: -18, label: "Wood's rule (Nichols' rule)",
+    nichols: { months: 10, firstBabyDays: -14, laterBabyDays: -18, label: "Nichols' Rule",
       source: "Nichols CW, Postdate Pregnancy Part II, Journal of Nurse-Midwifery, 1985. First baby: LMP + 1 year − 2 months − 14 days; later babies: − 18 days" },
     // Both LMP rules move later or earlier by the days her usual cycle is longer or shorter than 28.
     standardCycle: 28,
@@ -952,7 +952,7 @@ const PEP_RULES = {
     // Fundal height: centimeters roughly equal weeks between 20 and 36 weeks. A rough estimate only; ACOG doesn't use it
     // to set due dates. Flag (information only) when it differs from the LMP weeks by more than 2 cm (Tiney, Dec 10 2026).
     fundal: { fromWeeks: 20, toWeeks: 36, flagCm: 2, note: "A rough estimate only: between 20 and 36 weeks, centimeters roughly equal weeks. ACOG does not use fundal height to set a due date." },
-    methods: { naegele: "Naegele's rule", nichols: "Wood's rule (Nichols')", naegeleBleed: "Naegele's rule, bleeding date as LMP", nicholsBleed: "Wood's rule, bleeding date as LMP", ovulation: "Ovulation day", ultrasound: "Ultrasound", conception: "Conception date", fundal: "Fundal height", other: "Other or already set" }
+    methods: { naegele: "Naegele's rule", nichols: "Nichols' Rule", naegeleBleed: "Naegele's rule, bleeding date as LMP", nicholsBleed: "Nichols' Rule, bleeding date as LMP", ovulation: "Ovulation day", ultrasound: "Ultrasound", conception: "Conception date", fundal: "Fundal height", other: "Other or already set" }
   },
   // Practicing → Log: due date tracker (Tiney, Dec 10 2026). Pregnant list (weeks from the due date she chose), then
   // after "Birthed" the Postpartum and Newborn lists (hours to 48 hours, days to day 6, then weeks); both drop off at 8 weeks.
