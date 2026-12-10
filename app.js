@@ -2076,10 +2076,12 @@ function eddResults(inp) {
 }
 function renderDueDateTool() {
   const D = DD(), inp = eddInput, cons = inp.cons;
+  // Each consideration's extra box sits below its tick, outside the tick's chip, with its own label (spacing fix, Tiney, Dec 10 2026).
+  const extra = (label, input) => `<div class="cons-extra"><span class="q">${esc(label)}</span>${input}</div>`;
   const consRow = c => `<label><input type="checkbox" data-cons="${c.id}" ${cons[c.id] ? "checked" : ""}><span>${esc(c.label)}</span></label>
-    ${c.id === "cycle" && cons.cycle ? `<input type="number" data-in="cycleLen" inputmode="numeric" min="18" max="60" placeholder="Usual cycle length in days" value="${esc(inp.cycleLen || "")}" aria-label="Usual cycle length in days">` : ""}
-    ${c.id === "ovulation" && cons.ovulation ? `<input type="date" data-in="ovulation" max="${today()}" value="${esc(inp.ovulation || "")}" aria-label="Day of ovulation">` : ""}
-    ${c.id === "bleeding" && cons.bleeding ? `<label>First day of the bleeding<input type="date" data-in="bleedDate" max="${today()}" value="${esc(inp.bleedDate || "")}"></label>` : ""}`;
+    ${c.id === "cycle" && cons.cycle ? extra("Usual cycle length (days)", `<input type="number" data-in="cycleLen" inputmode="numeric" min="18" max="60" value="${esc(inp.cycleLen || "")}" aria-label="Usual cycle length in days">`) : ""}
+    ${c.id === "ovulation" && cons.ovulation ? extra("Day of ovulation", `<input type="date" data-in="ovulation" max="${today()}" value="${esc(inp.ovulation || "")}" aria-label="Day of ovulation">`) : ""}
+    ${c.id === "bleeding" && cons.bleeding ? extra("First day of the bleeding", `<input type="date" data-in="bleedDate" max="${today()}" value="${esc(inp.bleedDate || "")}" aria-label="First day of the bleeding">`) : ""}`;
   view.innerHTML = `<button class="back" id="back">‹ Back</button><h1>${esc(D.title)}</h1><p class="muted">${esc(D.intro)}</p>
     <div class="card stack" id="edd-form">
       <h2>Last menstrual period</h2>
