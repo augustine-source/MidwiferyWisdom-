@@ -247,7 +247,7 @@ function primaryOnlyLog() { return !shows("births") && shows("primaryLog"); }
 // Precepting needs Practicing on and Apprenticing off (Tiney, Dec 9 2026).
 function preceptingBlock(picked) {
   if (picked.includes("apprenticing")) return "Not available while you're Apprenticing.";
-  if (!picked.includes("practicing")) return "Tick Practicing to choose this.";
+  if (!picked.includes("practicing")) return "Must be a practicing midwife to be a preceptor.";
   return "";
 }
 function cyclePickerHtml(picked) {
@@ -263,9 +263,11 @@ function cyclePickerHtml(picked) {
 function wireCyclePicker(holder, onChange) {
   const picked = () => [...holder.querySelectorAll('input[name="cycle"]:checked')].map(i => i.value);
   holder.addEventListener("change", () => {
-    const p = picked().filter(id => id !== "precepting" || !preceptingBlock(picked()));
+    const raw = picked();
+    const dropped = raw.includes("precepting") && !!preceptingBlock(raw);
+    const p = raw.filter(id => id !== "precepting" || !dropped);
     holder.innerHTML = cyclePickerHtml(p);
-    if (onChange) onChange(p);
+    if (onChange) onChange(p, dropped);
   });
   return picked;
 }
@@ -2501,9 +2503,12 @@ function renderMe() {
   wireTrainingsCard();
   view.querySelectorAll("[data-birthwork]").forEach(b => b.onclick = () => { meState = { step: "birthWork", id: b.dataset.birthwork, otherId: b.dataset.other }; renderMe(); });
   wireApplicationCard();
-  wireCyclePicker(document.getElementById("cycle-picker"), p => {
+  wireCyclePicker(document.getElementById("cycle-picker"), (p, dropped) => {
     const err = document.getElementById("cycle-error");
-    if (!p.length) { err.hidden = false; document.getElementById("cycle-picker").innerHTML = cyclePickerHtml(lifeCycles()); return; }
+    if (!p.length) {
+      // Unticking Practicing while only Precepting is left (Tiney, Dec 10 2026).
+      err.textContent = dropped ? "Must be a practicing midwife to be a preceptor." : "Keep at least one ticked.";
+      err.hidden = false; document.getElementById("cycle-picker").innerHTML = cyclePickerHtml(lifeCycles()); return; }
     const st = loadSettings(); st.lifeCycles = p; saveSettings(st);
     const y = window.scrollY; renderMe(); window.scrollTo(0, y);
   });
