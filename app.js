@@ -463,6 +463,10 @@ function renderSimpleHome() {
   html += shows("dueTracker")
     ? `<div class="card stack"><h2>Welcome</h2><p>Keep your clients' due dates, your practice size and your credentials in one place.</p>
       <button class="primary" id="home-add-due" type="button">＋ Add a due date</button></div>`   // Practicing (Tiney, Dec 10 2026)
+    : shows("applying")   // Credentialing (wording approved by Tiney, Dec 10 2026)
+    ? `<div class="card stack"><h2>Welcome</h2><p>You've done the hard work of your clinicals. Now you're turning it into your credential. Applying, testing, finishing Phase 4 and licensing can feel like a lot of paperwork and waiting, but each step brings you closer to practicing as a midwife. You're almost there.</p>
+      <p>Start in Log. Tick each step of Applying, Testing, Phase 4 and Licensing as you finish it, and log your Phase 4 births. Progress shows how far along you are in each part. Keep your signed scans in Me → NARM application.</p>
+      <a class="btn primary" href="#log">Go to Log</a></div>`
     : shows("myPath")   // Exploring (wording by Tiney, Dec 10 2026)
     ? `<div class="card stack"><h2>Welcome</h2><p>You're exploring midwifery: learning what it is, where it's practiced, and which path to becoming a midwife fits your life. Take your time; there's no wrong order.</p>
       <p>Start in Log with <strong>My midwifery pathway</strong>. Answer a few questions about what you envision, and get recommendations. Plus compare schools side by side, track the books you've read and the birth work trainings you've attended. When you've chosen a pathway, Progress shows your next steps.</p>
