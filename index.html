@@ -43,6 +43,20 @@
   .book-read input { width: 20px; height: 20px; accent-color: var(--accent); }
   #lib-search { width: 100%; margin: 4px 0 8px; }
   .chips label.disabled { opacity: .55; }
+  .apgar-grid { display: grid; grid-template-columns: 1fr repeat(3, 52px); gap: 8px 6px; align-items: center; }
+  .apgar-head { text-align: center; font-size: .8rem; color: var(--muted, #6b6475); }
+  .apgar-desc { font-size: .95rem; line-height: 1.3; }
+  .apgar-desc strong { display: inline-block; min-width: 1.1em; }
+  .apgar-cell { display: flex; justify-content: center; }
+  .apgar-cell input { position: absolute; opacity: 0; pointer-events: none; }
+  .apgar-cell span { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px;
+    border: 1.5px solid var(--line); font-weight: 600; cursor: pointer; }
+  .apgar-cell input:checked + span { border-color: var(--accent); background: var(--accent); color: #fff; }
+  .apgar-cell input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .apgar-totals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+  .apgar-total { display: flex; flex-direction: column; gap: 2px; }
+  .apgar-total strong { font-size: 1.8rem; }
+  .apgar-total .small { font-size: .75rem; }
   .read-mark { font-size: .9rem; white-space: nowrap; color: var(--yes, green); min-width: 52px; text-align: right; }
   #add-book label { display: block; margin-top: 8px; }
   #add-book button { width: 100%; margin-top: 12px; }
@@ -232,10 +246,10 @@
 </nav>
 
 <!-- VERSION: stamp-version.sh changes this on every save, so phones fetch the new files instead of old saved copies -->
-<script>window.APP_VERSION = "20261210084819";</script>
-<script src="rules.js?v=20261210084819"></script>
-<script src="engine.js?v=20261210084819"></script>
-<script src="app.js?v=20261210084819"></script>
+<script>window.APP_VERSION = "20261210085636";</script>
+<script src="rules.js?v=20261210085636"></script>
+<script src="engine.js?v=20261210085636"></script>
+<script src="app.js?v=20261210085636"></script>
 <script>
   // If this page is an old saved copy, load the newest version.
   // Checks when the page opens and each time she comes back to the app (switching back from another app or tab).

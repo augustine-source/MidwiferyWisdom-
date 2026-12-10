@@ -1992,6 +1992,7 @@ function wireReadingProgress() {
 let bedsideOpen = false;   // Bedside Tools starts closed; stays open while she uses the app (Tiney, Dec 10 2026)
 function renderLearn() {
   if (learnState.step === "edd") return renderDueDateTool();
+  if (learnState.step === "apgar") return renderApgarTool();
   const lib = R.readingLists.mwcLibrary, read = booksRead();
   const byTitle = (a, b) => a.title.localeCompare(b.title);
   const topics = [...new Set(lib.books.map(b => b.topic))].sort((a, b) => a.localeCompare(b));
@@ -1999,7 +2000,7 @@ function renderLearn() {
     ${shows("studyCard") ? `<div class="card"><h2>Study tied to what you log</h2><p class="muted">Coming soon.</p></div>` : ""}
     ${shows("referenceCard") ? `<div class="card"><h2>Reference Materials</h2><p class="muted">Coming soon.</p></div>` : ""}
     ${shows("founding") ? businessCoursesHtml() : ""}
-    <div class="card"><details class="card-fold" id="bedside" ${bedsideOpen ? "open" : ""}><summary><h2>Bedside Tools</h2></summary><div class="stack"><button class="ghost" id="open-edd" type="button">${esc(R.dueDate.title)} ›</button><p class="muted">More tools coming soon.</p></div></details></div>
+    <div class="card"><details class="card-fold" id="bedside" ${bedsideOpen ? "open" : ""}><summary><h2>Bedside Tools</h2></summary><div class="stack"><button class="ghost" id="open-edd" type="button">${esc(R.dueDate.title)} ›</button><button class="ghost" id="open-apgar" type="button">${esc(R.apgar.title)} ›</button><p class="muted">More tools coming soon.</p></div></details></div>
     <div class="card" id="lib-card"><details class="library"><summary>${esc(lib.title)}</summary>
       <p class="muted">${lib.books.length} books in ${topics.length} topics. ${MARKS_LEGEND}</p>
       <input type="search" id="lib-search" placeholder="Search by title or author" aria-label="Search the library">
@@ -2013,6 +2014,7 @@ function renderLearn() {
     </details></div>` + disclaimer();
   view.querySelector("#bedside").ontoggle = e => { bedsideOpen = e.target.open; };
   view.querySelector("#open-edd").onclick = () => { learnState = { step: "edd" }; renderLearn(); window.scrollTo(0, 0); };
+  view.querySelector("#open-apgar").onclick = () => { learnState = { step: "apgar" }; renderLearn(); window.scrollTo(0, 0); };
   const search = view.querySelector("#lib-search"), results = view.querySelector("#lib-results");
   search.addEventListener("input", () => {
     const q = search.value.trim().toLowerCase();
@@ -2139,6 +2141,33 @@ function renderDueDateTool() {
   document.getElementById("back").onclick = () => { learnState = { step: "home" }; renderLearn(); };
   document.getElementById("edd-clear").onclick = () => { eddInput = { naegele: true, nichols: true, cons: {} }; renderDueDateTool(); };
   drawResults();
+}
+
+// ---------- Bedside Tools: APGAR score (Tiney, Dec 10 2026) ----------
+// Reference while charting: tap 0, 1 or 2 for each sign at 1, 5 and 10 minutes; totals add up. Kept in memory only.
+let apgarInput = {};   // { "pulse-5": 2, ... }
+function apgarTotal(m) {
+  const vals = R.apgar.signs.map(s => apgarInput[`${s.id}-${m}`]);
+  return { sum: vals.reduce((a, v) => a + (v ?? 0), 0), done: vals.filter(v => v !== undefined).length };
+}
+function renderApgarTool() {
+  const A = R.apgar, mins = A.minutes;
+  const totals = () => mins.map(m => { const t = apgarTotal(m);
+    return `<div class="apgar-total"><span class="muted">${m} min</span><strong>${t.done ? t.sum : "–"}</strong>${t.done && t.done < 5 ? `<span class="muted small">${t.done} of 5</span>` : ""}</div>`; }).join("");
+  view.innerHTML = `<button class="back" id="back">‹ Back</button><h1>${esc(A.title)}</h1><p class="muted">${esc(A.intro)}</p>
+    ${A.signs.map(s => `<div class="card apgar-sign"><h2>${esc(s.name)}</h2>
+      <div class="apgar-grid"><span></span>${mins.map(m => `<span class="apgar-head">${m} min</span>`).join("")}
+      ${s.ratings.map((r, v) => `<span class="apgar-desc"><strong>${v}</strong> ${esc(r)}</span>${mins.map(m =>
+        `<label class="apgar-cell"><input type="radio" name="ap-${s.id}-${m}" value="${v}" data-sign="${s.id}" data-min="${m}" ${apgarInput[`${s.id}-${m}`] === v ? "checked" : ""} aria-label="${esc(s.name)}, ${m} minute, ${v}"><span>${v}</span></label>`).join("")}`).join("")}
+      </div></div>`).join("")}
+    <div class="card"><h2>Total</h2><div class="apgar-totals" id="apgar-totals">${totals()}</div></div>
+    <button class="ghost" id="apgar-clear" type="button">Clear</button>`;
+  view.querySelectorAll(".apgar-cell input").forEach(i => i.onchange = () => {
+    apgarInput[`${i.dataset.sign}-${i.dataset.min}`] = +i.value;
+    document.getElementById("apgar-totals").innerHTML = totals();
+  });
+  document.getElementById("back").onclick = () => { learnState = { step: "home" }; renderLearn(); };
+  document.getElementById("apgar-clear").onclick = () => { apgarInput = {}; renderApgarTool(); };
 }
 
 // ---------- Practicing → Log: due date tracker (Tiney, Dec 10 2026) ----------

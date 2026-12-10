@@ -914,6 +914,21 @@ const PEP_RULES = {
   // ---------- Bedside Tools → Due date calculator (Tiney, Dec 10 2026) ----------
   // ADVISORY ONLY: shows every method's due date side by side with the evidence and takes no stance. The midwife
   // decides the due date and records it in her own charting. Nothing typed here is saved unless she taps "Log this".
+  // APGAR score (Tiney, Dec 10 2026): a quick reference while charting after the birth, not for diagnosis.
+  // Columns 1, 5 and 10 minutes, always shown. Nothing is saved. Criteria: Apgar (1953), as in AAP/ACOG Committee Opinion 644 (2015).
+  apgar: {
+    title: "APGAR score",
+    intro: "Tap the rating for each sign at 1, 5 and 10 minutes. The totals add up below. Nothing is saved.",
+    minutes: [1, 5, 10],
+    signs: [
+      { id: "appearance", name: "Appearance (color)", ratings: ["Blue or pale all over", "Body pink, hands and feet blue", "Pink all over"] },
+      { id: "pulse", name: "Pulse (heart rate)", ratings: ["Absent", "Below 100", "100 or more"] },
+      { id: "grimace", name: "Grimace (reflex irritability)", ratings: ["No response to stimulation", "Grimace", "Cry, cough, sneeze or pulls away"] },
+      { id: "activity", name: "Activity (muscle tone)", ratings: ["Limp", "Some flexion", "Active motion"] },
+      { id: "respiration", name: "Respiration (breathing effort)", ratings: ["Absent", "Slow, irregular, weak cry", "Good, strong cry"] }
+    ]
+  },
+
   dueDate: {
     title: "Due date calculator",
     intro: "Shows the due date by each method side by side, with the evidence. Advisory only: you choose the due date and record it in your charting.",
