@@ -1565,9 +1565,9 @@ const PEP_RULES = {
       "At each beep, tap the button closest to the doppler's number.",
       "If you can't hear the tones clearly, or they're too jumpy to count, don't tap. That beep is left blank and doesn't count toward the baseline.",
       "Tap Contraction when one starts and again when it ends. Tap Movement each time the baby moves.",
-      "The baseline appears once you have 2 minutes (24 taps in a row) all within 15 beats of their average. It keeps updating as you go.",
-      "Any tap outside the range (more than 15 above or below the baseline) doesn't count toward the baseline, even a single one.",
-      "After 10 minutes, the listen needs at least 24 usable taps. Fewer than that, and the listen is invalid."
+      "The baseline appears once you have 2 minutes (24 counts in a row) all within 15 beats of their average. It keeps updating as you go.",
+      "Any count outside the range (more than 15 above or below the baseline) doesn't count toward the baseline.",
+      "After 10 minutes, the listen needs at least 24 usable counts. Fewer than that, and the listen is invalid."
     ],
     source: [
       "Macones GA et al. The 2008 NICHD workshop report on electronic fetal monitoring. Obstet Gynecol 2008;112(3):661–666.",

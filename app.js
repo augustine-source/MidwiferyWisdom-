@@ -2728,11 +2728,11 @@ function renderFhtTool() {
     const st = fhtState, b = fhtBaseline(st), now = fhtNow();
     document.getElementById("fht-graph").innerHTML = fhtGraph(st, b);
     let line;
-    if (b.valid && b.base !== null) line = `<p class="fht-base-text"><strong>Baseline ${b.base}</strong> <span class="muted">range ${b.base - F.range}–${b.base + F.range}</span></p><p class="muted small">${b.finished ? "Final" : st.end !== null ? `Stopped at ${mss(st.end * 1000)}. Tap Resume to carry on` : "Tentative, still updating"}. From ${b.usable} usable tap${b.usable === 1 ? "" : "s"}.</p>`;
-    else if (b.finished) line = `<div class="cchd-result cchd-fail"><strong>Invalid.</strong> Only ${b.usable} usable tap${b.usable === 1 ? "" : "s"} in 10 minutes. At least ${F.minRun} are needed to find a baseline.</div>`;
+    if (b.valid && b.base !== null) line = `<p class="fht-base-text"><strong>Baseline ${b.base}</strong> <span class="muted">range ${b.base - F.range}–${b.base + F.range}</span></p><p class="muted small">${b.finished ? "Final" : st.end !== null ? `Stopped at ${mss(st.end * 1000)}. Tap Resume to carry on` : "Tentative, still updating"}. From ${b.usable} usable count${b.usable === 1 ? "" : "s"}.</p>`;
+    else if (b.finished) line = `<div class="cchd-result cchd-fail"><strong>Invalid.</strong> Only ${b.usable} usable count${b.usable === 1 ? "" : "s"} in 10 minutes. At least ${F.minRun} are needed to find a baseline.</div>`;
     else if (st.end !== null) line = `<p class="muted">Stopped at ${mss(st.end * 1000)} before a baseline was found. Tap Resume to carry on.</p>`;
     else line = `<p class="muted">${st.start === null ? "Tap Start to begin the 10-minute listen." : "Still updating."}</p>`;
-    document.getElementById("fht-status").innerHTML = `<p class="fht-clock"><strong>${mss(now * 1000)}</strong> <span class="muted">of 10:00 · ${b.taps} tap${b.taps === 1 ? "" : "s"}</span></p>${line}`;
+    document.getElementById("fht-status").innerHTML = `<p class="fht-clock"><strong>${mss(now * 1000)}</strong> <span class="muted">of 10:00 · ${b.taps} count${b.taps === 1 ? "" : "s"}</span></p>${line}`;
     document.getElementById("fht-controls").innerHTML = st.start === null ? `<button class="primary fht-go" id="fht-start" type="button">Start</button>`
       : running() ? `<button class="primary fht-go fht-stop" id="fht-stopbtn" type="button">Stop</button>`
       : !b.finished ? `<button class="primary fht-go" id="fht-start" type="button">Resume</button>` : "";
