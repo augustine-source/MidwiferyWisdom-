@@ -1018,9 +1018,6 @@ const PEP_RULES = {
     riskTitle: "1. Risk factors",
     risks: [
       "Born before 40 weeks (risk goes up with each week earlier)",
-      "Jaundice in the first 24 hours",
-      "An earlier bilirubin result close to the referral line",
-      "Bilirubin rising fast (more than 0.3 per hour in the first day, or more than 0.2 per hour after that)",
       "Parent or sibling who needed phototherapy or an exchange transfusion",
       "Family history or ancestry of inherited red blood cell disorders, including G6PD deficiency",
       "Exclusive breastfeeding with low intake",
