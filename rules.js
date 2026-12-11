@@ -1556,9 +1556,9 @@ const PEP_RULES = {
       "This does not replace a nonstress test (NST) or electronic fetal monitoring (CTG).",
       "It is meant for low-risk clients in a midwifery continuity-of-care model.",
       "Have your doppler serviced every year. Your own ear should confirm the doppler's readout.",
-      "This tool is a proprietary application of evidence-based ideas, owned exclusively by Augustine Colebrook.",
       "All clinical decisions based on the numbers entered are the responsibility of the midwife."
     ],
+    ownership: "© 2026 Augustine Colebrook. This tool's design and content are proprietary. It applies published, evidence-based methods (see sources below).",   // moved from the disclaimers, Tiney Dec 11 2026
     howTitle: "How to use it",
     how: [
       "Tap Start. The phone beeps every 5 seconds for 10 minutes.",

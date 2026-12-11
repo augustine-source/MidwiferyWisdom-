@@ -2722,6 +2722,7 @@ function renderFhtTool() {
     <div class="row2 fht-marks"><button type="button" class="ghost" id="fht-ctx">Contraction</button><button type="button" class="ghost" id="fht-move">Movement</button></div>
     <div class="card"><details class="card-fold" open><summary><h2>${esc(F.disclaimerTitle)}</h2></summary><ol class="cchd-steps">${F.disclaimers.map(t => `<li>${esc(t)}</li>`).join("")}</ol></details></div>
     <div class="card"><details class="card-fold" open><summary><h2>${esc(F.howTitle)}</h2></summary><ul class="cchd-steps">${F.how.map(t => `<li>${esc(t)}</li>`).join("")}</ul></details></div>
+    <p class="muted small-link">${esc(F.ownership)}</p>
     ${F.source.map(t => `<p class="muted small-link">${esc(t)}</p>`).join("")}
     <button class="ghost" id="fht-clear" type="button">Clear</button>`;
   let lastSlot = -1, lastKey = null;
