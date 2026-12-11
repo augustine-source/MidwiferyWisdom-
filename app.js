@@ -2650,32 +2650,30 @@ let fhtState = null, fhtTick = null, fhtAudio = null, fhtWake = null;
 const fhtNew = () => ({ start: null, end: null, slots: Array(R.fht.minutes * 60 / R.fht.everySec).fill(null), ctx: [], moves: [] });
 const fhtRound = v => Math.round(v / R.fht.step) * R.fht.step;
 const fhtMean = a => a.reduce((x, y) => x + y, 0) / a.length;
-// Indexes (into pts) that sit in a change: 3+ taps in a row, on consecutive beeps, all 15+ above (or all 15+ below) ref.
-function fhtChanges(pts, ref) {
-  const F = R.fht, out = new Set();
-  let run = [], dir = 0;
-  const flush = () => { if (run.length >= F.changeTaps) run.forEach(i => out.add(i)); run = []; dir = 0; };
-  pts.forEach((p, i) => {
-    const d = p.v - ref >= F.changeBy ? 1 : ref - p.v >= F.changeBy ? -1 : 0;
-    const joined = run.length && pts[run[run.length - 1]].k === p.k - 1 && d === dir;
-    if (d && joined) run.push(i); else { flush(); if (d) { run = [i]; dir = d; } }
-  });
-  flush();
-  return out;
+// Baseline rules (Tiney, Dec 11 2026): any tap outside the range (more than 15 from the baseline) doesn't count toward
+// the baseline, even a single one. It isn't called a deceleration or acceleration; it just isn't baseline.
+const fhtInRange = (v, base) => Math.abs(v - base) <= R.fht.range;
+function fhtSettle(vals) {   // baseline from in-range taps only; repeat until it stops moving
+  let base = fhtRound(fhtMean(vals)), use = vals;
+  for (let n = 0; n < 6; n++) {
+    use = vals.filter(v => fhtInRange(v, base)); if (!use.length) return { base: null, use };
+    const next = fhtRound(fhtMean(use)); if (next === base) break; base = next;
+  }
+  return { base, use: vals.filter(v => fhtInRange(v, base)) };
 }
 function fhtBaseline(st) {
   const F = R.fht, pts = st.slots.map((v, k) => ({ k, v })).filter(p => p.v !== null);
-  // Route 1: 24 taps in a row with no change from that stretch's own average.
+  // Shows once 24 taps in a row (consecutive beeps, no blanks) all sit inside the range of their own average.
   let established = false;
   for (let i = 0; i + F.minRun <= pts.length && !established; i++) {
     const w = pts.slice(i, i + F.minRun);
     if (w[w.length - 1].k - w[0].k !== F.minRun - 1) continue;
-    if (!fhtChanges(w, fhtMean(w.map(p => p.v))).size) established = true;
+    const vals = w.map(p => p.v), b = fhtRound(fhtMean(vals));
+    if (vals.every(v => fhtInRange(v, b))) established = true;
   }
-  // Running baseline: average of all usable taps, leaving out changes (checked twice so the average settles).
-  let use = pts;
-  if (pts.length) for (let n = 0; n < 2; n++) { const ch = fhtChanges(pts, fhtMean(use.map(p => p.v))); use = pts.filter((p, i) => !ch.has(i)); if (!use.length) break; }
-  const usable = use.length, base = usable ? fhtRound(fhtMean(use.map(p => p.v))) : null;
+  // After that it keeps averaging every in-range tap.
+  const sett = pts.length ? fhtSettle(pts.map(p => p.v)) : { base: null, use: [] };
+  const usable = sett.use.length, base = sett.base;
   const finished = st.end !== null && st.end >= F.minutes * 60;
   return { taps: pts.length, usable, base, established, finished, valid: established || (finished && usable >= F.minRun) };
 }
@@ -2733,7 +2731,7 @@ function renderFhtTool() {
     if (b.valid && b.base !== null) line = `<p class="fht-base-text"><strong>Baseline ${b.base}</strong> <span class="muted">range ${b.base - F.range}–${b.base + F.range}</span></p><p class="muted small">${b.finished ? "Final" : st.end !== null ? `Stopped at ${mss(st.end * 1000)}. Tap Resume to carry on` : "Tentative, still updating"}. From ${b.usable} usable tap${b.usable === 1 ? "" : "s"}.</p>`;
     else if (b.finished) line = `<div class="cchd-result cchd-fail"><strong>Invalid.</strong> Only ${b.usable} usable tap${b.usable === 1 ? "" : "s"} in 10 minutes. At least ${F.minRun} are needed to find a baseline.</div>`;
     else if (st.end !== null) line = `<p class="muted">Stopped at ${mss(st.end * 1000)} before a baseline was found. Tap Resume to carry on.</p>`;
-    else line = `<p class="muted">${st.start === null ? "Tap Start to begin the 10-minute listen." : `No baseline yet. It appears after 24 taps in a row with no change of 15 or more.`}</p>`;
+    else line = `<p class="muted">${st.start === null ? "Tap Start to begin the 10-minute listen." : "Still updating."}</p>`;
     document.getElementById("fht-status").innerHTML = `<p class="fht-clock"><strong>${mss(now * 1000)}</strong> <span class="muted">of 10:00 · ${b.taps} tap${b.taps === 1 ? "" : "s"}</span></p>${line}`;
     document.getElementById("fht-controls").innerHTML = st.start === null ? `<button class="primary fht-go" id="fht-start" type="button">Start</button>`
       : running() ? `<button class="primary fht-go fht-stop" id="fht-stopbtn" type="button">Stop</button>`

@@ -1543,14 +1543,14 @@ const PEP_RULES = {
 
   // Fetal heart tone baseline finder (Tiney, Dec 11 2026). Built from her FHT course (Step by Step, three buckets).
   // Beep every 5 s for 10 min; the midwife taps the doppler number on a 5-beat pad (85-180). Nothing is saved.
-  // Baseline shows once 24 taps in a row (2 min) have no 3-in-a-row change of 15+ from that stretch's average
-  // (NICHD: 15 bpm for 15 s; 2 min of baseline in a 10-min window). It keeps averaging all usable taps after that.
+  // Baseline shows once 24 taps in a row (2 min, no blanks) all sit within 15 of their own average (NICHD: 2 min of
+  // baseline in a 10-min window). It keeps averaging in-range taps only: any tap outside the range doesn't count (Tiney).
   // At 10 min on the clock: fewer than 24 usable taps = invalid. Range shading = baseline +/-15.
   // The tool never labels accelerations, decelerations or categories: it draws, the midwife interprets.
   fht: {
     title: "Fetal heart tone baseline finder",
     intro: "A 10-minute listen to find the baseline. Nothing is saved.",
-    minutes: 10, everySec: 5, low: 85, high: 180, step: 5, minRun: 24, range: 15, changeBy: 15, changeTaps: 3,
+    minutes: 10, everySec: 5, low: 85, high: 180, step: 5, minRun: 24, range: 15,
     disclaimerTitle: "Please read",
     disclaimers: [
       "This does not replace a nonstress test (NST) or electronic fetal monitoring (CTG).",
@@ -1565,7 +1565,8 @@ const PEP_RULES = {
       "At each beep, tap the button closest to the doppler's number.",
       "If you can't hear the tones clearly, or they're too jumpy to count, don't tap. That beep is left blank and doesn't count toward the baseline.",
       "Tap Contraction when one starts and again when it ends. Tap Movement each time the baby moves.",
-      "The baseline appears once you have 2 minutes (24 taps in a row) with no change of 15 beats or more lasting 15 seconds. It keeps updating as you go.",
+      "The baseline appears once you have 2 minutes (24 taps in a row) all within 15 beats of their average. It keeps updating as you go.",
+      "Any tap outside the range (more than 15 above or below the baseline) doesn't count toward the baseline, even a single one.",
       "After 10 minutes, the listen needs at least 24 usable taps. Fewer than that, and the listen is invalid."
     ],
     source: [
