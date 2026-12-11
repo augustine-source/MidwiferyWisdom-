@@ -1089,7 +1089,7 @@ const PEP_RULES = {
   // Blood volume = 0.75 × (height in × 50 + weight lb × 25); loss = volume × (Hct before − Hct after) / Hct before. Nothing saved.
   bloodLoss: {
     title: "Calculated blood loss",
-    intro: "Works out blood loss from the drop in hematocrit (Stafford formula). Nothing is saved.",
+    intro: "This tool calculates the probable total blood loss from the change in hematocrit from the third trimester to day 1 postpartum. Nothing is saved.",   // wording by Tiney, Dec 11 2026
     timingNote: "The postpartum draw is most accurate 24–48 hours after birth. Hemoglobin and hematocrit fall fastest in the first 6–12 hours, so an earlier draw can underestimate the loss.",
     pphMl: 1000,
     pph: "In the PPH range: 1,000 mL or more (ACOG definition).",
