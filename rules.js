@@ -1035,8 +1035,8 @@ const PEP_RULES = {
       repeat: { title: "Repeat in 1 hour.", text: "Enter the repeat readings below." },
       fail: { title: "Fail.", text: "Refer for immediate clinical assessment." }
     },
-    linkLabel: "AAP newborn CCHD screening (2025 algorithm) ›",
-    linkUrl: "https://www.aap.org/en/patient-care/congenital-heart-defects/newborn-screening-for-critical-congenital-heart-defect-cchd/"
+    linkLabel: "AAP clinical report. Newborn Screening for Critical Congenital Heart Disease: A New Algorithm and Other Updated Recommendations. Pediatrics 2025;155(1):e2024069667 ›",
+    linkUrl: "https://doi.org/10.1542/peds.2024-069667"   // journal DOI, checked live Dec 11 2026
   },
 
   // Newborn jaundice assessment (Tiney, Dec 11 2026). Screening only for healthy term babies (37+ weeks): monitor or refer.
@@ -1112,8 +1112,8 @@ const PEP_RULES = {
       pe: { title: "Preeclampsia without severe features.", text: "Consult with a physician promptly. Plan care and the timing of birth together. Care may need to transfer.", cls: "fail" },
       peSevere: { title: "Preeclampsia with severe features.", text: "Urgent. Transfer to hospital care now.", cls: "fail" }
     },
-    linkLabel: "ACOG Practice Bulletin 222: Gestational Hypertension and Preeclampsia ›",
-    linkUrl: "https://www.acog.org/clinical/clinical-guidance/practice-bulletin/articles/2020/06/gestational-hypertension-and-preeclampsia"
+    linkLabel: "ACOG Practice Bulletin No. 222: Gestational Hypertension and Preeclampsia. Obstet Gynecol 2020;135(6):e237–e260 ›",
+    linkUrl: "https://doi.org/10.1097/AOG.0000000000003891"   // journal DOI, checked live Dec 11 2026
   },
 
   // Calculated blood loss from a postpartum hematocrit (Tiney, Dec 10 2026): Stafford et al., Am J Obstet Gynecol 2008;199:519.e1-7.
