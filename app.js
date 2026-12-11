@@ -1999,6 +1999,7 @@ function renderLearn() {
   if (learnState.step === "jaundice") return renderJaundiceTool();
   if (learnState.step === "pe") return renderPreeclampsiaTool();
   if (learnState.step === "ebl") return renderBloodLossTool();
+  if (learnState.step === "hem") return renderHemorrhageTool();
   if (learnState.step === "ctx") return renderContractionTimer();
   const lib = R.readingLists.mwcLibrary, read = booksRead();
   const byTitle = (a, b) => a.title.localeCompare(b.title);
@@ -2007,7 +2008,7 @@ function renderLearn() {
     ${shows("studyCard") ? `<div class="card"><h2>Study tied to what you log</h2><p class="muted">Coming soon.</p></div>` : ""}
     ${shows("referenceCard") ? `<div class="card"><h2>Reference Materials</h2><p class="muted">Coming soon.</p></div>` : ""}
     ${shows("founding") ? businessCoursesHtml() : ""}
-    <div class="card"><details class="card-fold" id="bedside" ${bedsideOpen ? "open" : ""}><summary><h2>Digital Tools</h2></summary><div class="stack"><button class="ghost" id="open-edd" type="button">${esc(R.dueDate.title)} ›</button><button class="ghost" id="open-apgar" type="button">${esc(R.apgar.title)} ›</button><button class="ghost" id="open-epds" type="button">${esc(R.epds.title)} ›</button><button class="ghost" id="open-latch" type="button">${esc(R.latch.title)} ›</button><button class="ghost" id="open-bishop" type="button">${esc(R.bishop.title)} ›</button><button class="ghost" id="open-weight" type="button">${esc(R.weightLoss.title)} ›</button><button class="ghost" id="open-cchd" type="button">${esc(R.cchd.title)} ›</button><button class="ghost" id="open-jaundice" type="button">${esc(R.jaundice.title)} ›</button><button class="ghost" id="open-pe" type="button">${esc(R.preeclampsia.title)} ›</button><button class="ghost" id="open-ebl" type="button">${esc(R.bloodLoss.title)} ›</button><button class="ghost" id="open-ctx" type="button">${esc(R.contractions.title)} ›</button><p class="muted">More tools coming soon.</p></div></details></div>
+    <div class="card"><details class="card-fold" id="bedside" ${bedsideOpen ? "open" : ""}><summary><h2>Digital Tools</h2></summary><div class="stack"><button class="ghost" id="open-edd" type="button">${esc(R.dueDate.title)} ›</button><button class="ghost" id="open-apgar" type="button">${esc(R.apgar.title)} ›</button><button class="ghost" id="open-epds" type="button">${esc(R.epds.title)} ›</button><button class="ghost" id="open-latch" type="button">${esc(R.latch.title)} ›</button><button class="ghost" id="open-bishop" type="button">${esc(R.bishop.title)} ›</button><button class="ghost" id="open-weight" type="button">${esc(R.weightLoss.title)} ›</button><button class="ghost" id="open-cchd" type="button">${esc(R.cchd.title)} ›</button><button class="ghost" id="open-jaundice" type="button">${esc(R.jaundice.title)} ›</button><button class="ghost" id="open-pe" type="button">${esc(R.preeclampsia.title)} ›</button><button class="ghost" id="open-ebl" type="button">${esc(R.bloodLoss.title)} ›</button><button class="ghost" id="open-hem" type="button">${esc(R.hemorrhage.title)} ›</button><button class="ghost" id="open-ctx" type="button">${esc(R.contractions.title)} ›</button><p class="muted">More tools coming soon.</p></div></details></div>
     <div class="card" id="lib-card"><details class="library"><summary>${esc(lib.title)}</summary>
       <p class="muted">${lib.books.length} books in ${topics.length} topics. ${MARKS_LEGEND}</p>
       <input type="search" id="lib-search" placeholder="Search by title or author" aria-label="Search the library">
@@ -2023,6 +2024,7 @@ function renderLearn() {
   view.querySelector("#open-edd").onclick = () => { learnState = { step: "edd" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-apgar").onclick = () => { learnState = { step: "apgar" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-ctx").onclick = () => { learnState = { step: "ctx" }; renderLearn(); window.scrollTo(0, 0); };
+  view.querySelector("#open-hem").onclick = () => { learnState = { step: "hem" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-ebl").onclick = () => { learnState = { step: "ebl" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-pe").onclick = () => { learnState = { step: "pe" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-jaundice").onclick = () => { learnState = { step: "jaundice" }; renderLearn(); window.scrollTo(0, 0); };
@@ -2350,6 +2352,41 @@ function renderJaundiceTool() {
   view.querySelectorAll('input[name="j-weeks"]').forEach(i => i.onchange = () => { inp.weeks = i.value; draw(); });
   document.getElementById("back").onclick = () => { learnState = { step: "home" }; renderLearn(); };
   document.getElementById("j-clear").onclick = () => { jaundiceInput = {}; renderJaundiceTool(); };
+  draw();
+}
+
+// ---------- Digital Tools: hemorrhage risk (Tiney, Dec 11 2026; MWC blood volume worksheet) ----------
+let hemInput = { unit: "us" };   // memory only
+function renderHemorrhageTool() {
+  const H = R.hemorrhage, inp = hemInput, us = inp.unit === "us";
+  view.innerHTML = `<button class="back" id="back">‹ Back</button><h1>${esc(H.title)}</h1><p class="muted">${esc(H.intro)}</p>
+    <div class="card stack">
+      <div class="chips row">${[["us", "lb"], ["metric", "kg"]].map(([v, t]) => `<label><input type="radio" name="h-unit" value="${v}" ${inp.unit === v ? "checked" : ""}><span>${t}</span></label>`).join("")}</div>
+      <label>Weight at term (${us ? "pounds" : "kilograms"})<input type="number" inputmode="decimal" min="30" max="500" step="0.1" id="h-weight" value="${esc(inp.weight ?? "")}"></label>
+    </div>
+    <div class="card stack" id="h-result"></div>
+    <div class="card"><details class="card-fold" open><summary><h2>${esc(H.toleranceTitle)}</h2></summary>
+      <p class="muted">${esc(H.toleranceIntro)}</p><ul class="cchd-steps">${H.tolerance.map(t => `<li>${esc(t)}</li>`).join("")}</ul></details></div>
+    <button class="ghost" id="h-clear" type="button">Clear</button>`;
+  const draw = () => {
+    const out = document.getElementById("h-result"), w = (inp.weight ?? "") === "" ? null : +inp.weight;
+    if (!w) { out.innerHTML = `<h2>Result</h2><p class="muted">Enter the weight at term.</p>`; return; }
+    const kg = us ? w / H.lbPerKg : w, tbv = Math.round(kg * H.mlPerKg), ml = p => Math.round(tbv * p / 100).toLocaleString();
+    out.innerHTML = `<h2>Result</h2>
+      <p>Total blood volume: <strong>${tbv.toLocaleString()} mL</strong></p>
+      <p class="muted">${us ? `${w} lb ÷ ${H.lbPerKg} = ${Math.round(kg * 10) / 10} kg. ` : ""}Weight in kg × ${H.mlPerKg}.</p>
+      <p class="cchd-result cchd-repeat"><strong>${esc(H.transferLabel)}:</strong> ${ml(H.transferPct)} mL</p>
+      <p class="cchd-result cchd-fail"><strong>${esc(H.transfusionLabel)}:</strong> ${ml(H.transfusionPct)} mL</p>`;
+  };
+  document.getElementById("h-weight").oninput = e => { inp.weight = e.target.value; draw(); };
+  view.querySelectorAll('input[name="h-unit"]').forEach(r => r.onchange = () => {
+    // Switching converts what's typed.
+    const w = (inp.weight ?? "") === "" ? null : +inp.weight;
+    hemInput = { unit: r.value, weight: w === null ? "" : String(Math.round((r.value === "metric" ? w / H.lbPerKg : w * H.lbPerKg) * 10) / 10) };
+    renderHemorrhageTool();
+  });
+  document.getElementById("back").onclick = () => { learnState = { step: "home" }; renderLearn(); };
+  document.getElementById("h-clear").onclick = () => { hemInput = { unit: inp.unit }; renderHemorrhageTool(); };
   draw();
 }
 

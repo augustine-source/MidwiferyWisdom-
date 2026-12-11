@@ -1097,6 +1097,32 @@ const PEP_RULES = {
     source: "Stafford I, et al. Visually estimated and calculated blood loss in vaginal and cesarean delivery. Am J Obstet Gynecol 2008;199:519.e1-7."
   },
 
+  // Hemorrhage risk (Tiney, Dec 11 2026), from her MWC "PPH Lab: Total Blood Volume Worksheet".
+  // Total blood volume at term = weight in kg × 100 (kg = lb ÷ 2.2). Two lines only: 20% transfer (Tiney's recommendation)
+  // and 30% transfusion (global practice standard). The tolerance list is informative only, not tied to the numbers. Nothing saved.
+  hemorrhage: {
+    title: "Hemorrhage risk",
+    intro: "Know the client's numbers before the birth. Nothing is saved.",
+    mlPerKg: 100,
+    lbPerKg: 2.2,
+    transferPct: 20,
+    transfusionPct: 30,
+    transferLabel: "20% transfer line",
+    transfusionLabel: "30% transfusion line",
+    toleranceTitle: "What lowers tolerance",
+    toleranceIntro: "These can lower a client's tolerance for blood loss and may be a reason to transfer earlier.",
+    tolerance: [
+      "Low starting H/H",
+      "Low ferritin or high ESR",
+      "History of hemorrhage",
+      "Iron infusion during this pregnancy",
+      "Clotting disorder (Factor V, von Willebrand, beta thalassemia)",
+      "Higher BMI (the formula overestimates blood volume, so real lines are lower than the math)",
+      "Multiples (twins or more)",
+      "More than 30 minutes from a hospital"
+    ]
+  },
+
   // Contraction timer (Tiney, Dec 10 2026): for the midwife at a birth. Times only, kept on the phone until Clear
   // (an exception to "nothing saved", so a locked phone or reload doesn't lose them). Averages over the last 5 and the last hour.
   contractions: {
