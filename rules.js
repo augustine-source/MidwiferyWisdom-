@@ -1571,7 +1571,7 @@ const PEP_RULES = {
     spinningLabel: "Spinning Babies: techniques ›",
     positions: ["OA", "LOA", "LOT", "LOP", "OP", "ROP", "ROT", "ROA"],
     disclaimers: [
-      "For low-risk, term, spontaneous labor in community-based midwifery care.",
+      "This tool is intended for low-risk, term, spontaneous labor in community-based midwifery care.",
       "The guides differ. Choose the one that fits where you practice; you can switch anytime.",
       "This tool is for teaching and reference only. The midwife's own interpretation is required, and all clinical decisions are the midwife's responsibility."
     ],
