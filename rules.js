@@ -977,7 +977,7 @@ const PEP_RULES = {
     ]
   },
 
-  // New Ballard Score (Tiney, Dec 11 2026). Grid, angles and wording from Ballard et al., J Pediatr 1991;119(3):417-423, Fig. 1.
+  // New Ballard Score (Tiney, Dec 11 2026). The -1 and -2 ratings (added in 1991 for babies under 26 weeks) are left out: midwives don't catch very premature babies (Tiney). Grid, angles and wording from Ballard et al., J Pediatr 1991;119(3):417-423, Fig. 1.
   // Neuromuscular drawings are original (app.js ballardSvg), not copied from the article. Total -10..50 -> weeks = 24 + total x 0.4
   // (the article's maturity rating: -10 = 20 weeks ... 50 = 44 weeks, 2 weeks per 5 points). Nothing saved.
   ballard: {
@@ -1016,10 +1016,6 @@ const PEP_RULES = {
         "name": "Square window (wrist)",
         "how": "Bend the hand toward the forearm. Note the angle between the palm side of the hand and the forearm.",
         "options": [
-          {
-            "score": -1,
-            "label": "More than 90°"
-          },
           {
             "score": 0,
             "label": "90°"
@@ -1075,10 +1071,6 @@ const PEP_RULES = {
         "how": "Hold the thigh against the belly, then straighten the lower leg. Note the angle behind the knee.",
         "options": [
           {
-            "score": -1,
-            "label": "180°"
-          },
-          {
             "score": 0,
             "label": "160°"
           },
@@ -1110,10 +1102,6 @@ const PEP_RULES = {
         "how": "Draw one hand across the chest toward the opposite shoulder. Note where the elbow lands against the midline.",
         "options": [
           {
-            "score": -1,
-            "label": "Elbow reaches toward the opposite shoulder"
-          },
-          {
             "score": 0,
             "label": "Elbow past the opposite armpit line"
           },
@@ -1140,10 +1128,6 @@ const PEP_RULES = {
         "name": "Heel to ear",
         "how": "Draw the foot toward the ear on the same side without forcing. Note how close it gets and how straight the knee stays.",
         "options": [
-          {
-            "score": -1,
-            "label": "Heel reaches the ear, leg straight"
-          },
           {
             "score": 0,
             "label": "Heel near the ear, leg nearly straight"
@@ -1172,10 +1156,6 @@ const PEP_RULES = {
         "id": "skin",
         "name": "Skin",
         "options": [
-          {
-            "score": -1,
-            "label": "Sticky, friable, transparent"
-          },
           {
             "score": 0,
             "label": "Gelatinous, red, translucent"
@@ -1207,10 +1187,6 @@ const PEP_RULES = {
         "name": "Lanugo",
         "options": [
           {
-            "score": -1,
-            "label": "None"
-          },
-          {
             "score": 0,
             "label": "Sparse"
           },
@@ -1236,14 +1212,6 @@ const PEP_RULES = {
         "id": "plantar",
         "name": "Plantar surface",
         "options": [
-          {
-            "score": -2,
-            "label": "Heel to toe under 40 mm"
-          },
-          {
-            "score": -1,
-            "label": "Heel to toe 40–50 mm"
-          },
           {
             "score": 0,
             "label": "Over 50 mm, no crease"
@@ -1271,10 +1239,6 @@ const PEP_RULES = {
         "name": "Breast",
         "options": [
           {
-            "score": -1,
-            "label": "Imperceptible"
-          },
-          {
             "score": 0,
             "label": "Barely perceptible"
           },
@@ -1300,14 +1264,6 @@ const PEP_RULES = {
         "id": "eye",
         "name": "Eye/ear",
         "options": [
-          {
-            "score": -2,
-            "label": "Lids fused tightly"
-          },
-          {
-            "score": -1,
-            "label": "Lids fused loosely"
-          },
           {
             "score": 0,
             "label": "Lids open; pinna flat, stays folded"
@@ -1339,10 +1295,6 @@ const PEP_RULES = {
           "label": "Scrotum and testes",
           "options": [
             {
-              "score": -1,
-              "label": "Scrotum flat, smooth"
-            },
-            {
               "score": 0,
               "label": "Scrotum empty, faint rugae"
             },
@@ -1368,10 +1320,6 @@ const PEP_RULES = {
           "id": "labial",
           "label": "Labia and clitoris",
           "options": [
-            {
-              "score": -1,
-              "label": "Clitoris prominent, labia flat"
-            },
             {
               "score": 0,
               "label": "Prominent clitoris, small labia minora"
