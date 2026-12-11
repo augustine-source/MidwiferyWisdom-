@@ -917,6 +917,7 @@ const PEP_RULES = {
   // APGAR score (Tiney, Dec 10 2026): a quick reference while charting after the birth, not for diagnosis.
   // Columns 1, 5 and 10 minutes, always shown. Nothing is saved. Criteria: Apgar (1953), as in AAP/ACOG Committee Opinion 644 (2015).
   apgar: {
+    source: ["Apgar V. A proposal for a new method of evaluation of the newborn infant. Curr Res Anesth Analg 1953;32(4):260–267. (Original score.)", "American Academy of Pediatrics and American College of Obstetricians and Gynecologists. The Apgar Score. Pediatrics 2015;136(4):819–822."],   // journal sources added Dec 11 2026 (Tiney's sources rule)
     title: "APGAR score",
     intro: "Tap the rating for each sign at 1, 5 and 10 minutes. The totals add up below. Nothing is saved.",
     minutes: [1, 5, 10],
@@ -932,6 +933,7 @@ const PEP_RULES = {
   // LATCH breastfeeding score (Tiney, Dec 10 2026): same layout as APGAR, one column for one feeding. Reference only, nothing saved.
   // Criteria: Jensen, Wallace & Kelsay (1994), JOGNN 23(1):27-32, in plain, gender-neutral words ("client" for the nursing parent).
   latch: {
+    source: ["Jensen D, Wallace S, Kelsay P. LATCH: a breastfeeding charting system and documentation tool. J Obstet Gynecol Neonatal Nurs 1994;23(1):27–32."],   // journal sources added Dec 11 2026 (Tiney's sources rule)
     title: "LATCH score",
     intro: "Tap the rating for each sign for one feeding. The total adds up below. Nothing is saved.",
     columns: [{ id: "score", label: "Score" }],
@@ -978,6 +980,7 @@ const PEP_RULES = {
   // Bishop score (Tiney, Dec 10 2026): same layout as LATCH, plus the common modified-Bishop adjustments and what the total means.
   // Criteria: Bishop (1964). Bands approved by Tiney: 0-6 Unfavorable, 7 Borderline, 8 or more Favorable (on the adjusted total).
   bishop: {
+    source: ["Bishop EH. Pelvic scoring for elective induction. Obstet Gynecol 1964;24:266–268."],   // journal sources added Dec 11 2026 (Tiney's sources rule)
     title: "Bishop score",
     intro: "Tap the rating for each sign, then tick any adjustments. The total and what it means show below. Nothing is saved.",
     columns: [{ id: "score", label: "Score" }],
@@ -1005,6 +1008,7 @@ const PEP_RULES = {
   // Newborn weight loss % (Tiney, Dec 10 2026): birth weight and today's weight in lb + oz or grams (switch). Nothing saved.
   // Bands approved by Tiney from AAP / Academy of Breastfeeding Medicine guidance.
   weightLoss: {
+    source: ["Kellams A, et al. ABM Clinical Protocol #3: Supplementary Feedings in the Healthy Term Breastfed Neonate, Revised 2017. Breastfeed Med 2017;12(4):188–198.", "Flaherman VJ, et al. Early weight loss nomograms for exclusively breastfed newborns. Pediatrics 2015;135(1):e16–e23."],   // journal sources added Dec 11 2026 (Tiney's sources rule)
     title: "Newborn weight loss %",
     intro: "Enter the birth weight and today's weight. Nothing is saved.",
     gramsPerOunce: 28.349523125,
@@ -1132,6 +1136,7 @@ const PEP_RULES = {
   // Total blood volume at term = weight in kg × 100 (kg = lb ÷ 2.2). Two lines only: 20% transfer (Tiney's recommendation)
   // and 30% transfusion (global practice standard). The tolerance list is informative only, not tied to the numbers. Nothing saved.
   hemorrhage: {
+    source: ["Kennedy A, Haynes SL, Shelton CL. Maternal body weight and estimated circulating blood volume: a review and practical nonlinear approach. Br J Anaesth 2022;129(5):716–725."],   // journal sources added Dec 11 2026 (Tiney's sources rule)
     title: "Hemorrhage risk",
     intro: "Know the client's numbers before the birth. Nothing is saved.",
     mlPerKg: 100,

@@ -2220,6 +2220,7 @@ function renderWeightTool() {
       ${fields("birth", "Birth weight")}${fields("now", "Today's weight")}
     </div>
     <div class="card" id="w-result"></div>
+    ${[].concat(R.weightLoss.source || []).map(x => `<p class="muted small-link">${esc(x)}</p>`).join("")}
     <button class="ghost" id="w-clear" type="button">Clear</button>`;
   const grams = id => {
     if (lb) { const l = inp[id + "Lb"], o = inp[id + "Oz"]; if ((l ?? "") === "" && (o ?? "") === "") return null; return ((+l || 0) * 16 + (+o || 0)) * W.gramsPerOunce; }
@@ -2370,6 +2371,7 @@ function renderHemorrhageTool() {
     <div class="card stack" id="h-result"></div>
     <div class="card"><details class="card-fold" open><summary><h2>${esc(H.toleranceTitle)}</h2></summary>
       <p class="muted">${esc(H.toleranceIntro)}</p><ul class="cchd-steps">${H.tolerance.map(t => `<li>${esc(t)}</li>`).join("")}</ul></details></div>
+    ${[].concat(R.hemorrhage.source || []).map(x => `<p class="muted small-link">${esc(x)}</p>`).join("")}
     <button class="ghost" id="h-clear" type="button">Clear</button>`;
   const draw = () => {
     const out = document.getElementById("h-result"), w = (inp.weight ?? "") === "" ? null : +inp.weight;
