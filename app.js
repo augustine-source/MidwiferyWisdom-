@@ -2793,7 +2793,7 @@ function renderLaborTool() {
   const y = window.scrollY;
   view.innerHTML = `<button class="back" id="back">‹ Back</button><h1>${esc(LB.title)}</h1><p class="muted">${esc(LB.intro)}</p>
     <div class="lp-guides">${Object.entries(LB.guides).map(([k, g]) => `<button type="button" class="lp-guide ${l.guide === k ? "on" : ""}" data-guide="${k}">${esc(g.name)}</button>`).join("")}</div>
-    <div class="card"><h2>This labor so far</h2>${startH !== null ? `<p class="muted small" style="margin-top:-6px">Labor began ${labClock(l.start)} (${labDur(startH)} ago).</p>` : ""}${summary}</div>
+    <div class="card"><h2>This labor so far</h2>${startH !== null ? `<p class="muted small" style="margin-top:-6px">Labor began ${labClock(l.start)} (${labDur(startH)} ago).</p>` : ""}${summary}<p class="muted small">On the chart, active labor is estimated to start where the dilation and station lines cross.</p></div>
     <div class="card lp-graph">${labPartogram(l)}</div>
     <div class="card"><h2>${esc(G.name)} reading</h2>
       <div class="cchd-result cchd-${["slow", "confirmed", "earlier"].includes(reading.key) ? "repeat" : "pass"}">${esc(reading.text)}</div>
