@@ -1548,7 +1548,7 @@ const PEP_RULES = {
   // At 10 min on the clock: fewer than 24 usable taps = invalid. Range shading = baseline +/-15.
   // The tool never labels accelerations, decelerations or categories: it draws, the midwife interprets.
   fht: {
-    title: "Fetal heart tone baseline finder",
+    title: "FHT Baseline Finder",   // renamed by Tiney, Dec 11 2026
     intro: "A 10-minute listen to find the baseline. Nothing is saved.",
     minutes: 10, everySec: 5, low: 85, high: 180, step: 5, minRun: 24, range: 15,
     // End-of-listen report (Tiney, Dec 11 2026): 3+ counts in a row outside the range = a change. Peak of a contraction
