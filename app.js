@@ -2653,8 +2653,10 @@ const fhtMean = a => a.reduce((x, y) => x + y, 0) / a.length;
 // Baseline rules (Tiney, Dec 11 2026): any tap outside the range (more than 15 from the baseline) doesn't count toward
 // the baseline, even a single one. It isn't called a deceleration or acceleration; it just isn't baseline.
 const fhtInRange = (v, base) => Math.abs(v - base) <= R.fht.range;
-function fhtSettle(vals) {   // baseline from in-range taps only; repeat until it stops moving
-  let base = fhtRound(fhtMean(vals)), use = vals;
+function fhtSettle(vals) {   // baseline from in-range counts only; repeat until it stops moving
+  // Start from the middle value (median), so a long deceleration or acceleration can't drag the starting point into itself.
+  const sorted = [...vals].sort((x, y) => x - y), med = sorted.length % 2 ? sorted[(sorted.length - 1) / 2] : (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2;
+  let base = fhtRound(med), use = vals;
   for (let n = 0; n < 6; n++) {
     use = vals.filter(v => fhtInRange(v, base)); if (!use.length) return { base: null, use };
     const next = fhtRound(fhtMean(use)); if (next === base) break; base = next;
@@ -2676,6 +2678,36 @@ function fhtBaseline(st) {
   const usable = sett.use.length, base = sett.base;
   const finished = st.end !== null && st.end >= F.minutes * 60;
   return { taps: pts.length, usable, base, established, finished, valid: established || (finished && usable >= F.minRun) };
+}
+// End-of-listen report: runs of 3+ consecutive counts all above, or all below, the final range.
+function fhtEvents(st, base) {
+  const F = R.fht, ev = [];
+  let run = [], dir = 0;
+  const close = () => {
+    if (run.length >= F.changeCounts) {
+      const vals = run.map(k => st.slots[k]), ext = dir > 0 ? Math.max(...vals) : Math.min(...vals);
+      const at = run.filter(k => st.slots[k] === ext), mid = at[Math.floor(at.length / 2)];
+      ev.push({ dir, first: run[0], last: run[run.length - 1], ext, t: mid * F.everySec + F.everySec / 2,
+        start: run[0] * F.everySec, end: (run[run.length - 1] + 1) * F.everySec });
+    }
+    run = []; dir = 0;
+  };
+  st.slots.forEach((v, k) => {
+    const d = v === null ? 0 : v > base + F.range ? 1 : v < base - F.range ? -1 : 0;
+    if (d && d === dir && run.length && run[run.length - 1] === k - 1) run.push(k);
+    else { close(); if (d) { run = [k]; dir = d; } }
+  });
+  close();
+  return ev.map(e => {
+    if (e.dir > 0) return { ...e, label: "Acceleration" };
+    const severe = base - e.ext >= F.severeBy ? "severe " : "";
+    if (e.end - e.start >= F.prolongedSec) return { ...e, label: `Potentially ${severe}prolonged deceleration` };
+    // The contraction it belongs to: the latest one that started before the lowest point, if that point is within a minute of its end.
+    const c = st.ctx.filter(c => c.e !== null && c.s <= e.t && e.t <= c.e + 60).pop();
+    let type = "variable";
+    if (c) { const peak = (c.s + c.e) / 2, d = e.t - peak; type = Math.abs(d) <= F.peakWindowSec ? "early" : d > F.peakWindowSec ? "late" : "variable"; }
+    return { ...e, label: `Potentially ${severe}${type} deceleration` };
+  });
 }
 function fhtNow() { return fhtState.start === null ? 0 : Math.min(R.fht.minutes * 60, (fhtState.end ?? (Date.now() - fhtState.start) / 1000)); }
 function fhtGraph(st, b) {
@@ -2727,11 +2759,18 @@ function renderFhtTool() {
   const draw = () => {
     const st = fhtState, b = fhtBaseline(st), now = fhtNow();
     document.getElementById("fht-graph").innerHTML = fhtGraph(st, b);
+    view.querySelector(".fht-top").classList.toggle("fht-done", st.end !== null);   // pinned only while listening
     let line;
     if (b.valid && b.base !== null) line = `<p class="fht-base-text"><strong>Baseline ${b.base}</strong> <span class="muted">range ${b.base - F.range}–${b.base + F.range}</span></p><p class="muted small">${b.finished ? "Final" : st.end !== null ? `Stopped at ${mss(st.end * 1000)}. Tap Resume to carry on` : "Tentative, still updating"}. From ${b.usable} usable count${b.usable === 1 ? "" : "s"}.</p>`;
     else if (b.finished) line = `<div class="cchd-result cchd-fail"><strong>Invalid.</strong> Only ${b.usable} usable count${b.usable === 1 ? "" : "s"} in 10 minutes. At least ${F.minRun} are needed to find a baseline.</div>`;
     else if (st.end !== null) line = `<p class="muted">Stopped at ${mss(st.end * 1000)} before a baseline was found. Tap Resume to carry on.</p>`;
     else line = `<p class="muted">${st.start === null ? "Tap Start to begin the 10-minute listen." : "Still updating."}</p>`;
+    if (b.finished && b.valid && b.base !== null) {
+      const ev = fhtEvents(st, b.base);
+      line += `<div class="fht-report"><p><strong>At the end of the listen</strong></p>${ev.length
+        ? `<ul class="cchd-steps">${ev.map(e => `<li>${esc(e.label)} at ${mss(e.start * 1000)} (${e.dir > 0 ? "highest" : "lowest"} ${e.ext})</li>`).join("")}</ul>`
+        : `<p class="muted">No accelerations or decelerations in the counts.</p>`}<p class="muted small">The midwife's own interpretation is required.</p></div>`;
+    }
     document.getElementById("fht-status").innerHTML = `<p class="fht-clock"><strong>${mss(now * 1000)}</strong> <span class="muted">of 10:00 · ${b.taps} count${b.taps === 1 ? "" : "s"}</span></p>${line}`;
     document.getElementById("fht-controls").innerHTML = st.start === null ? `<button class="primary fht-go" id="fht-start" type="button">Start</button>`
       : running() ? `<button class="primary fht-go fht-stop" id="fht-stopbtn" type="button">Stop</button>`

@@ -1551,12 +1551,17 @@ const PEP_RULES = {
     title: "Fetal heart tone baseline finder",
     intro: "A 10-minute listen to find the baseline. Nothing is saved.",
     minutes: 10, everySec: 5, low: 85, high: 180, step: 5, minRun: 24, range: 15,
+    // End-of-listen report (Tiney, Dec 11 2026): 3+ counts in a row outside the range = a change. Peak of a contraction
+    // = the middle of start and over. Lowest point within 15 s of the peak = early; more than 15 s after = late;
+    // before that, or no contraction around it = variable. 2 min or longer = prolonged. 30+ below baseline = severe.
+    changeCounts: 3, peakWindowSec: 15, prolongedSec: 120, severeBy: 30,
     disclaimerTitle: "Please read",
     disclaimers: [
       "This does not replace a nonstress test (NST) or electronic fetal monitoring (CTG).",
       "It is meant for low-risk clients in a midwifery continuity-of-care model.",
       "Have your doppler serviced every year. Your own ear should confirm the doppler's readout.",
-      "All clinical decisions based on the numbers entered are the responsibility of the midwife."
+      "All clinical decisions based on the numbers entered are the responsibility of the midwife.",
+      "The midwife's own interpretation of the results is required. This is for teaching and reference only."
     ],
     ownership: "© 2026 Augustine Colebrook. This tool's design and content are proprietary. It applies published, evidence-based methods (see sources below).",   // moved from the disclaimers, Tiney Dec 11 2026
     howTitle: "How to use it",
