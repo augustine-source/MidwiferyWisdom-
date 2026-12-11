@@ -944,6 +944,33 @@ const PEP_RULES = {
     ]
   },
 
+  // Silverman-Andersen score (Tiney, Dec 11 2026): newborn breathing effort, 5 signs scored 0-2, total 0-10 (higher = more distress).
+  // Silverman WA, Andersen DH. Pediatrics 1956;17(1):1-10. Three checks to see the trend; bands approved by Tiney (no action wording).
+  silverman: {
+    title: "Silverman-Andersen score",
+    intro: "Rates the baby's breathing effort. Tap the rating for each sign at each check; higher scores mean more distress. Nothing is saved.",
+    columns: [{ id: "c1", label: "1st check" }, { id: "c2", label: "2nd check" }, { id: "c3", label: "3rd check" }],
+    signs: [
+      { id: "upper", name: "Upper chest movement", desc: "Watch the chest and belly together as the baby breathes in.",
+        ratings: ["Synchronized: chest and belly rise together", "Lag: the chest lags behind the belly on breathing in", "See-saw: the chest sinks as the belly rises"] },
+      { id: "lower", name: "Lower chest retractions", desc: "The skin between the lower ribs pulling in with each breath.",
+        ratings: ["None", "Just visible", "Marked"] },
+      { id: "xiphoid", name: "Xiphoid retraction", desc: "The bottom tip of the breastbone pulling in with each breath.",
+        ratings: ["None", "Just visible", "Marked"] },
+      { id: "nares", name: "Nasal flaring", desc: "The nostrils widening with each breath.",
+        ratings: ["None", "Minimal", "Marked"] },
+      { id: "grunt", name: "Expiratory grunt", desc: "A grunting sound as the baby breathes out.",
+        ratings: ["None", "Heard only with a stethoscope", "Heard without a stethoscope"] }
+    ],
+    bands: [
+      { min: 0, max: 0, title: "No respiratory distress", text: "" },
+      { min: 1, max: 3, title: "Mild respiratory distress", text: "" },
+      { min: 4, max: 6, title: "Moderate respiratory distress", text: "" },
+      { min: 7, max: 10, title: "Severe respiratory distress (impending respiratory failure)", text: "" }
+    ],
+    source: "Silverman WA, Andersen DH. Pediatrics 1956;17(1):1–10."
+  },
+
   // Bishop score (Tiney, Dec 10 2026): same layout as LATCH, plus the common modified-Bishop adjustments and what the total means.
   // Criteria: Bishop (1964). Bands approved by Tiney: 0-6 Unfavorable, 7 Borderline, 8 or more Favorable (on the adjusted total).
   bishop: {

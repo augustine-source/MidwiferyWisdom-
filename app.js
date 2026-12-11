@@ -1992,7 +1992,7 @@ function wireReadingProgress() {
 let bedsideOpen = false;   // Bedside Tools starts closed; stays open while she uses the app (Tiney, Dec 10 2026)
 function renderLearn() {
   if (learnState.step === "edd") return renderDueDateTool();
-  if (["apgar", "latch", "bishop"].includes(learnState.step)) return renderScoreTool(learnState.step);
+  if (["apgar", "latch", "bishop", "silverman"].includes(learnState.step)) return renderScoreTool(learnState.step);
   if (learnState.step === "epds") return renderEpdsTool();
   if (learnState.step === "weight") return renderWeightTool();
   if (learnState.step === "cchd") return renderCchdTool();
@@ -2008,7 +2008,7 @@ function renderLearn() {
     ${shows("studyCard") ? `<div class="card"><h2>Study tied to what you log</h2><p class="muted">Coming soon.</p></div>` : ""}
     ${shows("referenceCard") ? `<div class="card"><h2>Reference Materials</h2><p class="muted">Coming soon.</p></div>` : ""}
     ${shows("founding") ? businessCoursesHtml() : ""}
-    <div class="card"><details class="card-fold" id="bedside" ${bedsideOpen ? "open" : ""}><summary><h2>Digital Tools</h2></summary><div class="stack"><button class="ghost" id="open-edd" type="button">${esc(R.dueDate.title)} ›</button><button class="ghost" id="open-apgar" type="button">${esc(R.apgar.title)} ›</button><button class="ghost" id="open-epds" type="button">${esc(R.epds.title)} ›</button><button class="ghost" id="open-latch" type="button">${esc(R.latch.title)} ›</button><button class="ghost" id="open-bishop" type="button">${esc(R.bishop.title)} ›</button><button class="ghost" id="open-weight" type="button">${esc(R.weightLoss.title)} ›</button><button class="ghost" id="open-cchd" type="button">${esc(R.cchd.title)} ›</button><button class="ghost" id="open-jaundice" type="button">${esc(R.jaundice.title)} ›</button><button class="ghost" id="open-pe" type="button">${esc(R.preeclampsia.title)} ›</button><button class="ghost" id="open-ebl" type="button">${esc(R.bloodLoss.title)} ›</button><button class="ghost" id="open-hem" type="button">${esc(R.hemorrhage.title)} ›</button><button class="ghost" id="open-ctx" type="button">${esc(R.contractions.title)} ›</button><p class="muted">More tools coming soon.</p></div></details></div>
+    <div class="card"><details class="card-fold" id="bedside" ${bedsideOpen ? "open" : ""}><summary><h2>Digital Tools</h2></summary><div class="stack"><button class="ghost" id="open-edd" type="button">${esc(R.dueDate.title)} ›</button><button class="ghost" id="open-apgar" type="button">${esc(R.apgar.title)} ›</button><button class="ghost" id="open-epds" type="button">${esc(R.epds.title)} ›</button><button class="ghost" id="open-latch" type="button">${esc(R.latch.title)} ›</button><button class="ghost" id="open-bishop" type="button">${esc(R.bishop.title)} ›</button><button class="ghost" id="open-silverman" type="button">${esc(R.silverman.title)} ›</button><button class="ghost" id="open-weight" type="button">${esc(R.weightLoss.title)} ›</button><button class="ghost" id="open-cchd" type="button">${esc(R.cchd.title)} ›</button><button class="ghost" id="open-jaundice" type="button">${esc(R.jaundice.title)} ›</button><button class="ghost" id="open-pe" type="button">${esc(R.preeclampsia.title)} ›</button><button class="ghost" id="open-ebl" type="button">${esc(R.bloodLoss.title)} ›</button><button class="ghost" id="open-hem" type="button">${esc(R.hemorrhage.title)} ›</button><button class="ghost" id="open-ctx" type="button">${esc(R.contractions.title)} ›</button><p class="muted">More tools coming soon.</p></div></details></div>
     <div class="card" id="lib-card"><details class="library"><summary>${esc(lib.title)}</summary>
       <p class="muted">${lib.books.length} books in ${topics.length} topics. ${MARKS_LEGEND}</p>
       <input type="search" id="lib-search" placeholder="Search by title or author" aria-label="Search the library">
@@ -2029,6 +2029,7 @@ function renderLearn() {
   view.querySelector("#open-pe").onclick = () => { learnState = { step: "pe" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-jaundice").onclick = () => { learnState = { step: "jaundice" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-cchd").onclick = () => { learnState = { step: "cchd" }; renderLearn(); window.scrollTo(0, 0); };
+  view.querySelector("#open-silverman").onclick = () => { learnState = { step: "silverman" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-weight").onclick = () => { learnState = { step: "weight" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-bishop").onclick = () => { learnState = { step: "bishop" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-latch").onclick = () => { learnState = { step: "latch" }; renderLearn(); window.scrollTo(0, 0); };
@@ -2164,7 +2165,7 @@ function renderDueDateTool() {
 // ---------- Bedside Tools: APGAR score (Tiney, Dec 10 2026) ----------
 // Reference while charting: tap 0, 1 or 2 for each sign at 1, 5 and 10 minutes; totals add up. Kept in memory only.
 // Shared by APGAR and LATCH (Tiney, Dec 10 2026): each sign lists what earns 0, 1 and 2, with a tap box per column; totals add up.
-const scoreInput = { apgar: {}, latch: {}, bishop: {} };   // { apgar: { "pulse-5": 2 }, latch: { "latch-score": 1 } }; memory only
+const scoreInput = { apgar: {}, latch: {}, bishop: {}, silverman: {} };   // { apgar: { "pulse-5": 2 }, latch: { "latch-score": 1 } }; memory only
 const scoreColumns = T => T.minutes ? T.minutes.map(m => ({ id: String(m), label: `${m} min` })) : T.columns;
 function renderScoreTool(key) {
   const T = R[key], cols = scoreColumns(T), inp = scoreInput[key], n = cols.length;
@@ -2179,9 +2180,10 @@ function renderScoreTool(key) {
         ${done && done < T.signs.length ? `<span class="muted small">${done} of ${T.signs.length}</span>` : ""}</div>
         ${band ? `<p class="score-band"><strong>${esc(band.title)}</strong> ${esc(band.text)}</p>` : ""}`;
     }
-    return `<div class="apgar-total"><span class="muted">${esc(c.label)}</span><strong>${done ? sum : "–"}</strong>${done && done < T.signs.length ? `<span class="muted small">${done} of ${T.signs.length}</span>` : ""}</div>`; }).join("");
+    const band = T.bands && done === T.signs.length ? T.bands.find(b => sum >= b.min && sum <= b.max) : null;   // Silverman-Andersen
+    return `<div class="apgar-total"><span class="muted">${esc(c.label)}</span><strong>${done ? sum : "–"}</strong>${done && done < T.signs.length ? `<span class="muted small">${done} of ${T.signs.length}</span>` : ""}${band ? `<span class="small score-band-mini">${esc(band.title)}</span>` : ""}</div>`; }).join("");
   view.innerHTML = `<button class="back" id="back">‹ Back</button><h1>${esc(T.title)}</h1><p class="muted">${esc(T.intro)}</p>
-    ${T.signs.map(s => `<div class="card apgar-sign"><h2>${esc(s.name)}</h2>
+    ${T.signs.map(s => `<div class="card apgar-sign"><h2>${esc(s.name)}</h2>${s.desc ? `<p class="muted">${esc(s.desc)}</p>` : ""}
       <div class="apgar-grid" style="grid-template-columns: 1fr repeat(${n}, 52px)"><span></span>${cols.map(c => `<span class="apgar-head">${esc(c.label)}</span>`).join("")}
       ${s.ratings.map((r, v) => `<span class="apgar-desc"><strong>${v}</strong> ${esc(r)}</span>${cols.map(c =>
         `<label class="apgar-cell"><input type="radio" name="sc-${s.id}-${c.id}" value="${v}" data-key="${s.id}-${c.id}" ${inp[`${s.id}-${c.id}`] === v ? "checked" : ""} aria-label="${esc(s.name)}, ${esc(c.label)}, ${v}"><span>${v}</span></label>`).join("")}`).join("")}
@@ -2190,6 +2192,7 @@ function renderScoreTool(key) {
       ? `<label class="adj-count"><span>${esc(j.label)}</span><input type="number" min="0" max="15" inputmode="numeric" data-adj="${j.id}" value="${esc(inp[`adj-${j.id}`] ?? "")}" aria-label="${esc(j.label)}"></label>`
       : `<label><input type="checkbox" data-adj="${j.id}" ${inp[`adj-${j.id}`] ? "checked" : ""}><span>${esc(j.label)} (${j.points > 0 ? "+" : "−"}${Math.abs(j.points)})</span></label>`).join("")}</div></div>` : ""}
     <div class="card"><h2>Total</h2><div class="apgar-totals" id="score-totals" style="grid-template-columns: repeat(${n}, 1fr)">${totals()}</div></div>
+    ${T.source ? `<p class="muted small-link">${esc(T.source)}</p>` : ""}
     <button class="ghost" id="score-clear" type="button">Clear</button>`;
   view.querySelectorAll(".apgar-cell input").forEach(i => i.onchange = () => {
     inp[i.dataset.key] = +i.value;
