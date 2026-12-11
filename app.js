@@ -2314,8 +2314,8 @@ function renderJaundiceTool() {
   const J = R.jaundice, inp = jaundiceInput;
   const weekBtn = w => `<label><input type="radio" name="j-weeks" value="${w}" ${String(inp.weeks) === String(w) ? "checked" : ""}><span>${w === 40 ? "40+" : w}</span></label>`;
   view.innerHTML = `<button class="back" id="back">‹ Back</button><h1>${esc(J.title)}</h1><p class="muted">${esc(J.intro)}</p>
-    <div class="card stack"><h2>${esc(J.riskTitle)}</h2><ul class="cchd-steps">${J.risks.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>
-    <div class="card stack"><h2>${esc(J.visualTitle)}</h2><ul class="cchd-steps">${J.visual.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>
+    <div class="card"><details class="card-fold" open><summary><h2>${esc(J.riskTitle)}</h2></summary><ul class="cchd-steps">${J.risks.map(t => `<li>${esc(t)}</li>`).join("")}</ul></details></div>
+    <div class="card"><details class="card-fold" open><summary><h2>${esc(J.visualTitle)}</h2></summary><ul class="cchd-steps">${J.visual.map(t => `<li>${esc(t)}</li>`).join("")}</ul></details></div>
     <div class="card stack"><h2>3. Baby's age and lab result</h2>
       <div class="row2"><label>Date of birth<input type="date" data-j="bDate" max="${today()}" value="${esc(inp.bDate || "")}"></label>
       <label>Time of birth<input type="time" data-j="bTime" value="${esc(inp.bTime || "")}"></label></div>
