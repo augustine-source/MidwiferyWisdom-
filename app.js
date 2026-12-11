@@ -2716,8 +2716,7 @@ function renderFhtTool() {
   if (!fhtState) fhtState = fhtNew();
   const pad = []; for (let v = F.high; v >= F.low; v -= F.step) pad.push(v);
   view.innerHTML = `<button class="back" id="back">‹ Back</button><h1>${esc(F.title)}</h1><p class="muted">${esc(F.intro)}</p>
-    <div class="card fht-top"><div id="fht-graph"></div><div id="fht-status"></div></div>
-    <div id="fht-controls"></div>
+    <div class="card fht-top"><div id="fht-graph"></div><div id="fht-status"></div><div id="fht-controls"></div></div>
     <div class="fht-pad">${pad.map(v => `<button type="button" class="fht-key" data-v="${v}">${v}</button>`).join("")}</div>
     <div class="row2 fht-marks"><button type="button" class="ghost" id="fht-ctx">Contraction</button><button type="button" class="ghost" id="fht-move">Movement</button></div>
     <div class="card"><details class="card-fold" open><summary><h2>${esc(F.disclaimerTitle)}</h2></summary><ol class="cchd-steps">${F.disclaimers.map(t => `<li>${esc(t)}</li>`).join("")}</ol></details></div>
@@ -2731,13 +2730,14 @@ function renderFhtTool() {
     const st = fhtState, b = fhtBaseline(st), now = fhtNow();
     document.getElementById("fht-graph").innerHTML = fhtGraph(st, b);
     let line;
-    if (b.valid && b.base !== null) line = `<p class="fht-base-text"><strong>Baseline ${b.base}</strong> <span class="muted">range ${b.base - F.range}–${b.base + F.range}</span></p><p class="muted small">${b.finished ? "Final" : "Tentative, still updating"}. From ${b.usable} usable tap${b.usable === 1 ? "" : "s"}.</p>`;
+    if (b.valid && b.base !== null) line = `<p class="fht-base-text"><strong>Baseline ${b.base}</strong> <span class="muted">range ${b.base - F.range}–${b.base + F.range}</span></p><p class="muted small">${b.finished ? "Final" : st.end !== null ? `Stopped at ${mss(st.end * 1000)}. Tap Resume to carry on` : "Tentative, still updating"}. From ${b.usable} usable tap${b.usable === 1 ? "" : "s"}.</p>`;
     else if (b.finished) line = `<div class="cchd-result cchd-fail"><strong>Invalid.</strong> Only ${b.usable} usable tap${b.usable === 1 ? "" : "s"} in 10 minutes. At least ${F.minRun} are needed to find a baseline.</div>`;
-    else if (st.end !== null) line = `<p class="muted">Stopped at ${mss(st.end * 1000)} before a baseline was found.</p>`;
+    else if (st.end !== null) line = `<p class="muted">Stopped at ${mss(st.end * 1000)} before a baseline was found. Tap Resume to carry on.</p>`;
     else line = `<p class="muted">${st.start === null ? "Tap Start to begin the 10-minute listen." : `No baseline yet. It appears after 24 taps in a row with no change of 15 or more.`}</p>`;
     document.getElementById("fht-status").innerHTML = `<p class="fht-clock"><strong>${mss(now * 1000)}</strong> <span class="muted">of 10:00 · ${b.taps} tap${b.taps === 1 ? "" : "s"}</span></p>${line}`;
     document.getElementById("fht-controls").innerHTML = st.start === null ? `<button class="primary fht-go" id="fht-start" type="button">Start</button>`
-      : running() ? `<button class="primary fht-go fht-stop" id="fht-stopbtn" type="button">Stop</button>` : "";
+      : running() ? `<button class="primary fht-go fht-stop" id="fht-stopbtn" type="button">Stop</button>`
+      : !b.finished ? `<button class="primary fht-go" id="fht-start" type="button">Resume</button>` : "";
     const on = running();
     view.querySelectorAll(".fht-key").forEach(k => { k.disabled = !on; k.classList.toggle("fht-hit", on && +k.dataset.v === lastKey && Math.floor(now / F.everySec) === lastSlot); });
     const cb = document.getElementById("fht-ctx"), open = st.ctx.find(c => c.e === null);
@@ -2747,7 +2747,9 @@ function renderFhtTool() {
     if (go) go.onclick = async () => {
       try { fhtAudio = fhtAudio || new (window.AudioContext || window.webkitAudioContext)(); await fhtAudio.resume(); } catch { fhtAudio = null; }
       try { if (navigator.wakeLock) fhtWake = await navigator.wakeLock.request("screen"); } catch { fhtWake = null; }
-      fhtState.start = Date.now(); lastSlot = -1; fhtBeep(); lastSlot = 0; draw();
+      // Resume (Tiney, Dec 11 2026): the clock pauses while stopped and picks up where it left off.
+      if (fhtState.start === null) fhtState.start = Date.now(); else { fhtState.start = Date.now() - fhtState.end * 1000; fhtState.end = null; }
+      lastSlot = Math.floor(fhtNow() / F.everySec); fhtBeep(); draw();
       fhtTick = setInterval(() => {
         if (learnState.step !== "fht" || !document.getElementById("fht-graph")) { fhtStop(false); return; }
         const t = fhtNow();
