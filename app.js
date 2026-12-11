@@ -1996,6 +1996,7 @@ function renderLearn() {
   if (learnState.step === "epds") return renderEpdsTool();
   if (learnState.step === "weight") return renderWeightTool();
   if (learnState.step === "cchd") return renderCchdTool();
+  if (learnState.step === "jaundice") return renderJaundiceTool();
   if (learnState.step === "pe") return renderPreeclampsiaTool();
   if (learnState.step === "ebl") return renderBloodLossTool();
   if (learnState.step === "ctx") return renderContractionTimer();
@@ -2006,7 +2007,7 @@ function renderLearn() {
     ${shows("studyCard") ? `<div class="card"><h2>Study tied to what you log</h2><p class="muted">Coming soon.</p></div>` : ""}
     ${shows("referenceCard") ? `<div class="card"><h2>Reference Materials</h2><p class="muted">Coming soon.</p></div>` : ""}
     ${shows("founding") ? businessCoursesHtml() : ""}
-    <div class="card"><details class="card-fold" id="bedside" ${bedsideOpen ? "open" : ""}><summary><h2>Digital Tools</h2></summary><div class="stack"><button class="ghost" id="open-edd" type="button">${esc(R.dueDate.title)} ›</button><button class="ghost" id="open-apgar" type="button">${esc(R.apgar.title)} ›</button><button class="ghost" id="open-epds" type="button">${esc(R.epds.title)} ›</button><button class="ghost" id="open-latch" type="button">${esc(R.latch.title)} ›</button><button class="ghost" id="open-bishop" type="button">${esc(R.bishop.title)} ›</button><button class="ghost" id="open-weight" type="button">${esc(R.weightLoss.title)} ›</button><button class="ghost" id="open-cchd" type="button">${esc(R.cchd.title)} ›</button><button class="ghost" id="open-pe" type="button">${esc(R.preeclampsia.title)} ›</button><button class="ghost" id="open-ebl" type="button">${esc(R.bloodLoss.title)} ›</button><button class="ghost" id="open-ctx" type="button">${esc(R.contractions.title)} ›</button><p class="muted">More tools coming soon.</p></div></details></div>
+    <div class="card"><details class="card-fold" id="bedside" ${bedsideOpen ? "open" : ""}><summary><h2>Digital Tools</h2></summary><div class="stack"><button class="ghost" id="open-edd" type="button">${esc(R.dueDate.title)} ›</button><button class="ghost" id="open-apgar" type="button">${esc(R.apgar.title)} ›</button><button class="ghost" id="open-epds" type="button">${esc(R.epds.title)} ›</button><button class="ghost" id="open-latch" type="button">${esc(R.latch.title)} ›</button><button class="ghost" id="open-bishop" type="button">${esc(R.bishop.title)} ›</button><button class="ghost" id="open-weight" type="button">${esc(R.weightLoss.title)} ›</button><button class="ghost" id="open-cchd" type="button">${esc(R.cchd.title)} ›</button><button class="ghost" id="open-jaundice" type="button">${esc(R.jaundice.title)} ›</button><button class="ghost" id="open-pe" type="button">${esc(R.preeclampsia.title)} ›</button><button class="ghost" id="open-ebl" type="button">${esc(R.bloodLoss.title)} ›</button><button class="ghost" id="open-ctx" type="button">${esc(R.contractions.title)} ›</button><p class="muted">More tools coming soon.</p></div></details></div>
     <div class="card" id="lib-card"><details class="library"><summary>${esc(lib.title)}</summary>
       <p class="muted">${lib.books.length} books in ${topics.length} topics. ${MARKS_LEGEND}</p>
       <input type="search" id="lib-search" placeholder="Search by title or author" aria-label="Search the library">
@@ -2024,6 +2025,7 @@ function renderLearn() {
   view.querySelector("#open-ctx").onclick = () => { learnState = { step: "ctx" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-ebl").onclick = () => { learnState = { step: "ebl" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-pe").onclick = () => { learnState = { step: "pe" }; renderLearn(); window.scrollTo(0, 0); };
+  view.querySelector("#open-jaundice").onclick = () => { learnState = { step: "jaundice" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-cchd").onclick = () => { learnState = { step: "cchd" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-weight").onclick = () => { learnState = { step: "weight" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-bishop").onclick = () => { learnState = { step: "bishop" }; renderLearn(); window.scrollTo(0, 0); };
@@ -2293,6 +2295,61 @@ function renderCchdTool() {
   wire(view);
   document.getElementById("back").onclick = () => { learnState = { step: "home" }; renderLearn(); };
   document.getElementById("cchd-clear").onclick = () => { cchdInput = {}; renderCchdTool(); };
+  draw();
+}
+
+// ---------- Digital Tools: newborn jaundice assessment (Tiney, Dec 11 2026; AAP 2022) ----------
+let jaundiceInput = {};   // memory only
+function jaundiceLine(weeks, hours) {
+  const L = R.jaundice.lines[String(Math.min(40, weeks))];
+  return L[Math.min(L.length, Math.max(1, hours)) - 1];
+}
+// Returns { key, line, below } for a baby of `weeks` with a TSB of `tsb` at `hours` completed hours of age.
+function jaundiceResult(weeks, hours, tsb) {
+  const line = jaundiceLine(weeks, hours), below = Math.round((line - tsb) * 10) / 10;
+  const key = below <= 0 ? "refer" : below < 2 ? "close" : below < 3.5 ? "m2" : below < 5.5 ? "m35" : below < 7 ? "m55" : "m7";
+  return { key, line, below };
+}
+function renderJaundiceTool() {
+  const J = R.jaundice, inp = jaundiceInput;
+  const weekBtn = w => `<label><input type="radio" name="j-weeks" value="${w}" ${String(inp.weeks) === String(w) ? "checked" : ""}><span>${w === 40 ? "40+" : w}</span></label>`;
+  view.innerHTML = `<button class="back" id="back">‹ Back</button><h1>${esc(J.title)}</h1><p class="muted">${esc(J.intro)}</p>
+    <div class="card stack"><h2>${esc(J.riskTitle)}</h2><ul class="cchd-steps">${J.risks.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>
+    <div class="card stack"><h2>${esc(J.visualTitle)}</h2><ul class="cchd-steps">${J.visual.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>
+    <div class="card stack"><h2>3. Baby's age and lab result</h2>
+      <div class="row2"><label>Date of birth<input type="date" data-j="bDate" max="${today()}" value="${esc(inp.bDate || "")}"></label>
+      <label>Time of birth<input type="time" data-j="bTime" value="${esc(inp.bTime || "")}"></label></div>
+      <div class="row2"><label>Date of lab draw<input type="date" data-j="lDate" max="${today()}" value="${esc(inp.lDate || "")}"></label>
+      <label>Time of lab draw<input type="time" data-j="lTime" value="${esc(inp.lTime || "")}"></label></div>
+      <p id="j-age" class="muted"></p>
+      <p><strong>Weeks at delivery</strong></p><div class="chips row four">${[37, 38, 39, 40].map(weekBtn).join("")}</div>
+      <label>Total serum bilirubin (mg/dL)<input type="number" inputmode="decimal" step="0.1" min="0" max="40" data-j="tsb" value="${esc(inp.tsb ?? "")}"></label></div>
+    <div class="card stack" id="j-result"></div>
+    <p><a href="${esc(J.linkUrl)}" target="_blank" rel="noopener" class="small-link">${esc(J.linkLabel)}</a></p>
+    <button class="ghost" id="j-clear" type="button">Clear</button>`;
+  const draw = () => {
+    const ageBox = document.getElementById("j-age"), box = document.getElementById("j-result");
+    let hours = null;
+    if (inp.bDate && inp.bTime && inp.lDate && inp.lTime) {
+      const h = (new Date(`${inp.lDate}T${inp.lTime}`) - new Date(`${inp.bDate}T${inp.bTime}`)) / 36e5;
+      if (h < 0) ageBox.textContent = "The lab draw is before the birth. Check the dates and times.";
+      else if (h > J.maxHours) ageBox.textContent = "This tool covers babies up to 14 days old.";
+      else { hours = Math.floor(h); ageBox.innerHTML = `The baby was <strong>${hours} hours</strong> old at the lab draw.`; }
+    } else ageBox.textContent = "Enter the date and time of birth and of the lab draw to work out the baby's age.";
+    const tsb = (inp.tsb ?? "") === "" ? null : +inp.tsb;
+    if (hours === null || !inp.weeks || tsb === null) { box.innerHTML = `<h2>4. Result</h2><p class="muted">Fill in the baby's age, weeks at delivery and bilirubin to see the result.</p>`; return; }
+    const r = jaundiceResult(+inp.weeks, hours, tsb), T = J.results[r.key];
+    const cls = r.key === "refer" ? "fail" : r.key === "close" ? "repeat" : "pass";
+    const head = `<p style="margin:0"><strong>${esc(T.title)}</strong> ${esc(r.key === "m55" || r.key === "m7" ? (hours < 72 ? T.under72 : T.over72) : T.text)}</p>`;
+    const extra = r.key === "close" ? `<ul class="cchd-steps" style="margin-top:6px"><li>${esc(T.under24)}</li><li>${esc(T.over24)}</li></ul>` : "";
+    const where = r.key === "refer" ? `${tsb.toFixed(1)} is at or above the referral line of ${r.line.toFixed(1)}.` : `${tsb.toFixed(1)} is ${r.below.toFixed(1)} below the referral line of ${r.line.toFixed(1)}.`;
+    box.innerHTML = `<h2>4. Result</h2><div class="cchd-result cchd-${cls}">${head}${extra}</div>
+      <p class="muted">${esc(where)} Referral line for a ${inp.weeks === "40" ? "40+" : inp.weeks}-week baby at ${hours} hours.</p>`;
+  };
+  view.querySelectorAll("[data-j]").forEach(i => i.oninput = i.onchange = () => { inp[i.dataset.j] = i.value; draw(); });
+  view.querySelectorAll('input[name="j-weeks"]').forEach(i => i.onchange = () => { inp.weeks = i.value; draw(); });
+  document.getElementById("back").onclick = () => { learnState = { step: "home" }; renderLearn(); };
+  document.getElementById("j-clear").onclick = () => { jaundiceInput = {}; renderJaundiceTool(); };
   draw();
 }
 
