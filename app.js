@@ -2462,9 +2462,10 @@ function renderBallardTool() {
     ${B.neuro.map(s => `<div class="card stack"><h2>${esc(s.name)}</h2><p class="muted">${esc(s.how)}</p>
       <div class="ballard-grid">${s.options.map(o => opt(s.id, o, true)).join("")}</div></div>`).join("")}
     <h2 class="section-title">Physical maturity</h2>
-    ${B.physical.map(s => `<div class="card stack"><h2>${esc(s.name)}</h2><div class="chips">${s.options.map(o => opt(s.id, o, false)).join("")}</div></div>`).join("")}
+    ${B.physical.map(s => `<div class="card stack"><h2>${esc(s.name)}</h2>${s.how ? `<p class="muted">${esc(s.how)}</p>` : ""}<div class="chips">${s.options.map(o => opt(s.id, o, false)).join("")}</div></div>`).join("")}
     <div class="card stack"><h2>${esc(B.genitals.name)}</h2>
       <div class="chips row">${B.genitals.types.map(t => `<label><input type="radio" name="bal-gtype" value="${t.id}" ${inp.gtype === t.id ? "checked" : ""}><span>${esc(t.label)}</span></label>`).join("")}</div>
+      ${inp.gtype ? `<p class="muted">${esc(B.genitals.types.find(t => t.id === inp.gtype).how)}</p>` : ""}
       ${inp.gtype ? `<div class="chips">${B.genitals.types.find(t => t.id === inp.gtype).options.map(o => opt("genitals", o, false)).join("")}</div>` : ""}</div>
     <div class="card stack" id="bal-result"></div>
     ${B.source.map(x => `<p class="muted small-link">${esc(x)}</p>`).join("")}

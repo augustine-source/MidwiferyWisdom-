@@ -1153,7 +1153,7 @@ const PEP_RULES = {
     ],
     "physical": [
       {
-        "id": "skin",
+        "id": "skin", "how": "Look at the skin on the chest, belly and limbs in good light. Note its color and thickness, whether veins show through, and any peeling or cracking. Peeling and cracking often show first at the wrists and ankles.",
         "name": "Skin",
         "options": [
           {
@@ -1183,7 +1183,7 @@ const PEP_RULES = {
         ]
       },
       {
-        "id": "lanugo",
+        "id": "lanugo", "how": "Look at the fine, soft hair on the baby's back and shoulders. Note how much there is, and whether it's thinning or has bald patches.",
         "name": "Lanugo",
         "options": [
           {
@@ -1209,7 +1209,7 @@ const PEP_RULES = {
         ]
       },
       {
-        "id": "plantar",
+        "id": "plantar", "how": "Hold the foot gently so the sole isn't stretched. Note how far the creases reach from the toes toward the heel.",
         "name": "Plantar surface",
         "options": [
           {
@@ -1235,7 +1235,7 @@ const PEP_RULES = {
         ]
       },
       {
-        "id": "breast",
+        "id": "breast", "how": "Look at the areola: is it flat, stippled or raised? Then gently feel the breast bud between thumb and finger and estimate its size in millimeters.",
         "name": "Breast",
         "options": [
           {
@@ -1261,7 +1261,7 @@ const PEP_RULES = {
         ]
       },
       {
-        "id": "eye",
+        "id": "eye", "how": "Look at how curved the outer ear (pinna) is. Then fold the top of the ear forward and let go. Note how firm it feels and how fast it springs back.",
         "name": "Eye/ear",
         "options": [
           {
@@ -1291,7 +1291,7 @@ const PEP_RULES = {
       "name": "Genitals",
       "types": [
         {
-          "id": "scrotal",
+          "id": "scrotal", "how": "Feel for the testes and note how far down they are. Look at whether the scrotum has any ridges (rugae).",
           "label": "Scrotum and testes",
           "options": [
             {
@@ -1317,7 +1317,7 @@ const PEP_RULES = {
           ]
         },
         {
-          "id": "labial",
+          "id": "labial", "how": "With the hips gently apart, note how much the labia majora cover the clitoris and labia minora.",
           "label": "Labia and clitoris",
           "options": [
             {
