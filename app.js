@@ -2316,7 +2316,7 @@ function renderJaundiceTool() {
   view.innerHTML = `<button class="back" id="back">‹ Back</button><h1>${esc(J.title)}</h1><p class="muted">${esc(J.intro)}</p>
     <div class="card"><details class="card-fold" open><summary><h2>${esc(J.riskTitle)}</h2></summary><ul class="cchd-steps">${J.risks.map(t => `<li>${esc(t)}</li>`).join("")}</ul></details></div>
     <div class="card"><details class="card-fold" open><summary><h2>${esc(J.visualTitle)}</h2></summary><ul class="cchd-steps">${J.visual.map(t => `<li>${esc(t)}</li>`).join("")}</ul></details></div>
-    <div class="card stack"><h2>3. Baby's age and lab result</h2>
+    <div class="card stack"><h2>Baby's age and lab result</h2>
       <div class="row2"><label>Date of birth<input type="date" data-j="bDate" max="${today()}" value="${esc(inp.bDate || "")}"></label>
       <label>Time of birth<input type="time" data-j="bTime" value="${esc(inp.bTime || "")}"></label></div>
       <div class="row2"><label>Date of lab draw<input type="date" data-j="lDate" max="${today()}" value="${esc(inp.lDate || "")}"></label>
@@ -2337,13 +2337,13 @@ function renderJaundiceTool() {
       else { hours = Math.floor(h); ageBox.innerHTML = `The baby was <strong>${hours} hours</strong> old at the lab draw.`; }
     } else ageBox.textContent = "Enter the date and time of birth and of the lab draw to work out the baby's age.";
     const tsb = (inp.tsb ?? "") === "" ? null : +inp.tsb;
-    if (hours === null || !inp.weeks || tsb === null) { box.innerHTML = `<h2>4. Result</h2><p class="muted">Fill in the baby's age, weeks at delivery and bilirubin to see the result.</p>`; return; }
+    if (hours === null || !inp.weeks || tsb === null) { box.innerHTML = `<h2>Result</h2><p class="muted">Fill in the baby's age, weeks at delivery and bilirubin to see the result.</p>`; return; }
     const r = jaundiceResult(+inp.weeks, hours, tsb), T = J.results[r.key];
     const cls = r.key === "refer" ? "fail" : r.key === "close" ? "repeat" : "pass";
     const head = `<p style="margin:0"><strong>${esc(T.title)}</strong> ${esc(r.key === "m55" || r.key === "m7" ? (hours < 72 ? T.under72 : T.over72) : T.text)}</p>`;
     const extra = r.key === "close" ? `<ul class="cchd-steps" style="margin-top:6px"><li>${esc(T.under24)}</li><li>${esc(T.over24)}</li></ul>` : "";
     const where = r.key === "refer" ? `${tsb.toFixed(1)} is at or above the referral line of ${r.line.toFixed(1)}.` : `${tsb.toFixed(1)} is ${r.below.toFixed(1)} below the referral line of ${r.line.toFixed(1)}.`;
-    box.innerHTML = `<h2>4. Result</h2><div class="cchd-result cchd-${cls}">${head}${extra}</div>
+    box.innerHTML = `<h2>Result</h2><div class="cchd-result cchd-${cls}">${head}${extra}</div>
       <p class="muted">${esc(where)} Referral line for a ${inp.weeks === "40" ? "40+" : inp.weeks}-week baby at ${hours} hours.</p>`;
   };
   view.querySelectorAll("[data-j]").forEach(i => i.oninput = i.onchange = () => { inp[i.dataset.j] = i.value; draw(); });

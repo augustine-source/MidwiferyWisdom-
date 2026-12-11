@@ -1015,7 +1015,7 @@ const PEP_RULES = {
   jaundice: {
     title: "Newborn jaundice assessment",
     intro: "For healthy babies born at 37 weeks or later. Nothing is saved.",
-    riskTitle: "1. Risk factors",
+    riskTitle: "Risk factors",
     risks: [
       "Born before 40 weeks (risk goes up with each week earlier)",
       "Parent or sibling who needed phototherapy or an exchange transfusion",
@@ -1024,7 +1024,7 @@ const PEP_RULES = {
       "Scalp hematoma or significant bruising",
       "Down syndrome"
     ],
-    visualTitle: "2. What visual assessment can tell you",
+    visualTitle: "What visual assessment can tell you",
     visual: [
       "Look at the baby for jaundice at every visit, in good daylight.",
       "Looking can't tell you the number. Visual guesses have been off by as much as 13 to 15 points compared with the lab.",
