@@ -2002,6 +2002,7 @@ function renderLearn() {
   if (learnState.step === "ebl") return renderBloodLossTool();
   if (learnState.step === "hem") return renderHemorrhageTool();
   if (learnState.step === "ctx") return renderContractionTimer();
+  if (learnState.step === "fht") return renderFhtTool();
   const lib = R.readingLists.mwcLibrary, read = booksRead();
   const byTitle = (a, b) => a.title.localeCompare(b.title);
   const topics = [...new Set(lib.books.map(b => b.topic))].sort((a, b) => a.localeCompare(b));
@@ -2009,7 +2010,7 @@ function renderLearn() {
     ${shows("studyCard") ? `<div class="card"><h2>Study tied to what you log</h2><p class="muted">Coming soon.</p></div>` : ""}
     ${shows("referenceCard") ? `<div class="card"><h2>Reference Materials</h2><p class="muted">Coming soon.</p></div>` : ""}
     ${shows("founding") ? businessCoursesHtml() : ""}
-    <div class="card"><details class="card-fold" id="bedside" ${bedsideOpen ? "open" : ""}><summary><h2>Digital Tools</h2></summary><div class="stack"><button class="ghost" id="open-edd" type="button">${esc(R.dueDate.title)} ›</button><button class="ghost" id="open-apgar" type="button">${esc(R.apgar.title)} ›</button><button class="ghost" id="open-epds" type="button">${esc(R.epds.title)} ›</button><button class="ghost" id="open-latch" type="button">${esc(R.latch.title)} ›</button><button class="ghost" id="open-bishop" type="button">${esc(R.bishop.title)} ›</button><button class="ghost" id="open-silverman" type="button">${esc(R.silverman.title)} ›</button><button class="ghost" id="open-ballard" type="button">${esc(R.ballard.title)} ›</button><button class="ghost" id="open-weight" type="button">${esc(R.weightLoss.title)} ›</button><button class="ghost" id="open-cchd" type="button">${esc(R.cchd.title)} ›</button><button class="ghost" id="open-jaundice" type="button">${esc(R.jaundice.title)} ›</button><button class="ghost" id="open-pe" type="button">${esc(R.preeclampsia.title)} ›</button><button class="ghost" id="open-ebl" type="button">${esc(R.bloodLoss.title)} ›</button><button class="ghost" id="open-hem" type="button">${esc(R.hemorrhage.title)} ›</button><button class="ghost" id="open-ctx" type="button">${esc(R.contractions.title)} ›</button><p class="muted">More tools coming soon.</p></div></details></div>
+    <div class="card"><details class="card-fold" id="bedside" ${bedsideOpen ? "open" : ""}><summary><h2>Digital Tools</h2></summary><div class="stack"><button class="ghost" id="open-edd" type="button">${esc(R.dueDate.title)} ›</button><button class="ghost" id="open-apgar" type="button">${esc(R.apgar.title)} ›</button><button class="ghost" id="open-epds" type="button">${esc(R.epds.title)} ›</button><button class="ghost" id="open-latch" type="button">${esc(R.latch.title)} ›</button><button class="ghost" id="open-bishop" type="button">${esc(R.bishop.title)} ›</button><button class="ghost" id="open-silverman" type="button">${esc(R.silverman.title)} ›</button><button class="ghost" id="open-ballard" type="button">${esc(R.ballard.title)} ›</button><button class="ghost" id="open-weight" type="button">${esc(R.weightLoss.title)} ›</button><button class="ghost" id="open-cchd" type="button">${esc(R.cchd.title)} ›</button><button class="ghost" id="open-jaundice" type="button">${esc(R.jaundice.title)} ›</button><button class="ghost" id="open-pe" type="button">${esc(R.preeclampsia.title)} ›</button><button class="ghost" id="open-ebl" type="button">${esc(R.bloodLoss.title)} ›</button><button class="ghost" id="open-hem" type="button">${esc(R.hemorrhage.title)} ›</button><button class="ghost" id="open-ctx" type="button">${esc(R.contractions.title)} ›</button><button class="ghost" id="open-fht" type="button">${esc(R.fht.title)} ›</button><p class="muted">More tools coming soon.</p></div></details></div>
     <div class="card" id="lib-card"><details class="library"><summary>${esc(lib.title)}</summary>
       <p class="muted">${lib.books.length} books in ${topics.length} topics. ${MARKS_LEGEND}</p>
       <input type="search" id="lib-search" placeholder="Search by title or author" aria-label="Search the library">
@@ -2025,6 +2026,7 @@ function renderLearn() {
   view.querySelector("#open-edd").onclick = () => { learnState = { step: "edd" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-apgar").onclick = () => { learnState = { step: "apgar" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-ctx").onclick = () => { learnState = { step: "ctx" }; renderLearn(); window.scrollTo(0, 0); };
+  view.querySelector("#open-fht").onclick = () => { learnState = { step: "fht" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-hem").onclick = () => { learnState = { step: "hem" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-ebl").onclick = () => { learnState = { step: "ebl" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-pe").onclick = () => { learnState = { step: "pe" }; renderLearn(); window.scrollTo(0, 0); };
@@ -2640,6 +2642,138 @@ function renderContractionTimer() {
     if (run && last && !last.e) run.textContent = mss(Date.now() - last.s);
     if (rest && last && last.e) rest.textContent = mss(Date.now() - last.e);
   }, 1000);
+}
+
+// ---------- Digital Tools: fetal heart tone baseline finder (Tiney, Dec 11 2026) ----------
+// Memory only. slots[k] = the number tapped for the k-th 5-second beep (null = left blank). Times are seconds from Start.
+let fhtState = null, fhtTick = null, fhtAudio = null, fhtWake = null;
+const fhtNew = () => ({ start: null, end: null, slots: Array(R.fht.minutes * 60 / R.fht.everySec).fill(null), ctx: [], moves: [] });
+const fhtRound = v => Math.round(v / R.fht.step) * R.fht.step;
+const fhtMean = a => a.reduce((x, y) => x + y, 0) / a.length;
+// Indexes (into pts) that sit in a change: 3+ taps in a row, on consecutive beeps, all 15+ above (or all 15+ below) ref.
+function fhtChanges(pts, ref) {
+  const F = R.fht, out = new Set();
+  let run = [], dir = 0;
+  const flush = () => { if (run.length >= F.changeTaps) run.forEach(i => out.add(i)); run = []; dir = 0; };
+  pts.forEach((p, i) => {
+    const d = p.v - ref >= F.changeBy ? 1 : ref - p.v >= F.changeBy ? -1 : 0;
+    const joined = run.length && pts[run[run.length - 1]].k === p.k - 1 && d === dir;
+    if (d && joined) run.push(i); else { flush(); if (d) { run = [i]; dir = d; } }
+  });
+  flush();
+  return out;
+}
+function fhtBaseline(st) {
+  const F = R.fht, pts = st.slots.map((v, k) => ({ k, v })).filter(p => p.v !== null);
+  // Route 1: 24 taps in a row with no change from that stretch's own average.
+  let established = false;
+  for (let i = 0; i + F.minRun <= pts.length && !established; i++) {
+    const w = pts.slice(i, i + F.minRun);
+    if (w[w.length - 1].k - w[0].k !== F.minRun - 1) continue;
+    if (!fhtChanges(w, fhtMean(w.map(p => p.v))).size) established = true;
+  }
+  // Running baseline: average of all usable taps, leaving out changes (checked twice so the average settles).
+  let use = pts;
+  if (pts.length) for (let n = 0; n < 2; n++) { const ch = fhtChanges(pts, fhtMean(use.map(p => p.v))); use = pts.filter((p, i) => !ch.has(i)); if (!use.length) break; }
+  const usable = use.length, base = usable ? fhtRound(fhtMean(use.map(p => p.v))) : null;
+  const finished = st.end !== null && st.end >= F.minutes * 60;
+  return { taps: pts.length, usable, base, established, finished, valid: established || (finished && usable >= F.minRun) };
+}
+function fhtNow() { return fhtState.start === null ? 0 : Math.min(R.fht.minutes * 60, (fhtState.end ?? (Date.now() - fhtState.start) / 1000)); }
+function fhtGraph(st, b) {
+  const F = R.fht, W = 340, H = 170, L = 30, T = 8, B = 22, total = F.minutes * 60;
+  const x = t => L + (t / total) * (W - L - 6), y = v => T + (F.high + 5 - v) / (F.high + 5 - (F.low - 5)) * (H - T - B);
+  let g = "";
+  for (let v = 90; v <= 180; v += 10) g += `<line class="fht-grid${v % 20 === 0 ? " major" : ""}" x1="${L}" x2="${W - 6}" y1="${y(v)}" y2="${y(v)}"/>${v % 20 === 0 ? `<text class="fht-ylab" x="${L - 4}" y="${y(v) + 4}">${v}</text>` : ""}`;
+  for (let m = 0; m <= F.minutes; m += 2) g += `<text class="fht-xlab" x="${x(m * 60)}" y="${H - 6}">${m}</text>`;
+  const now = fhtNow();
+  st.ctx.forEach(c => { const e = c.e ?? now; g += `<rect class="fht-ctx" x="${x(c.s)}" y="${T}" width="${Math.max(1, x(e) - x(c.s))}" height="${H - T - B}"/>`; });
+  if (b.valid && b.base !== null) g += `<rect class="fht-band" x="${L}" y="${y(b.base + F.range)}" width="${W - 6 - L}" height="${y(b.base - F.range) - y(b.base + F.range)}"/><line class="fht-base" x1="${L}" x2="${W - 6}" y1="${y(b.base)}" y2="${y(b.base)}"/>`;
+  let path = "", prev = null;
+  st.slots.forEach((v, k) => { if (v === null) { prev = null; return; } const px = x(k * F.everySec + F.everySec / 2), py = y(v); path += `${prev === k - 1 ? "L" : "M"}${px.toFixed(1)},${py.toFixed(1)}`; prev = k; });
+  g += `<path class="fht-line" d="${path}"/>`;
+  st.slots.forEach((v, k) => { if (v !== null) g += `<circle class="fht-dot" cx="${x(k * F.everySec + F.everySec / 2)}" cy="${y(v)}" r="2.2"/>`; });
+  st.moves.forEach(t => { g += `<path class="fht-move" d="M${x(t) - 4},${H - B - 1}L${x(t) + 4},${H - B - 1}L${x(t)},${H - B - 8}Z"/>`; });
+  if (st.start !== null && st.end === null) g += `<line class="fht-now" x1="${x(now)}" x2="${x(now)}" y1="${T}" y2="${H - B}"/>`;
+  return `<svg class="fht-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Fetal heart tone graph">${g}</svg>`;
+}
+function fhtBeep() {
+  try {
+    if (fhtAudio) { const o = fhtAudio.createOscillator(), v = fhtAudio.createGain(); o.frequency.value = 880; v.gain.value = 0.25; o.connect(v); v.connect(fhtAudio.destination); o.start(); o.stop(fhtAudio.currentTime + 0.09); }
+    if (navigator.vibrate) navigator.vibrate(60);
+  } catch { /* sound is a help, not a must */ }
+}
+function fhtStop(reachedEnd) {
+  clearInterval(fhtTick); fhtTick = null;
+  if (fhtState && fhtState.start !== null && fhtState.end === null) {
+    fhtState.end = reachedEnd ? R.fht.minutes * 60 : fhtNow();
+    const open = fhtState.ctx.find(c => c.e === null); if (open) open.e = fhtState.end;
+  }
+  if (fhtWake) { fhtWake.release().catch(() => {}); fhtWake = null; }
+}
+function renderFhtTool() {
+  const F = R.fht;
+  if (!fhtState) fhtState = fhtNew();
+  const pad = []; for (let v = F.high; v >= F.low; v -= F.step) pad.push(v);
+  view.innerHTML = `<button class="back" id="back">‹ Back</button><h1>${esc(F.title)}</h1><p class="muted">${esc(F.intro)}</p>
+    <div class="card fht-top"><div id="fht-graph"></div><div id="fht-status"></div></div>
+    <div id="fht-controls"></div>
+    <div class="fht-pad">${pad.map(v => `<button type="button" class="fht-key" data-v="${v}">${v}</button>`).join("")}</div>
+    <div class="row2 fht-marks"><button type="button" class="ghost" id="fht-ctx">Contraction</button><button type="button" class="ghost" id="fht-move">Movement</button></div>
+    <div class="card"><details class="card-fold" open><summary><h2>${esc(F.disclaimerTitle)}</h2></summary><ol class="cchd-steps">${F.disclaimers.map(t => `<li>${esc(t)}</li>`).join("")}</ol></details></div>
+    <div class="card"><details class="card-fold" open><summary><h2>${esc(F.howTitle)}</h2></summary><ul class="cchd-steps">${F.how.map(t => `<li>${esc(t)}</li>`).join("")}</ul></details></div>
+    ${F.source.map(t => `<p class="muted small-link">${esc(t)}</p>`).join("")}
+    <button class="ghost" id="fht-clear" type="button">Clear</button>`;
+  let lastSlot = -1, lastKey = null;
+  const running = () => fhtState.start !== null && fhtState.end === null;
+  const draw = () => {
+    const st = fhtState, b = fhtBaseline(st), now = fhtNow();
+    document.getElementById("fht-graph").innerHTML = fhtGraph(st, b);
+    let line;
+    if (b.valid && b.base !== null) line = `<p class="fht-base-text"><strong>Baseline ${b.base}</strong> <span class="muted">range ${b.base - F.range}–${b.base + F.range}</span></p><p class="muted small">${b.finished ? "Final" : "Tentative, still updating"}. From ${b.usable} usable tap${b.usable === 1 ? "" : "s"}.</p>`;
+    else if (b.finished) line = `<div class="cchd-result cchd-fail"><strong>Invalid.</strong> Only ${b.usable} usable tap${b.usable === 1 ? "" : "s"} in 10 minutes. At least ${F.minRun} are needed to find a baseline.</div>`;
+    else if (st.end !== null) line = `<p class="muted">Stopped at ${mss(st.end * 1000)} before a baseline was found.</p>`;
+    else line = `<p class="muted">${st.start === null ? "Tap Start to begin the 10-minute listen." : `No baseline yet. It appears after 24 taps in a row with no change of 15 or more.`}</p>`;
+    document.getElementById("fht-status").innerHTML = `<p class="fht-clock"><strong>${mss(now * 1000)}</strong> <span class="muted">of 10:00 · ${b.taps} tap${b.taps === 1 ? "" : "s"}</span></p>${line}`;
+    document.getElementById("fht-controls").innerHTML = st.start === null ? `<button class="primary fht-go" id="fht-start" type="button">Start</button>`
+      : running() ? `<button class="primary fht-go fht-stop" id="fht-stopbtn" type="button">Stop</button>` : "";
+    const on = running();
+    view.querySelectorAll(".fht-key").forEach(k => { k.disabled = !on; k.classList.toggle("fht-hit", on && +k.dataset.v === lastKey && Math.floor(now / F.everySec) === lastSlot); });
+    const cb = document.getElementById("fht-ctx"), open = st.ctx.find(c => c.e === null);
+    cb.disabled = !on; cb.textContent = open ? "Contraction over" : "Contraction"; cb.classList.toggle("fht-ctx-on", !!open);
+    document.getElementById("fht-move").disabled = !on;
+    const go = document.getElementById("fht-start");
+    if (go) go.onclick = async () => {
+      try { fhtAudio = fhtAudio || new (window.AudioContext || window.webkitAudioContext)(); await fhtAudio.resume(); } catch { fhtAudio = null; }
+      try { if (navigator.wakeLock) fhtWake = await navigator.wakeLock.request("screen"); } catch { fhtWake = null; }
+      fhtState.start = Date.now(); lastSlot = -1; fhtBeep(); lastSlot = 0; draw();
+      fhtTick = setInterval(() => {
+        if (learnState.step !== "fht" || !document.getElementById("fht-graph")) { fhtStop(false); return; }
+        const t = fhtNow();
+        if (t >= F.minutes * 60) { fhtStop(true); fhtBeep(); draw(); return; }
+        const k = Math.floor(t / F.everySec);
+        if (k !== lastSlot) { lastSlot = k; fhtBeep(); }
+        draw();
+      }, 250);
+    };
+    const stop = document.getElementById("fht-stopbtn");
+    if (stop) stop.onclick = () => { fhtStop(false); draw(); };
+  };
+  view.querySelectorAll(".fht-key").forEach(k => k.onclick = () => {
+    if (!running()) return;
+    const i = Math.floor(fhtNow() / F.everySec);
+    if (i < fhtState.slots.length) { fhtState.slots[i] = +k.dataset.v; lastKey = +k.dataset.v; lastSlot = i; draw(); }
+  });
+  document.getElementById("fht-ctx").onclick = () => {
+    if (!running()) return;
+    const open = fhtState.ctx.find(c => c.e === null);
+    if (open) open.e = fhtNow(); else fhtState.ctx.push({ s: fhtNow(), e: null });
+    draw();
+  };
+  document.getElementById("fht-move").onclick = () => { if (running()) { fhtState.moves.push(fhtNow()); draw(); } };
+  document.getElementById("back").onclick = () => { fhtStop(false); learnState = { step: "home" }; renderLearn(); };
+  document.getElementById("fht-clear").onclick = () => { fhtStop(false); fhtState = fhtNew(); renderFhtTool(); window.scrollTo(0, 0); };
+  draw();
 }
 
 // ---------- Bedside Tools: EPDS (Tiney, Dec 10 2026) ----------

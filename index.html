@@ -72,6 +72,21 @@
   .ctx-btn { width: 100%; min-height: 96px; font-size: 1.3rem; margin: 14px 0 6px; }
   .ctx-btn.ctx-on { background: #c0392b; }
   .ctx-table { width: 100%; border-collapse: collapse; }
+  /* Fetal heart tone baseline finder (Tiney, Dec 11 2026) */
+  .fht-top { padding: 8px 10px 4px; position: sticky; top: 0; z-index: 5; box-shadow: 0 4px 10px rgba(31,27,36,.08); }
+  .fht-svg { width: 100%; height: auto; display: block; }
+  .fht-grid { stroke: #eee6f4; stroke-width: 1; } .fht-grid.major { stroke: #ddd0ea; }
+  .fht-ylab { font-size: 10px; fill: var(--muted); text-anchor: end; } .fht-xlab { font-size: 10px; fill: var(--muted); text-anchor: middle; }
+  .fht-band { fill: #e6f2e9; } .fht-base { stroke: var(--yes); stroke-width: 1.2; stroke-dasharray: 4 3; }
+  .fht-ctx { fill: rgba(243,186,58,.28); }
+  .fht-line { fill: none; stroke: var(--brand-deep); stroke-width: 1.6; } .fht-dot { fill: var(--brand-deep); }
+  .fht-move { fill: var(--brand-pink); } .fht-now { stroke: var(--brand-pink); stroke-width: 1; }
+  .fht-clock { margin: 2px 0 0; } .fht-base-text { margin: 0; font-size: 1.15rem; } #fht-status p.small { margin: 0; }
+  .fht-go { min-height: 52px; margin: 0 0 10px; font-size: 1.2rem; } .primary.fht-stop { background: #c0392b; }
+  .fht-pad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+  .fht-key { min-height: 46px; font-size: 1.15rem; font-weight: 600; background: var(--accent-soft); color: var(--accent); border: 1.5px solid var(--line); border-radius: 10px; padding: 0; }
+  .fht-key:disabled { opacity: .45; } .fht-key.fht-hit { background: var(--accent); color: #fff; }
+  .fht-marks { margin-bottom: 16px; } .fht-marks button:disabled { opacity: .45; } .fht-ctx-on { background: rgba(243,186,58,.35); }
   .ctx-table th, .ctx-table td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); }
   .score-band { grid-column: 1 / -1; margin: 10px 0 0; text-align: left; }
   .ballard-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -287,10 +302,10 @@
 </nav>
 
 <!-- VERSION: stamp-version.sh changes this on every save, so phones fetch the new files instead of old saved copies -->
-<script>window.APP_VERSION = "20261211082551";</script>
-<script src="rules.js?v=20261211082551"></script>
-<script src="engine.js?v=20261211082551"></script>
-<script src="app.js?v=20261211082551"></script>
+<script>window.APP_VERSION = "20261211092119";</script>
+<script src="rules.js?v=20261211092119"></script>
+<script src="engine.js?v=20261211092119"></script>
+<script src="app.js?v=20261211092119"></script>
 <script>
   // If this page is an old saved copy, load the newest version.
   // Checks when the page opens and each time she comes back to the app (switching back from another app or tab).

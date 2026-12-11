@@ -1541,6 +1541,40 @@ const PEP_RULES = {
     lastMinutes: 60
   },
 
+  // Fetal heart tone baseline finder (Tiney, Dec 11 2026). Built from her FHT course (Step by Step, three buckets).
+  // Beep every 5 s for 10 min; the midwife taps the doppler number on a 5-beat pad (85-180). Nothing is saved.
+  // Baseline shows once 24 taps in a row (2 min) have no 3-in-a-row change of 15+ from that stretch's average
+  // (NICHD: 15 bpm for 15 s; 2 min of baseline in a 10-min window). It keeps averaging all usable taps after that.
+  // At 10 min on the clock: fewer than 24 usable taps = invalid. Range shading = baseline +/-15.
+  // The tool never labels accelerations, decelerations or categories: it draws, the midwife interprets.
+  fht: {
+    title: "Fetal heart tone baseline finder",
+    intro: "A 10-minute listen to find the baseline. Nothing is saved.",
+    minutes: 10, everySec: 5, low: 85, high: 180, step: 5, minRun: 24, range: 15, changeBy: 15, changeTaps: 3,
+    disclaimerTitle: "Please read",
+    disclaimers: [
+      "This does not replace a nonstress test (NST) or electronic fetal monitoring (CTG).",
+      "It is meant for low-risk clients in a midwifery continuity-of-care model.",
+      "Have your doppler serviced every year. Your own ear should confirm the doppler's readout.",
+      "This tool is a proprietary application of evidence-based ideas, owned exclusively by Augustine Colebrook.",
+      "All clinical decisions based on the numbers entered are the responsibility of the midwife."
+    ],
+    howTitle: "How to use it",
+    how: [
+      "Tap Start. The phone beeps every 5 seconds for 10 minutes.",
+      "At each beep, tap the button closest to the doppler's number.",
+      "If you can't hear the tones clearly, or they're too jumpy to count, don't tap. That beep is left blank and doesn't count toward the baseline.",
+      "Tap Contraction when one starts and again when it ends. Tap Movement each time the baby moves.",
+      "The baseline appears once you have 2 minutes (24 taps in a row) with no change of 15 beats or more lasting 15 seconds. It keeps updating as you go.",
+      "After 10 minutes, the listen needs at least 24 usable taps. Fewer than that, and the listen is invalid."
+    ],
+    source: [
+      "Macones GA et al. The 2008 NICHD workshop report on electronic fetal monitoring. Obstet Gynecol 2008;112(3):661–666.",
+      "Paine LL et al. Auscultated fetal heart rate accelerations. Part II. An alternative to the nonstress test. J Nurse Midwifery 1986;31(2):73–77.",
+      "Akerson et al. Consensus guidelines for intermittent auscultation in United States community birth settings. Birth 2026;53:100–107."
+    ]
+  },
+
   // Edinburgh Postnatal Depression Scale (Tiney, Dec 10 2026): the client answers on the midwife's phone at a home visit.
   // Items and scoring as published: Cox, Holden & Sagovsky (1987); free to reproduce with the source cited.
   // Each answer lists its score; answers stay in the printed order (items 3 and 5-10 score from 3 down to 0).
