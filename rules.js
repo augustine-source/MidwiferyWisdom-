@@ -1541,6 +1541,55 @@ const PEP_RULES = {
     lastMinutes: 60
   },
 
+  // Labor progress (Tiney, Dec 11 2026). For community midwives, one labor at a time, kept on the phone until Clear.
+  // Community-birth summary first (MANA Stats / AABC), then the partogram, then the chosen guide's reading.
+  // Four guides, switchable anytime; none uses Friedman's 1 cm/hour line. Informative, not prescriptive.
+  // Guide documents that aren't books or journals (Queensland, Victoria, WA, NICE) are named without links (Tiney's exception).
+  labor: {
+    title: "Labor progress",
+    intro: "Plot checks as you go, or enter them afterward. Kept on this phone until you tap Clear.",
+    guides: {
+      who: { name: "WHO / FIGO", active: 5, method: "percm", limits: { 5: 6, 6: 5, 7: 3, 8: 2.5, 9: 2 },
+        about: "WHO 2018 and the WHO Labour Care Guide 2020; endorsed by FIGO in 2025. Active labor from 5 cm. Slow progress = staying at one centimeter longer than its time limit (5 cm: 6 h, 6 cm: 5 h, 7 cm: 3 h, 8 cm: 2.5 h, 9 cm: 2 h).",
+        second: { clock: "full", first: 3, later: 2 } },
+      acog: { name: "ACOG", active: 6, method: "stall", stallHours: 4,
+        about: "ACOG Clinical Practice Guideline No. 8 (2024). Active labor from 6 cm. Arrest = no change for 4 hours at 6 cm or more, with ruptured membranes and adequate contractions (or 6 hours with inadequate contractions despite oxytocin). Slow but steady progress is not arrest.",
+        second: { clock: "push", first: 3, later: 2, note: "ACOG individualizes: longer can be fine when parent and baby are well and the baby keeps descending." } },
+      aus: { name: "Australia / NZ", active: 5, method: "rate", cm: 2, hours: 4, recheck: true,
+        about: "Australian state guidelines (Safer Care Victoria 2019; WA, KEMH; Queensland) and New Zealand's Referral Guidelines (Ministry of Health, 2023). Active labour from 5 cm (Queensland uses 6 cm). Slow progress = less than 2 cm in 4 hours (NZ states this for first babies). WA: if delay is suspected, check again in 2 hours; less than 1 cm in 2 hours = delay.",
+        second: { clock: "push", first: 2, later: 1, note: "Victoria: up to 1 hour of passive descent may come first. Queensland: second stage up to 3 hours in total (first baby) or 2 hours (later babies). NZ: more than 2 hours of active pushing with no progress (first baby) or 1 hour (later babies) is a reason to consult." } },
+      uk: { name: "UK / Canada", active: 4, method: "rate", cm: 2, hours: 4, recheck: true,
+        about: "NICE NG235 (UK, 2023) and SOGC (Canada, 2016). Established labour from 4 cm. Slow progress = less than 2 cm in 4 hours (SOGC: at least 0.5 cm an hour is normal). NICE: if delay is suspected, check again in 2 hours; less than 1 cm in 2 hours = delay.",
+        second: { clock: "push", first: 2, later: 1, note: "NICE: birth would be expected within 3 hours of active pushing for a first baby, 2 hours for later babies." } }
+    },
+    // Community-birth markers, shown whatever guide is chosen.
+    mana: { first: [ { hours: 20.9, text: "Past about 21 hours for a first baby (the 90th percentile in MANA Stats community births). First stages this long had a higher risk of maternal infection. Postpartum hemorrhage and fetal or newborn death were not more common." },
+                     { hours: 24, text: "Past 24 hours for a first baby. In MANA Stats community births, first stages this long had a higher risk of maternal infection and more NICU admission. Postpartum hemorrhage and fetal or newborn death were not more common." } ],
+            later: [ { hours: 12, text: "Past 12 hours for a later baby (the 95th percentile in MANA Stats community births). First stages this long had a higher risk of maternal infection. Postpartum hemorrhage and fetal or newborn death were not more common." } ] },
+    aabc: { first: 3, later: 2, text: "In US birth centers (AABC registry), transfers of parents and newborns after the birth became more common as the second stage went past this." },
+    spinningUrl: "https://www.spinningbabies.com/pregnancy-birth/techniques/",   // Tiney's teaching-resource exception to the sources rule (Dec 11 2026)
+    spinningLabel: "Spinning Babies: techniques ›",
+    positions: ["OA", "LOA", "LOT", "LOP", "OP", "ROP", "ROT", "ROA"],
+    disclaimers: [
+      "For low-risk, term, spontaneous labor in community-based midwifery care.",
+      "The guides differ. Choose the one that fits where you practice; you can switch anytime.",
+      "This tool is for teaching and reference only. The midwife's own interpretation is required, and all clinical decisions are the midwife's responsibility."
+    ],
+    source: [
+      "Zhang J et al. Contemporary patterns of spontaneous labor with normal neonatal outcomes. Obstet Gynecol 2010;116(6):1281–1287.",
+      "ACOG Clinical Practice Guideline No. 8: First and second stage labor management. Obstet Gynecol 2024;143(1):144–162.",
+      "World Health Organization. WHO recommendations: intrapartum care for a positive childbirth experience. Geneva: WHO; 2018.",
+      "Oladapo OT et al. Progression of the first stage of spontaneous labour: a prospective cohort study in two sub-Saharan African countries. PLoS Med 2018;15(1):e1002492.",
+      "FIGO position statement on the use of the WHO labor care guide versus the partograph. Int J Gynecol Obstet 2025.",
+      "Lee L et al. Management of spontaneous labour at term in healthy women (SOGC Guideline No. 336). J Obstet Gynaecol Can 2016.",
+      "Neal JL et al. \"Active labor\" duration and dilation rates among low-risk, nulliparous women with spontaneous labor onset: a systematic review. J Midwifery Womens Health 2010.",
+      "Duration of first stage of labor with minimal intervention and perinatal outcomes (MANA Stats). JAMA Netw Open 2026.",
+      "Niemczyk NA, Ren D, Stapleton SR. Associations between prolonged second stage of labor and maternal and neonatal outcomes in freestanding birth centers. BMC Pregnancy Childbirth 2022.",
+      "Asynclitism and its ultrasonographic rediscovery in labor room to date: a systematic review. Diagnostics 2022;12(12):2998.",
+      "Guideline documents: NICE NG235 Intrapartum care (2023); Safer Care Victoria, Active first stage and Second stage of labour (2019); KEMH (WA), Labour: first stage and management of delay; Queensland Clinical Guidelines, Normal birth; NZ Ministry of Health, Guidelines for Consultation with Obstetric and Related Medical Services (Referral Guidelines) (2023)."
+    ]
+  },
+
   // Fetal heart tone baseline finder (Tiney, Dec 11 2026). Built from her FHT course (Step by Step, three buckets).
   // Beep every 5 s for 10 min; the midwife taps the doppler number on a 5-beat pad (85-180). Nothing is saved.
   // Baseline shows once 24 taps in a row (2 min, no blanks) all sit within 15 of their own average (NICHD: 2 min of

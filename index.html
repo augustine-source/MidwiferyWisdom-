@@ -73,6 +73,23 @@
   .ctx-btn { width: 100%; min-height: 96px; font-size: 1.3rem; margin: 14px 0 6px; }
   .ctx-btn.ctx-on { background: #c0392b; }
   .ctx-table { width: 100%; border-collapse: collapse; }
+  /* Labor progress (Tiney, Dec 11 2026) */
+  .lp-guides { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 14px; }
+  .lp-guide, .lp-chip { background: var(--card); color: var(--accent); border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: .95rem; font-weight: 600; }
+  .lp-guide.on, .lp-chip.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .lp-chips { display: flex; flex-wrap: wrap; gap: 6px; } .lp-chips .lp-chip { min-width: 44px; }
+  #lp-form label, .lp-about label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: .95rem; }
+  .lp-lab { margin: 10px 0 4px; font-weight: 600; font-size: .95rem; }
+  .lp-graph { padding: 10px; } .lp-svg { width: 100%; height: auto; display: block; }
+  .lp-grid { stroke: #eee6f4; } .lp-ylab, .lp-slab, .lp-xlab, .lp-vlab, .lp-note { font-size: 9.5px; fill: var(--muted); }
+  .lp-ylab { text-anchor: end; } .lp-xlab { text-anchor: middle; } .lp-note { font-style: italic; }
+  .lp-latent { fill: #f4f1f6; } .lp-range { fill: #e6f2e9; } .lp-pace { stroke: var(--yes); stroke-width: 1.2; stroke-dasharray: 4 3; }
+  .lp-v { stroke: #b9adc6; stroke-dasharray: 3 3; } .lp-v.full { stroke: var(--brand-deep); } .lp-v.push { stroke: var(--brand-pink); }
+  .lp-dline { fill: none; stroke: var(--brand-deep); stroke-width: 1.8; } .lp-ddot { fill: var(--brand-deep); }
+  .lp-sline { fill: none; stroke: var(--brand-pink); stroke-width: 1.4; stroke-dasharray: 4 2; } .lp-sdot { fill: var(--brand-pink); }
+  .lp-key { margin: 6px 0 0; } .lp-k-d { color: var(--brand-deep); } .lp-k-s { color: var(--brand-pink); } .lp-k-r { color: #bfe0c8; }
+  .lp-list { padding: 0; margin: 0; } .lp-row { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); }
+  .lp-row:first-child { border-top: 0; } .lp-row-btns { display: flex; gap: 6px; align-items: flex-start; } .lp-small { padding: 4px 10px; font-size: .85rem; min-height: 0; }
   /* Fetal heart tone baseline finder (Tiney, Dec 11 2026) */
   .fht-top { padding: 8px 10px 4px; position: sticky; top: 0; z-index: 5; box-shadow: 0 4px 10px rgba(31,27,36,.08); }
   .fht-svg { width: 100%; height: auto; max-height: 30vh; display: block; }   /* short screens: leave room for the pad under the sticky card */
@@ -305,10 +322,10 @@
 </nav>
 
 <!-- VERSION: stamp-version.sh changes this on every save, so phones fetch the new files instead of old saved copies -->
-<script>window.APP_VERSION = "20261211101536";</script>
-<script src="rules.js?v=20261211101536"></script>
-<script src="engine.js?v=20261211101536"></script>
-<script src="app.js?v=20261211101536"></script>
+<script>window.APP_VERSION = "20261211122228";</script>
+<script src="rules.js?v=20261211122228"></script>
+<script src="engine.js?v=20261211122228"></script>
+<script src="app.js?v=20261211122228"></script>
 <script>
   // If this page is an old saved copy, load the newest version.
   // Checks when the page opens and each time she comes back to the app (switching back from another app or tab).

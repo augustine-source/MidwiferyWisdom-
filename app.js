@@ -2003,6 +2003,7 @@ function renderLearn() {
   if (learnState.step === "hem") return renderHemorrhageTool();
   if (learnState.step === "ctx") return renderContractionTimer();
   if (learnState.step === "fht") return renderFhtTool();
+  if (learnState.step === "labor") return renderLaborTool();
   const lib = R.readingLists.mwcLibrary, read = booksRead();
   const byTitle = (a, b) => a.title.localeCompare(b.title);
   const topics = [...new Set(lib.books.map(b => b.topic))].sort((a, b) => a.localeCompare(b));
@@ -2010,7 +2011,7 @@ function renderLearn() {
     ${shows("studyCard") ? `<div class="card"><h2>Study tied to what you log</h2><p class="muted">Coming soon.</p></div>` : ""}
     ${shows("referenceCard") ? `<div class="card"><h2>Reference Materials</h2><p class="muted">Coming soon.</p></div>` : ""}
     ${shows("founding") ? businessCoursesHtml() : ""}
-    <div class="card"><details class="card-fold" id="bedside" ${bedsideOpen ? "open" : ""}><summary><h2>Digital Tools</h2></summary><div class="stack"><h3 class="tool-group">Maternal</h3><button class="ghost" id="open-edd" type="button">${esc(R.dueDate.title)} ›</button><button class="ghost" id="open-epds" type="button">${esc(R.epds.title)} ›</button><button class="ghost" id="open-latch" type="button">${esc(R.latch.title)} ›</button><button class="ghost" id="open-bishop" type="button">${esc(R.bishop.title)} ›</button><button class="ghost" id="open-pe" type="button">${esc(R.preeclampsia.title)} ›</button><button class="ghost" id="open-ebl" type="button">${esc(R.bloodLoss.title)} ›</button><button class="ghost" id="open-hem" type="button">${esc(R.hemorrhage.title)} ›</button><button class="ghost" id="open-ctx" type="button">${esc(R.contractions.title)} ›</button><button class="ghost" id="open-fht" type="button">${esc(R.fht.title)} ›</button><h3 class="tool-group">Neonatal</h3><button class="ghost" id="open-apgar" type="button">${esc(R.apgar.title)} ›</button><button class="ghost" id="open-silverman" type="button">${esc(R.silverman.title)} ›</button><button class="ghost" id="open-ballard" type="button">${esc(R.ballard.title)} ›</button><button class="ghost" id="open-weight" type="button">${esc(R.weightLoss.title)} ›</button><button class="ghost" id="open-cchd" type="button">${esc(R.cchd.title)} ›</button><button class="ghost" id="open-jaundice" type="button">${esc(R.jaundice.title)} ›</button><p class="muted">More tools coming soon.</p></div></details></div>
+    <div class="card"><details class="card-fold" id="bedside" ${bedsideOpen ? "open" : ""}><summary><h2>Digital Tools</h2></summary><div class="stack"><h3 class="tool-group">Maternal</h3><button class="ghost" id="open-edd" type="button">${esc(R.dueDate.title)} ›</button><button class="ghost" id="open-epds" type="button">${esc(R.epds.title)} ›</button><button class="ghost" id="open-latch" type="button">${esc(R.latch.title)} ›</button><button class="ghost" id="open-bishop" type="button">${esc(R.bishop.title)} ›</button><button class="ghost" id="open-pe" type="button">${esc(R.preeclampsia.title)} ›</button><button class="ghost" id="open-ebl" type="button">${esc(R.bloodLoss.title)} ›</button><button class="ghost" id="open-hem" type="button">${esc(R.hemorrhage.title)} ›</button><button class="ghost" id="open-ctx" type="button">${esc(R.contractions.title)} ›</button><button class="ghost" id="open-labor" type="button">${esc(R.labor.title)} ›</button><button class="ghost" id="open-fht" type="button">${esc(R.fht.title)} ›</button><h3 class="tool-group">Neonatal</h3><button class="ghost" id="open-apgar" type="button">${esc(R.apgar.title)} ›</button><button class="ghost" id="open-silverman" type="button">${esc(R.silverman.title)} ›</button><button class="ghost" id="open-ballard" type="button">${esc(R.ballard.title)} ›</button><button class="ghost" id="open-weight" type="button">${esc(R.weightLoss.title)} ›</button><button class="ghost" id="open-cchd" type="button">${esc(R.cchd.title)} ›</button><button class="ghost" id="open-jaundice" type="button">${esc(R.jaundice.title)} ›</button><p class="muted">More tools coming soon.</p></div></details></div>
     <div class="card" id="lib-card"><details class="library"><summary>${esc(lib.title)}</summary>
       <p class="muted">${lib.books.length} books in ${topics.length} topics. ${MARKS_LEGEND}</p>
       <input type="search" id="lib-search" placeholder="Search by title or author" aria-label="Search the library">
@@ -2026,6 +2027,7 @@ function renderLearn() {
   view.querySelector("#open-edd").onclick = () => { learnState = { step: "edd" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-apgar").onclick = () => { learnState = { step: "apgar" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-ctx").onclick = () => { learnState = { step: "ctx" }; renderLearn(); window.scrollTo(0, 0); };
+  view.querySelector("#open-labor").onclick = () => { labDraft = null; labEditId = null; learnState = { step: "labor" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-fht").onclick = () => { learnState = { step: "fht" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-hem").onclick = () => { learnState = { step: "hem" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-ebl").onclick = () => { learnState = { step: "ebl" }; renderLearn(); window.scrollTo(0, 0); };
@@ -2642,6 +2644,209 @@ function renderContractionTimer() {
     if (run && last && !last.e) run.textContent = mss(Date.now() - last.s);
     if (rest && last && last.e) rest.textContent = mss(Date.now() - last.e);
   }, 1000);
+}
+
+// ---------- Digital Tools: labor progress (Tiney, Dec 11 2026) ----------
+// One labor at a time, kept on the phone until Clear (times and findings only; no client details).
+// { guide, parity: "first"|"later", start, full, push: "YYYY-MM-DDTHH:MM", exams: [{ id, t, dil, station, pos, flex, sync, membranes, caput, moulding }] }
+const LAB_KEY = "mwa:v1:labor";
+const loadLab = () => { try { return Object.assign({ guide: "who", parity: null, start: "", full: "", push: "", exams: [] }, JSON.parse(localStorage.getItem(LAB_KEY)) || {}); } catch { return { guide: "who", parity: null, start: "", full: "", push: "", exams: [] }; } };
+const saveLab = l => localStorage.setItem(LAB_KEY, JSON.stringify(l));
+const labNowStr = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
+const labT = s => s ? new Date(s).getTime() : null;
+const labHours = ms => ms / 36e5;
+const labDur = h => { const m = Math.round(h * 60); return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")} m`; };
+function labClock(s) {
+  const d = new Date(s), t = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  return d.toDateString() === new Date().toDateString() ? t : `${d.toLocaleDateString([], { month: "short", day: "numeric" })}, ${t}`;
+}
+let labDraft = null, labEditId = null;
+const labSorted = l => l.exams.slice().sort((a, b) => labT(a.t) - labT(b.t));
+const labDilExams = l => labSorted(l).filter(e => e.dil !== null && e.dil !== undefined && e.dil !== "");
+function labFullTime(l) { if (l.full) return l.full; const e = labDilExams(l).find(e => +e.dil === 10); return e ? e.t : ""; }
+
+// The chosen guide's reading of the first stage, at the latest check with a dilation.
+function labReading(l) {
+  const G = R.labor.guides[l.guide], ex = labDilExams(l);
+  if (!ex.length) return { key: "none", text: "Add a check with a dilation to see this guide's reading." };
+  const last = ex[ex.length - 1], d = +last.dil, tl = labT(last.t);
+  if (d >= 10) return { key: "complete", text: "Fully dilated: the first stage is complete." };
+  if (d < G.active) return { key: "latent", text: `Latent phase by this guide (active labor starts at ${G.active} cm). Progress isn't judged against time before then.` };
+  const firstAt = cm => ex.find(e => +e.dil === cm);
+  if (G.method === "percm" || G.method === "stall") {
+    // Time spent at each centimeter (from active labor on), measured from the first check at it to the first check past it.
+    const lim = cm => G.method === "percm" ? (G.limits[cm] ?? G.limits[9]) : G.stallHours;
+    const earlier = [];
+    ex.forEach((e, i) => { const cm = +e.dil; if (cm < G.active || cm >= d || (i && +ex[i - 1].dil === cm)) return;
+      const next = ex.find(x => labT(x.t) > labT(e.t) && +x.dil > cm); if (!next) return;
+      const h = labHours(labT(next.t) - labT(e.t)); if (h >= lim(cm)) earlier.push(`${labDur(h)} at ${cm} cm (${G.method === "percm" ? `limit ${lim(cm)} hours` : "past the 4-hour mark"})`); });
+    const since = firstAt(d), by = labT(since.t) + lim(d) * 36e5, h = labHours(tl - labT(since.t));
+    const what = G.method === "percm" ? `This guide's time limit at ${d} cm is ${lim(d)} hours` : `ACOG's 4-hour mark at ${d} cm`;
+    let text = h >= lim(d)
+      ? `No change for ${labDur(h)} at ${d} cm, past ${G.method === "percm" ? `this guide's ${lim(d)}-hour limit` : "ACOG's 4-hour mark"}.`
+      : `Reached ${d} cm at ${labClock(since.t)}. ${G.method === "percm" ? `${what}, so the next centimeter would be expected by ${labClock(new Date(by))}.` : `${what} falls at ${labClock(new Date(by))}.`}`;
+    if (h < lim(d) && Date.now() > by) text += " That time has passed; a new check would show whether labor has moved on.";
+    if (G.method === "stall" && (h >= lim(d) || earlier.length)) {
+      const mem = labSorted(l).reverse().find(e => e.membranes);
+      text += ` ACOG's arrest definition also needs ruptured membranes and adequate contractions. ${mem ? `Membranes: ${mem.membranes.toLowerCase()} (check at ${labClock(mem.t)}).` : "Membranes not recorded."}`;
+    }
+    if (earlier.length) text += ` Earlier in this labor: ${earlier.join("; ")}.`;
+    return { key: h >= lim(d) ? "slow" : earlier.length ? "earlier" : "ok", text: (h >= lim(d) ? "Slower than expected by this guide. " : earlier.length ? "" : "Within the expected range. ") + text };
+  }
+  // Rate guides: at least 2 cm in 4 hours, counted within active labor; a 2-hour recheck with less than 1 cm confirms delay.
+  const active = ex.filter(e => +e.dil >= G.active), a0 = active[0];
+  const back = active.filter(e => labT(e.t) <= tl - G.hours * 36e5).pop();
+  const ref = back || a0, span = labHours(tl - labT(ref.t)), gain = d - +ref.dil;
+  if (!back) return { key: "ok", text: `Within the expected range. ${labDur(span)} of active labor so far (less than 4 hours, so the 2 cm in 4 hours check doesn't apply yet).` };
+  const pace = `${gain} cm in ${labDur(span)}.`;
+  if (gain * G.hours / span >= G.cm) return { key: "ok", text: `Within the expected range: ${pace} This guide expects at least ${G.cm} cm in ${G.hours} hours.` };
+  // Was delay already suspected at an earlier check, at least 2 hours ago, with less than 1 cm since?
+  const prev = active.filter(e => labT(e.t) <= tl - 2 * 36e5).pop();
+  if (prev && prev !== ref && d - +prev.dil < 1) {
+    const pBack = active.filter(e => labT(e.t) <= labT(prev.t) - G.hours * 36e5).pop();
+    if (pBack && (+prev.dil - +pBack.dil) * G.hours / labHours(labT(prev.t) - labT(pBack.t)) < G.cm)
+      return { key: "confirmed", text: `Delay by this guide: ${pace} Less than 1 cm since the check at ${labClock(prev.t)}, which was already slower than expected.` };
+  }
+  return { key: "slow", text: `Slower than expected by this guide: ${pace} This guide expects at least ${G.cm} cm in ${G.hours} hours. If delay is suspected, the guide checks again in 2 hours; less than 1 cm in those 2 hours confirms delay.` };
+}
+function labSecond(l) {
+  const G = R.labor.guides[l.guide], S = G.second, from = S.clock === "full" ? labFullTime(l) : l.push;
+  if (!from) return null;
+  const h = labHours(Date.now() - labT(from)), mark = l.parity ? S[l.parity] : null;
+  const what = S.clock === "full" ? "since full dilation" : "since pushing began";
+  let text = `Second stage: ${labDur(h)} ${what}.`;
+  if (mark) text += h >= mark ? ` Past this guide's ${mark}-hour mark for ${l.parity === "first" ? "a first baby" : "a later baby"}.` : ` This guide's mark for ${l.parity === "first" ? "a first baby" : "a later baby"}: ${mark} hours.`;
+  else text += ` This guide's marks: ${S.first} hours (first baby), ${S.later} hours (later babies). Choose first or later baby above to compare.`;
+  return { text: text + (S.note ? ` ${S.note}` : ""), past: mark !== null && h >= mark };
+}
+function labPartogram(l) {
+  const G = R.labor.guides[l.guide], ex = labSorted(l), W = 340, H = 230, L = 26, Rr = 26, T = 10, B = 24;
+  const times = [...ex.map(e => labT(e.t)), labT(l.start), labT(labFullTime(l)), labT(l.push)].filter(x => x);
+  if (!times.length) return `<p class="muted">Your checks will be plotted here.</p>`;
+  const t0 = Math.min(...times), span = Math.max(8, Math.ceil(labHours(Math.max(...times) - t0) + 1));
+  const x = t => L + (labHours(t - t0) / span) * (W - L - Rr), yD = d => T + (10 - d) / 10 * (H - T - B), yS = s => T + (3 - s) / 6 * (H - T - B);
+  let g = `<rect class="lp-latent" x="${L}" y="${yD(G.active)}" width="${W - L - Rr}" height="${yD(0) - yD(G.active)}"/><text class="lp-note" x="${L + 4}" y="${yD(0) - 4}">latent (below ${G.active} cm)</text>`;
+  for (let d = 0; d <= 10; d += 2) g += `<line class="lp-grid" x1="${L}" x2="${W - Rr}" y1="${yD(d)}" y2="${yD(d)}"/><text class="lp-ylab" x="${L - 4}" y="${yD(d) + 4}">${d}</text>`;
+  for (let s = -3; s <= 3; s += 1) g += `<text class="lp-slab" x="${W - Rr + 4}" y="${yS(s) + 3}">${s > 0 ? "+" + s : s}</text>`;
+  const step = span <= 12 ? 2 : span <= 24 ? 4 : 6;
+  for (let h = 0; h <= span; h += step) g += `<text class="lp-xlab" x="${x(t0 + h * 36e5)}" y="${H - 8}">${h}h</text>`;
+  // The chosen guide's expected range.
+  const dx = labDilExams(l);
+  if (G.method === "percm" || G.method === "stall") {
+    const seen = new Set();
+    dx.forEach(e => { const d = +e.dil; if (d < G.active || d >= 10 || seen.has(d)) return; seen.add(d);
+      const lim = G.method === "percm" ? (G.limits[d] ?? G.limits[9]) : G.stallHours, t = labT(e.t);
+      g += `<rect class="lp-range" x="${x(t)}" y="${yD(Math.min(10, d + 1))}" width="${Math.max(1, Math.min(x(t + lim * 36e5), W - Rr) - x(t))}" height="${yD(d) - yD(Math.min(10, d + 1))}"/>`; });
+  } else {
+    const a0 = dx.find(e => +e.dil >= G.active);
+    if (a0) { const t = labT(a0.t), d = +a0.dil, tEnd = t + (10 - d) / (G.cm / G.hours) * 36e5;
+      g += `<path class="lp-range" d="M${x(t)},${yD(d)} L${x(tEnd)},${yD(10)} L${x(t)},${yD(10)} Z"/><line class="lp-pace" x1="${x(t)}" y1="${yD(d)}" x2="${x(tEnd)}" y2="${yD(10)}"/>`; }
+  }
+  const vline = (s, cls, label) => s ? `<line class="${cls}" x1="${x(labT(s))}" x2="${x(labT(s))}" y1="${T}" y2="${H - B}"/><text class="lp-vlab" x="${x(labT(s)) + 2}" y="${T + 8}">${label}</text>` : "";
+  g += vline(l.start, "lp-v", "start") + vline(labFullTime(l), "lp-v full", "10 cm") + vline(l.push, "lp-v push", "push");
+  const st = ex.filter(e => e.station !== null && e.station !== undefined && e.station !== "");
+  if (st.length) { g += `<path class="lp-sline" d="${st.map((e, i) => `${i ? "L" : "M"}${x(labT(e.t))},${yS(+e.station)}`).join("")}"/>`;
+    st.forEach(e => { const cx = x(labT(e.t)), cy = yS(+e.station); g += `<path class="lp-sdot" d="M${cx - 4},${cy + 3}L${cx + 4},${cy + 3}L${cx},${cy - 4}Z"/>`; }); }
+  if (dx.length) { g += `<path class="lp-dline" d="${dx.map((e, i) => `${i ? "L" : "M"}${x(labT(e.t))},${yD(+e.dil)}`).join("")}"/>`;
+    dx.forEach(e => { g += `<circle class="lp-ddot" cx="${x(labT(e.t))}" cy="${yD(+e.dil)}" r="3.2"/>`; }); }
+  return `<svg class="lp-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Partogram">${g}</svg>
+    <p class="muted small lp-key"><span class="lp-k-d">●</span> dilation (cm, left) &nbsp; <span class="lp-k-s">▲</span> station (right) &nbsp; <span class="lp-k-r">■</span> ${esc(G.name)} expected range</p>`;
+}
+function labFindings(l) {
+  const ex = labSorted(l).reverse(), pick = k => ex.find(e => e[k]);
+  const parts = [["pos", v => v], ["flex", v => v.toLowerCase()], ["sync", v => v.toLowerCase()]].map(([k, f]) => { const e = pick(k); return e ? f(e[k]) : null; }).filter(Boolean);
+  return parts.length ? parts.join(", ") : null;
+}
+function renderLaborTool() {
+  const LB = R.labor, l = loadLab(), G = LB.guides[l.guide];
+  if (!labDraft) labDraft = { t: labNowStr() };
+  const startH = l.start ? labHours(Date.now() - labT(l.start)) : null, full = labFullTime(l);
+  const firstEnd = full ? labT(full) : Date.now();
+  const firstH = l.start ? labHours(firstEnd - labT(l.start)) : null;
+  // Community-birth summary.
+  const dx = labDilExams(l);
+  let change = "";
+  if (dx.length >= 2) {
+    const a = dx[0], b = dx[dx.length - 1], p = dx[dx.length - 2];
+    const twoDays = new Date(a.t).toDateString() !== new Date(b.t).toDateString();
+    const when = e => twoDays ? `${new Date(e.t).toLocaleDateString([], { month: "short", day: "numeric" })}, ${new Date(e.t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : labClock(e.t);
+    change = `<li><strong>Is it changing?</strong> Dilation went from ${a.dil} to ${b.dil} cm between ${when(a)} and ${when(b)} (${labDur(labHours(labT(b.t) - labT(a.t)))}).${+b.dil === +p.dil ? ` No change between the last two checks (${labDur(labHours(labT(b.t) - labT(p.t)))}).` : ""}</li>`;
+  } else if (dx.length === 1) change = `<li><strong>Is it changing?</strong> One check so far (${dx[0].dil} cm). A second check shows the change.</li>`;
+  let mana = "";
+  if (firstH !== null && l.parity) {
+    const passed = LB.mana[l.parity].filter(m => firstH >= m.hours).pop();
+    mana = passed ? `<li><strong>Community evidence:</strong> ${esc(passed.text)}</li>`
+      : `<li><strong>Community evidence:</strong> First stage ${labDur(firstH)} so far${full ? " (to full dilation)" : ""}. MANA Stats marks for ${l.parity === "first" ? "a first baby: about 21 and 24 hours" : "a later baby: 12 hours"}.</li>`;
+  } else if (l.start && !l.parity) mana = `<li class="muted">Choose first or later baby below to see the community-birth markers.</li>`;
+  const sec = labSecond(l), reading = labReading(l);
+  const pushH = l.push ? labHours(Date.now() - labT(l.push)) : null;
+  const aabc = pushH !== null && l.parity && pushH >= LB.aabc[l.parity] ? `<li><strong>Community evidence:</strong> Pushing ${labDur(pushH)}, past ${LB.aabc[l.parity]} hours. ${esc(LB.aabc.text)}</li>` : "";
+  const slow = ["slow", "confirmed", "earlier"].includes(reading.key) || (firstH !== null && l.parity && LB.mana[l.parity].some(m => firstH >= m.hours)) || (sec && sec.past);
+  const fnd = labFindings(l);
+  const posLine = slow ? `<li><strong>Position findings:</strong> ${fnd ? esc(fnd) : "none recorded yet"}. <a href="${esc(LB.spinningUrl)}" target="_blank" rel="noopener">${esc(LB.spinningLabel)}</a></li>` : "";
+  const summary = (change || mana || aabc || posLine) ? `<ul class="cchd-steps">${change}${mana}${aabc}${posLine}</ul>` : `<p class="muted">Add checks below. The summary fills in as you go.</p>`;
+  const chip = (field, v, label) => `<button type="button" class="lp-chip ${String(labDraft[field] ?? "") === String(v) ? "on" : ""}" data-f="${field}" data-v="${esc(String(v))}">${esc(label ?? String(v))}</button>`;
+  const rows = labSorted(l).reverse().map(e => {
+    const bits = [e.dil !== null && e.dil !== "" && e.dil !== undefined ? `${e.dil} cm` : null, e.station !== null && e.station !== "" && e.station !== undefined ? `station ${+e.station > 0 ? "+" + e.station : e.station}` : null, e.pos, e.flex, e.sync, e.membranes ? `membranes ${e.membranes.toLowerCase()}` : null, e.caput ? `caput ${e.caput}` : null, e.moulding ? `moulding ${e.moulding}` : null].filter(Boolean).join(" · ");
+    return `<li class="lp-row"><div><strong>${esc(labClock(e.t))}</strong><br><span class="muted small">${esc(bits || "no findings")}</span></div><div class="lp-row-btns"><button type="button" class="ghost lp-small" data-edit="${e.id}">Edit</button><button type="button" class="ghost lp-small" data-del="${e.id}">Delete</button></div></li>`;
+  }).join("");
+  const y = window.scrollY;
+  view.innerHTML = `<button class="back" id="back">‹ Back</button><h1>${esc(LB.title)}</h1><p class="muted">${esc(LB.intro)}</p>
+    <div class="lp-guides">${Object.entries(LB.guides).map(([k, g]) => `<button type="button" class="lp-guide ${l.guide === k ? "on" : ""}" data-guide="${k}">${esc(g.name)}</button>`).join("")}</div>
+    <div class="card"><h2>This labor so far</h2>${startH !== null ? `<p class="muted small" style="margin-top:-6px">Labor began ${labClock(l.start)} (${labDur(startH)} ago).</p>` : ""}${summary}</div>
+    <div class="card lp-graph">${labPartogram(l)}</div>
+    <div class="card"><h2>${esc(G.name)} reading</h2>
+      <div class="cchd-result cchd-${["slow", "confirmed", "earlier"].includes(reading.key) ? "repeat" : "pass"}">${esc(reading.text)}</div>
+      ${sec ? `<p style="margin:10px 0 0">${esc(sec.text)}</p>` : ""}
+      <details class="card-fold" style="margin-top:10px"><summary><span class="muted small">About this guide</span></summary><p class="muted small">${esc(G.about)}</p></details></div>
+    <div class="card stack" id="lp-form"><h2>${labEditId ? "Edit check" : "Add a check"}</h2>
+      <label>Time<input type="datetime-local" id="lp-t" value="${esc(labDraft.t || "")}"></label>
+      <p class="lp-lab">Dilation (cm)</p><div class="lp-chips">${[0,1,2,3,4,5,6,7,8,9,10].map(v => chip("dil", v)).join("")}</div>
+      <details class="card-fold" ${["station","pos","flex","sync","membranes","caput","moulding"].some(k => labDraft[k]) ? "open" : ""}><summary><span>More findings (optional)</span></summary>
+        <p class="lp-lab">Station</p><div class="lp-chips">${[-3,-2,-1,0,1,2,3].map(v => chip("station", v, v > 0 ? "+" + v : String(v))).join("")}</div>
+        <p class="lp-lab">Position</p><div class="lp-chips">${LB.positions.map(v => chip("pos", v)).join("")}</div>
+        <p class="lp-lab">Flexion</p><div class="lp-chips">${["Flexed", "Deflexed"].map(v => chip("flex", v)).join("")}</div>
+        <p class="lp-lab">Synclitism</p><div class="lp-chips">${["Synclitic", "Anterior asynclitic", "Posterior asynclitic"].map(v => chip("sync", v)).join("")}</div>
+        <p class="lp-lab">Membranes</p><div class="lp-chips">${["Intact", "Ruptured"].map(v => chip("membranes", v)).join("")}</div>
+        <p class="lp-lab">Caput</p><div class="lp-chips">${["0", "+", "++", "+++"].map(v => chip("caput", v)).join("")}</div>
+        <p class="lp-lab">Moulding</p><div class="lp-chips">${["0", "+", "++", "+++"].map(v => chip("moulding", v)).join("")}</div>
+      </details>
+      <div class="row2"><button type="button" class="primary" id="lp-save">${labEditId ? "Save changes" : "Add check"}</button><button type="button" class="ghost" id="lp-cancel">${labEditId ? "Cancel" : "Clear form"}</button></div></div>
+    ${rows ? `<div class="card"><h2>Checks</h2><ul class="plain lp-list">${rows}</ul></div>` : ""}
+    <div class="card stack lp-about"><h2>About this labor</h2>
+      <p class="lp-lab">Baby</p><div class="lp-chips"><button type="button" class="lp-chip ${l.parity === "first" ? "on" : ""}" data-parity="first">First baby</button><button type="button" class="lp-chip ${l.parity === "later" ? "on" : ""}" data-parity="later">Has given birth before</button></div>
+      <label>Labor began<input type="datetime-local" data-when="start" value="${esc(l.start || "")}"></label>
+      <label>Fully dilated${!l.full && full ? ` <span class="muted small">(from the 10 cm check)</span>` : ""}<input type="datetime-local" data-when="full" value="${esc(l.full || full || "")}"></label>
+      <label>Pushing began<input type="datetime-local" data-when="push" value="${esc(l.push || "")}"></label>
+      <div class="lp-chips"><button type="button" class="lp-chip" data-now="full">Fully dilated now</button><button type="button" class="lp-chip" data-now="push">Pushing now</button></div></div>
+    <div class="card"><details class="card-fold" open><summary><h2>Please read</h2></summary><ol class="cchd-steps">${LB.disclaimers.map(t => `<li>${esc(t)}</li>`).join("")}</ol></details></div>
+    ${LB.source.map(t => `<p class="muted small-link">${esc(t)}</p>`).join("")}
+    <button class="ghost" id="lp-clear" type="button">Clear this labor</button>`;
+  window.scrollTo(0, y);
+  const redraw = () => renderLaborTool();
+  document.getElementById("back").onclick = () => { learnState = { step: "home" }; renderLearn(); };
+  view.querySelectorAll("[data-guide]").forEach(b => b.onclick = () => { const m = loadLab(); m.guide = b.dataset.guide; saveLab(m); redraw(); });
+  view.querySelectorAll("[data-parity]").forEach(b => b.onclick = () => { const m = loadLab(); m.parity = m.parity === b.dataset.parity ? null : b.dataset.parity; saveLab(m); redraw(); });
+  view.querySelectorAll("[data-when]").forEach(i => i.onchange = () => { const m = loadLab(); m[i.dataset.when] = i.value; saveLab(m); redraw(); });
+  view.querySelectorAll("[data-now]").forEach(b => b.onclick = () => { const m = loadLab(); m[b.dataset.now] = labNowStr(); saveLab(m); redraw(); });
+  document.getElementById("lp-t").onchange = e => { labDraft.t = e.target.value; };
+  view.querySelectorAll(".lp-chip[data-f]").forEach(b => b.onclick = () => {
+    const f = b.dataset.f, v = b.dataset.v; labDraft[f] = String(labDraft[f] ?? "") === v ? null : v; redraw(); });
+  document.getElementById("lp-save").onclick = () => {
+    const m = loadLab(), d = labDraft;
+    if (!d.t) { alert("Add the time of the check."); return; }
+    const rec = { id: labEditId || String(Date.now()), t: d.t, dil: d.dil ?? null, station: d.station ?? null, pos: d.pos || null, flex: d.flex || null, sync: d.sync || null, membranes: d.membranes || null, caput: d.caput || null, moulding: d.moulding || null };
+    if (!["dil","station","pos","flex","sync","membranes","caput","moulding"].some(k => rec[k] !== null && rec[k] !== "")) { alert("Add at least one finding."); return; }
+    m.exams = m.exams.filter(e => e.id !== rec.id).concat(rec); saveLab(m);
+    labDraft = null; labEditId = null; redraw();
+  };
+  document.getElementById("lp-cancel").onclick = () => { labDraft = null; labEditId = null; redraw(); };
+  view.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => {
+    const e = loadLab().exams.find(x => x.id === b.dataset.edit); if (!e) return;
+    labEditId = e.id; labDraft = { ...e }; redraw(); document.getElementById("lp-form").scrollIntoView({ block: "start" }); });
+  view.querySelectorAll("[data-del]").forEach(b => b.onclick = () => {
+    if (!confirm("Delete this check?")) return; const m = loadLab(); m.exams = m.exams.filter(e => e.id !== b.dataset.del); saveLab(m); redraw(); });
+  document.getElementById("lp-clear").onclick = () => { if (!confirm("Clear this labor? All checks and times will be removed.")) return; localStorage.removeItem(LAB_KEY); labDraft = null; labEditId = null; redraw(); window.scrollTo(0, 0); };
 }
 
 // ---------- Digital Tools: fetal heart tone baseline finder (Tiney, Dec 11 2026) ----------
