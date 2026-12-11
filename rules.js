@@ -1107,8 +1107,8 @@ const PEP_RULES = {
     lbPerKg: 2.2,
     transferPct: 20,
     transfusionPct: 30,
-    transferLabel: "20% transfer line",
-    transfusionLabel: "30% transfusion line",
+    transferLabel: "20% transfer threshold",
+    transfusionLabel: "30% transfusion threshold",
     toleranceTitle: "What lowers tolerance",
     toleranceIntro: "These can lower a client's tolerance for blood loss and may be a reason to transfer earlier.",
     tolerance: [
@@ -1117,7 +1117,7 @@ const PEP_RULES = {
       "History of hemorrhage",
       "Iron infusion during this pregnancy",
       "Clotting disorder (Factor V, von Willebrand, beta thalassemia)",
-      "Higher BMI (the formula overestimates blood volume, so real lines are lower than the math)",
+      "Higher BMI (the formula overestimates blood volume, so real thresholds are lower than the math)",
       "Multiples (twins or more)",
       "More than 30 minutes from a hospital"
     ]
