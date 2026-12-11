@@ -1030,7 +1030,8 @@ const PEP_RULES = {
       "Looking can't tell you the number. Visual guesses have been off by as much as 13 to 15 points compared with the lab.",
       "What looking can tell you: if the baby isn't yellow at all, a bilirubin of 12 or higher is very unlikely.",
       "Any yellow in the first 24 hours needs a bilirubin test as soon as possible.",
-      "Skin tone keeps visual assessment from being standardized. Jaundice is harder to see on darker skin, so it's easy to underestimate."
+      "Skin tone keeps visual assessment from being standardized. Jaundice is harder to see on darker skin, so it's easy to underestimate.",
+      "Skin meters (transcutaneous bilirubin, TcB) are a screen only: they show which babies need a blood draw. They don't replace the lab result."
     ],
     maxHours: 336,   // 14 days
     // Referral line in mg/dL by completed hour of age: index 0 = hour 1. Past the end, the last value holds.
