@@ -2724,7 +2724,7 @@ function labPartogram(l) {
   const times = [...ex.map(e => labT(e.t)), labT(l.start), labT(labFullTime(l)), labT(l.push)].filter(x => x);
   if (!times.length) return `<p class="muted">Your checks will be plotted here.</p>`;
   const t0 = Math.min(...times), span = Math.max(8, Math.ceil(labHours(Math.max(...times) - t0) + 1));
-  const x = t => L + (labHours(t - t0) / span) * (W - L - Rr), yD = d => T + (10 - d) / 10 * (H - T - B), yS = s => T + (3 - s) / 6 * (H - T - B);
+  const x = t => L + (labHours(t - t0) / span) * (W - L - Rr), yD = d => T + (10 - d) / 10 * (H - T - B), yS = s => yD(6 - s * 4 / 3); // station falls as the baby descends; 0 station lines up with 6 cm, -3 with 10 cm, +3 with 2 cm
   let g = `<rect class="lp-latent" x="${L}" y="${yD(G.active)}" width="${W - L - Rr}" height="${yD(0) - yD(G.active)}"/><text class="lp-note" x="${L + 4}" y="${yD(0) - 4}">latent (below ${G.active} cm)</text>`;
   for (let d = 0; d <= 10; d += 2) g += `<line class="lp-grid" x1="${L}" x2="${W - Rr}" y1="${yD(d)}" y2="${yD(d)}"/><text class="lp-ylab" x="${L - 4}" y="${yD(d) + 4}">${d}</text>`;
   for (let s = -3; s <= 3; s += 1) g += `<text class="lp-slab" x="${W - Rr + 4}" y="${yS(s) + 3}">${s > 0 ? "+" + s : s}</text>`;
