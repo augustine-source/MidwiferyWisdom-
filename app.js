@@ -2442,10 +2442,12 @@ function ballardSvg(sign, score) {
     g = topBody(true) + poly([[34, 23], [ex, 33], [Math.min(ex + 10, W - 4), 22]]) + arrow([8, 33], [24, 33])
       + `<path class="mark" d="M${ex} 29 L${ex} 37"/>`;
   } else if (sign === "heel") {
-    // Foot drawn toward the ear, leg kept as straight as it will go. Score -1: foot reaches the ear.
-    const a = [172, 150, 130, 110, 90, 65][score + 1], knee = [180, 160, 140, 120, 105, 90][score + 1], hip = [46, 38];
-    const k = pt(hip, 17, a), foot = pt(k, 16, a + (180 - knee));
-    g = sideBody() + poly([hip, k, foot]) + arrow([foot[0] + 14, foot[1] - 6], [foot[0] + 3, foot[1] - 4]);
+    // Foot drawn toward the ear without forcing. The knee flexes normally (lower leg trails behind the thigh, never bends backward):
+    // score 0 = leg nearly straight, heel near the ear; higher scores = more knee flexion, heel further from the ear.
+    const a = [168, 160, 150, 140, 128, 118][score + 1], knee = [180, 160, 140, 120, 100, 85][score + 1], hip = [46, 38];
+    const k = pt(hip, 17, a), foot = pt(k, 16, a - (180 - knee));
+    const ay = Math.max(foot[1] - 4, 8);   // arrow beside the foot, kept inside the picture
+    g = sideBody() + poly([hip, k, foot]) + arrow([foot[0] + 12, ay], [foot[0] + 3, ay]);
   }
   return `<svg class="ballard-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${sign} ${score}">${g}</svg>`;
 }
