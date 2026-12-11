@@ -968,7 +968,11 @@ const PEP_RULES = {
       { min: 4, max: 6, title: "Moderate respiratory distress", text: "" },
       { min: 7, max: 10, title: "Severe respiratory distress (impending respiratory failure)", text: "" }
     ],
-    source: "Silverman WA, Andersen DH. Pediatrics 1956;17(1):1–10."
+    source: [   // newer evidence added by Tiney, Dec 11 2026
+      "Silverman WA, Andersen DH. Pediatrics 1956;17(1):1–10. (Original scale.)",
+      "Hedstrom AB, et al. Performance of the Silverman Andersen Respiratory Severity Score in predicting PCO2 and respiratory support in newborns. J Perinatol 2018;38(5):505–511.",
+      "Silverman-Andersen vs. Downes scores for predicting respiratory failure in full-term neonates. Chin J Contemp Pediatr 2022. doi:10.7499/j.issn.1008-8830.2110023"
+    ]
   },
 
   // Bishop score (Tiney, Dec 10 2026): same layout as LATCH, plus the common modified-Bishop adjustments and what the total means.

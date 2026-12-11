@@ -2192,7 +2192,7 @@ function renderScoreTool(key) {
       ? `<label class="adj-count"><span>${esc(j.label)}</span><input type="number" min="0" max="15" inputmode="numeric" data-adj="${j.id}" value="${esc(inp[`adj-${j.id}`] ?? "")}" aria-label="${esc(j.label)}"></label>`
       : `<label><input type="checkbox" data-adj="${j.id}" ${inp[`adj-${j.id}`] ? "checked" : ""}><span>${esc(j.label)} (${j.points > 0 ? "+" : "−"}${Math.abs(j.points)})</span></label>`).join("")}</div></div>` : ""}
     <div class="card"><h2>Total</h2><div class="apgar-totals" id="score-totals" style="grid-template-columns: repeat(${n}, 1fr)">${totals()}</div></div>
-    ${T.source ? `<p class="muted small-link">${esc(T.source)}</p>` : ""}
+    ${T.source ? [].concat(T.source).map(x => `<p class="muted small-link">${esc(x)}</p>`).join("") : ""}
     <button class="ghost" id="score-clear" type="button">Clear</button>`;
   view.querySelectorAll(".apgar-cell input").forEach(i => i.onchange = () => {
     inp[i.dataset.key] = +i.value;
