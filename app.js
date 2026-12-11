@@ -2344,9 +2344,9 @@ function renderJaundiceTool() {
     const cls = r.key === "refer" ? "fail" : r.key === "close" ? "repeat" : "pass";
     const head = `<p style="margin:0"><strong>${esc(T.title)}</strong> ${esc(r.key === "m55" || r.key === "m7" ? (hours < 72 ? T.under72 : T.over72) : T.text)}</p>`;
     const extra = r.key === "close" ? `<ul class="cchd-steps" style="margin-top:6px"><li>${esc(T.under24)}</li><li>${esc(T.over24)}</li></ul>` : "";
-    const where = r.key === "refer" ? `${tsb.toFixed(1)} is at or above the referral line of ${r.line.toFixed(1)}.` : `${tsb.toFixed(1)} is ${r.below.toFixed(1)} below the referral line of ${r.line.toFixed(1)}.`;
+    const where = r.key === "refer" ? `${tsb.toFixed(1)} is at or above the referral threshold of ${r.line.toFixed(1)}.` : `${tsb.toFixed(1)} is ${r.below.toFixed(1)} below the referral threshold of ${r.line.toFixed(1)}.`;
     box.innerHTML = `<h2>Result</h2><div class="cchd-result cchd-${cls}">${head}${extra}</div>
-      <p class="muted">${esc(where)} Referral line for a ${inp.weeks === "40" ? "40+" : inp.weeks}-week baby at ${hours} hours.</p>`;
+      <p class="muted">${esc(where)} Referral threshold for a ${inp.weeks === "40" ? "40+" : inp.weeks}-week baby at ${hours} hours.</p>`;
   };
   view.querySelectorAll("[data-j]").forEach(i => i.oninput = i.onchange = () => { inp[i.dataset.j] = i.value; draw(); });
   view.querySelectorAll('input[name="j-weeks"]').forEach(i => i.onchange = () => { inp.weeks = i.value; draw(); });
