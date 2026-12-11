@@ -1559,9 +1559,8 @@ const PEP_RULES = {
     disclaimers: [
       "This does not replace a nonstress test (NST) or electronic fetal monitoring (CTG).",
       "It is meant for low-risk clients in a midwifery continuity-of-care model.",
-      "Have your doppler serviced every year. Your own ear should confirm the doppler's readout.",
-      "All clinical decisions based on the numbers entered are the responsibility of the midwife.",
-      "The midwife's own interpretation of the results is required. This is for teaching and reference only."
+      "Have your doppler serviced every year. Your own auscultation should confirm the doppler's readout.",
+      "This tool is for teaching and reference only. The midwife's own interpretation is required, and all clinical decisions based on the counts are the midwife's responsibility."
     ],
     ownership: "© 2026 Augustine Colebrook. This tool's design and content are proprietary. It applies published, evidence-based methods (see sources below).",   // moved from the disclaimers, Tiney Dec 11 2026
     howTitle: "How to use it",
