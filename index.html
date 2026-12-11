@@ -74,6 +74,15 @@
   .ctx-table { width: 100%; border-collapse: collapse; }
   .ctx-table th, .ctx-table td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); }
   .score-band { grid-column: 1 / -1; margin: 10px 0 0; text-align: left; }
+  .ballard-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .ballard-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; border: 1.5px solid var(--line); border-radius: 12px; padding: 6px 4px; text-align: center; font-size: .82rem; line-height: 1.2; cursor: pointer; }
+  .ballard-tile input { position: absolute; opacity: 0; pointer-events: none; }
+  .ballard-tile:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+  .ballard-svg { width: 100%; max-width: 96px; height: auto; stroke: var(--ink); stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .ballard-svg circle, .ballard-svg ellipse, .ballard-svg rect { fill: var(--accent-soft); }
+  .ballard-svg .arc, .ballard-svg .arw, .ballard-svg .mark { stroke: var(--accent); stroke-width: 1.4; }
+  .ballard-svg .mid { stroke: var(--muted, #999); stroke-dasharray: 2 2; stroke-width: 1; }
+  .section-title { margin: 18px 0 8px; }
   .score-band-mini { display: block; margin-top: 4px; line-height: 1.25; }
   .chips label.adj-count { align-items: center; justify-content: space-between; }
   .adj-count span { flex: 1; }
@@ -278,10 +287,10 @@
 </nav>
 
 <!-- VERSION: stamp-version.sh changes this on every save, so phones fetch the new files instead of old saved copies -->
-<script>window.APP_VERSION = "20261211080534";</script>
-<script src="rules.js?v=20261211080534"></script>
-<script src="engine.js?v=20261211080534"></script>
-<script src="app.js?v=20261211080534"></script>
+<script>window.APP_VERSION = "20261211081230";</script>
+<script src="rules.js?v=20261211081230"></script>
+<script src="engine.js?v=20261211081230"></script>
+<script src="app.js?v=20261211081230"></script>
 <script>
   // If this page is an old saved copy, load the newest version.
   // Checks when the page opens and each time she comes back to the app (switching back from another app or tab).

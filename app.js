@@ -1996,6 +1996,7 @@ function renderLearn() {
   if (learnState.step === "epds") return renderEpdsTool();
   if (learnState.step === "weight") return renderWeightTool();
   if (learnState.step === "cchd") return renderCchdTool();
+  if (learnState.step === "ballard") return renderBallardTool();
   if (learnState.step === "jaundice") return renderJaundiceTool();
   if (learnState.step === "pe") return renderPreeclampsiaTool();
   if (learnState.step === "ebl") return renderBloodLossTool();
@@ -2008,7 +2009,7 @@ function renderLearn() {
     ${shows("studyCard") ? `<div class="card"><h2>Study tied to what you log</h2><p class="muted">Coming soon.</p></div>` : ""}
     ${shows("referenceCard") ? `<div class="card"><h2>Reference Materials</h2><p class="muted">Coming soon.</p></div>` : ""}
     ${shows("founding") ? businessCoursesHtml() : ""}
-    <div class="card"><details class="card-fold" id="bedside" ${bedsideOpen ? "open" : ""}><summary><h2>Digital Tools</h2></summary><div class="stack"><button class="ghost" id="open-edd" type="button">${esc(R.dueDate.title)} ›</button><button class="ghost" id="open-apgar" type="button">${esc(R.apgar.title)} ›</button><button class="ghost" id="open-epds" type="button">${esc(R.epds.title)} ›</button><button class="ghost" id="open-latch" type="button">${esc(R.latch.title)} ›</button><button class="ghost" id="open-bishop" type="button">${esc(R.bishop.title)} ›</button><button class="ghost" id="open-silverman" type="button">${esc(R.silverman.title)} ›</button><button class="ghost" id="open-weight" type="button">${esc(R.weightLoss.title)} ›</button><button class="ghost" id="open-cchd" type="button">${esc(R.cchd.title)} ›</button><button class="ghost" id="open-jaundice" type="button">${esc(R.jaundice.title)} ›</button><button class="ghost" id="open-pe" type="button">${esc(R.preeclampsia.title)} ›</button><button class="ghost" id="open-ebl" type="button">${esc(R.bloodLoss.title)} ›</button><button class="ghost" id="open-hem" type="button">${esc(R.hemorrhage.title)} ›</button><button class="ghost" id="open-ctx" type="button">${esc(R.contractions.title)} ›</button><p class="muted">More tools coming soon.</p></div></details></div>
+    <div class="card"><details class="card-fold" id="bedside" ${bedsideOpen ? "open" : ""}><summary><h2>Digital Tools</h2></summary><div class="stack"><button class="ghost" id="open-edd" type="button">${esc(R.dueDate.title)} ›</button><button class="ghost" id="open-apgar" type="button">${esc(R.apgar.title)} ›</button><button class="ghost" id="open-epds" type="button">${esc(R.epds.title)} ›</button><button class="ghost" id="open-latch" type="button">${esc(R.latch.title)} ›</button><button class="ghost" id="open-bishop" type="button">${esc(R.bishop.title)} ›</button><button class="ghost" id="open-silverman" type="button">${esc(R.silverman.title)} ›</button><button class="ghost" id="open-ballard" type="button">${esc(R.ballard.title)} ›</button><button class="ghost" id="open-weight" type="button">${esc(R.weightLoss.title)} ›</button><button class="ghost" id="open-cchd" type="button">${esc(R.cchd.title)} ›</button><button class="ghost" id="open-jaundice" type="button">${esc(R.jaundice.title)} ›</button><button class="ghost" id="open-pe" type="button">${esc(R.preeclampsia.title)} ›</button><button class="ghost" id="open-ebl" type="button">${esc(R.bloodLoss.title)} ›</button><button class="ghost" id="open-hem" type="button">${esc(R.hemorrhage.title)} ›</button><button class="ghost" id="open-ctx" type="button">${esc(R.contractions.title)} ›</button><p class="muted">More tools coming soon.</p></div></details></div>
     <div class="card" id="lib-card"><details class="library"><summary>${esc(lib.title)}</summary>
       <p class="muted">${lib.books.length} books in ${topics.length} topics. ${MARKS_LEGEND}</p>
       <input type="search" id="lib-search" placeholder="Search by title or author" aria-label="Search the library">
@@ -2029,6 +2030,7 @@ function renderLearn() {
   view.querySelector("#open-pe").onclick = () => { learnState = { step: "pe" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-jaundice").onclick = () => { learnState = { step: "jaundice" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-cchd").onclick = () => { learnState = { step: "cchd" }; renderLearn(); window.scrollTo(0, 0); };
+  view.querySelector("#open-ballard").onclick = () => { learnState = { step: "ballard" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-silverman").onclick = () => { learnState = { step: "silverman" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-weight").onclick = () => { learnState = { step: "weight" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-bishop").onclick = () => { learnState = { step: "bishop" }; renderLearn(); window.scrollTo(0, 0); };
@@ -2392,6 +2394,95 @@ function renderHemorrhageTool() {
   });
   document.getElementById("back").onclick = () => { learnState = { step: "home" }; renderLearn(); };
   document.getElementById("h-clear").onclick = () => { hemInput = { unit: inp.unit }; renderHemorrhageTool(); };
+  draw();
+}
+
+// ---------- Digital Tools: New Ballard Score (Tiney, Dec 11 2026; Ballard et al. 1991) ----------
+// Original line drawings for the New Ballard Score neuromuscular signs (drawn for Midwifery Wisdom; not copied from the article).
+function ballardSvg(sign, score) {
+  const W = 84, H = 60, rad = d => d * Math.PI / 180;
+  const pt = (p, len, deg) => [p[0] + len * Math.cos(rad(deg)), p[1] - len * Math.sin(rad(deg))];   // deg: 0 = right, 90 = up
+  const line = (a, b, cls = "") => `<path class="${cls}" d="M${a[0].toFixed(1)} ${a[1].toFixed(1)} L${b[0].toFixed(1)} ${b[1].toFixed(1)}"/>`;
+  const poly = (pts, cls = "") => `<path class="${cls}" d="M${pts.map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" L")}"/>`;
+  const limb = (start, l1, a1, l2, bend) => { const k = pt(start, l1, a1), f = pt(k, l2, a1 + bend); return poly([start, k, f]); };
+  const arc = (c, r, d1, d2) => { const a = pt(c, r, d1), b = pt(c, r, d2), big = Math.abs(d2 - d1) > 180 ? 1 : 0, sw = d2 > d1 ? 0 : 1;
+    return `<path class="arc" d="M${a[0].toFixed(1)} ${a[1].toFixed(1)} A${r} ${r} 0 ${big} ${sw} ${b[0].toFixed(1)} ${b[1].toFixed(1)}"/>`; };
+  const arrow = (a, b) => { const ang = Math.atan2(a[1] - b[1], b[0] - a[0]) * 180 / Math.PI;
+    return line(a, b, "arw") + poly([pt(b, 5, ang + 150), b, pt(b, 5, ang - 150)], "arw"); };
+  let g = "";
+  // Side-lying baby (head left): used for popliteal angle and heel to ear
+  const sideBody = () => `<circle cx="12" cy="42" r="7"/><ellipse cx="33" cy="43" rx="14" ry="7"/>`;
+  // Top-view baby (head up): used for arm recoil and scarf sign
+  const topBody = (mid) => `<circle cx="42" cy="12" r="7"/><rect x="33" y="19" width="18" height="30" rx="9"/>${mid ? '<path class="mid" d="M42 20 L42 48"/>' : ""}`;
+  if (sign === "posture") {
+    // Lying on the back, head left. Score 0: arms and legs straight; legs then arms flex more with each score.
+    const legA = [8, 22, 40, 55, 62][score], legB = [0, 35, 75, 110, 130][score];
+    const armA = [28, 28, 32, 45, 60][score], armB = [0, 0, 0, 60, 120][score];
+    g = `<circle cx="12" cy="30" r="7"/><ellipse cx="33" cy="30" rx="13" ry="7"/>`
+      + limb([44, 27], 14, legA, 13, -legB) + limb([44, 33], 14, -legA, 13, legB)
+      + limb([26, 24], 11, armA, 10, armB) + limb([26, 36], 11, -armA, 10, -armB);
+  } else if (sign === "square") {
+    // Forearm upright, hand bent toward it. The angle between hand and forearm is scored.
+    const deg = [120, 90, 60, 45, 30, 0][score + 1], wrist = [34, 12];
+    const hand = deg ? pt(wrist, 22, -90 + deg) : [wrist[0] + 3, wrist[1] + 22];
+    g = line([34, 56], wrist) + (deg ? line(wrist, hand) : poly([wrist, [wrist[0] + 3, wrist[1]], hand]))
+      + (deg > 0 ? arc(wrist, 9, -90, -90 + deg) : "");
+  } else if (sign === "recoil") {
+    // Arms after release: elbow angle. 180° = stays straight; under 90° = snaps back into flexion.
+    const deg = [180, 160, 125, 100, 70][score];
+    g = topBody(false) + limb([34, 23], 13, 235, 13, 180 - deg) + limb([50, 23], 13, -55, 13, -(180 - deg));
+  } else if (sign === "popliteal") {
+    // Thigh held down along the belly; the angle behind the knee is scored.
+    const deg = [180, 160, 140, 120, 100, 90, 70][score + 1], hip = [46, 38], thigh = 165, knee = pt(hip, 18, thigh);
+    const foot = pt(knee, 15, thigh - (180 - deg));
+    g = sideBody() + poly([hip, knee, foot]) + arc(knee, 6, thigh - (180 - deg), thigh - 180);
+  } else if (sign === "scarf") {
+    // One arm drawn across the chest; where the elbow lands against the midline is scored.
+    const ex = [66, 57, 49, 42, 37, 30][score + 1];
+    g = topBody(true) + poly([[34, 23], [ex, 33], [Math.min(ex + 10, W - 4), 22]]) + arrow([8, 33], [24, 33])
+      + `<path class="mark" d="M${ex} 29 L${ex} 37"/>`;
+  } else if (sign === "heel") {
+    // Foot drawn toward the ear, leg kept as straight as it will go. Score -1: foot reaches the ear.
+    const a = [172, 150, 130, 110, 90, 65][score + 1], knee = [180, 160, 140, 120, 105, 90][score + 1], hip = [46, 38];
+    const k = pt(hip, 17, a), foot = pt(k, 16, a + (180 - knee));
+    g = sideBody() + poly([hip, k, foot]) + arrow([foot[0] + 14, foot[1] - 6], [foot[0] + 3, foot[1] - 4]);
+  }
+  return `<svg class="ballard-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${sign} ${score}">${g}</svg>`;
+}
+let ballardInput = {};   // memory only: { posture: 2, ..., gtype: "scrotal", genitals: 3 }
+function renderBallardTool() {
+  const B = R.ballard, inp = ballardInput;
+  const physical = B.physical.concat(inp.gtype ? [{ id: "genitals", name: B.genitals.name, options: B.genitals.types.find(t => t.id === inp.gtype).options }] : []);
+  const opt = (id, o, pic) => `<label class="${pic ? "ballard-tile" : ""}"><input type="radio" name="bal-${id}" value="${o.score}" ${inp[id] === o.score ? "checked" : ""}>
+      ${pic ? ballardSvg(id, o.score) : ""}<span><strong>${o.score}</strong> ${esc(o.label)}</span></label>`;
+  view.innerHTML = `<button class="back" id="back">‹ Back</button><h1>${esc(B.title)}</h1><p class="muted">${esc(B.intro)}</p>
+    <h2 class="section-title">Neuromuscular maturity</h2>
+    ${B.neuro.map(s => `<div class="card stack"><h2>${esc(s.name)}</h2><p class="muted">${esc(s.how)}</p>
+      <div class="ballard-grid">${s.options.map(o => opt(s.id, o, true)).join("")}</div></div>`).join("")}
+    <h2 class="section-title">Physical maturity</h2>
+    ${B.physical.map(s => `<div class="card stack"><h2>${esc(s.name)}</h2><div class="chips">${s.options.map(o => opt(s.id, o, false)).join("")}</div></div>`).join("")}
+    <div class="card stack"><h2>${esc(B.genitals.name)}</h2>
+      <div class="chips row">${B.genitals.types.map(t => `<label><input type="radio" name="bal-gtype" value="${t.id}" ${inp.gtype === t.id ? "checked" : ""}><span>${esc(t.label)}</span></label>`).join("")}</div>
+      ${inp.gtype ? `<div class="chips">${B.genitals.types.find(t => t.id === inp.gtype).options.map(o => opt("genitals", o, false)).join("")}</div>` : ""}</div>
+    <div class="card stack" id="bal-result"></div>
+    ${B.source.map(x => `<p class="muted small-link">${esc(x)}</p>`).join("")}
+    <button class="ghost" id="bal-clear" type="button">Clear</button>`;
+  const draw = () => {
+    const all = B.neuro.concat(physical), done = all.filter(s => inp[s.id] !== undefined), n = 12;
+    const total = done.reduce((a, s) => a + inp[s.id], 0), box = document.getElementById("bal-result");
+    if (done.length < n) { box.innerHTML = `<h2>Result</h2><p class="muted">${done.length} of ${n} signs scored${done.length ? ` (running total ${total})` : ""}.</p>`; return; }
+    const weeks = 24 + total * 0.4;
+    box.innerHTML = `<h2>Result</h2><p class="epds-total">${Math.round(weeks)} <span class="muted">weeks</span></p>
+      <p>Total score <strong>${total}</strong>, ${Math.round(weeks * 10) / 10} weeks on the maturity rating (neuromuscular ${B.neuro.reduce((a, s) => a + inp[s.id], 0)}, physical ${physical.reduce((a, s) => a + inp[s.id], 0)}).</p>
+      <p class="muted">${esc(B.accuracyNote)}</p>`;
+  };
+  view.querySelectorAll('input[name^="bal-"]').forEach(i => i.onchange = () => {
+    const id = i.name.slice(4);
+    if (id === "gtype") { inp.gtype = i.value; delete inp.genitals; renderBallardTool(); return; }
+    inp[id] = +i.value; draw();
+  });
+  document.getElementById("back").onclick = () => { learnState = { step: "home" }; renderLearn(); };
+  document.getElementById("bal-clear").onclick = () => { ballardInput = {}; renderBallardTool(); window.scrollTo(0, 0); };
   draw();
 }
 

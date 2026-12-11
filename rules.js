@@ -977,6 +977,431 @@ const PEP_RULES = {
     ]
   },
 
+  // New Ballard Score (Tiney, Dec 11 2026). Grid, angles and wording from Ballard et al., J Pediatr 1991;119(3):417-423, Fig. 1.
+  // Neuromuscular drawings are original (app.js ballardSvg), not copied from the article. Total -10..50 -> weeks = 24 + total x 0.4
+  // (the article's maturity rating: -10 = 20 weeks ... 50 = 44 weeks, 2 weeks per 5 points). Nothing saved.
+  ballard: {
+    "title": "Ballard score",
+    "intro": "Estimates gestational age from 6 neuromuscular and 6 physical signs. Tap the picture or description that matches for each sign. Nothing is saved.",
+    "neuro": [
+      {
+        "id": "posture",
+        "name": "Posture",
+        "how": "Baby quiet, lying on the back. Watch the arms and legs.",
+        "options": [
+          {
+            "score": 0,
+            "label": "Arms and legs straight"
+          },
+          {
+            "score": 1,
+            "label": "Hips and knees slightly bent"
+          },
+          {
+            "score": 2,
+            "label": "Legs bent more, arms straight"
+          },
+          {
+            "score": 3,
+            "label": "Arms slightly bent; legs bent and out to the sides"
+          },
+          {
+            "score": 4,
+            "label": "Arms and legs fully bent"
+          }
+        ]
+      },
+      {
+        "id": "square",
+        "name": "Square window (wrist)",
+        "how": "Bend the hand toward the forearm. Note the angle between the palm side of the hand and the forearm.",
+        "options": [
+          {
+            "score": -1,
+            "label": "More than 90°"
+          },
+          {
+            "score": 0,
+            "label": "90°"
+          },
+          {
+            "score": 1,
+            "label": "60°"
+          },
+          {
+            "score": 2,
+            "label": "45°"
+          },
+          {
+            "score": 3,
+            "label": "30°"
+          },
+          {
+            "score": 4,
+            "label": "0°"
+          }
+        ]
+      },
+      {
+        "id": "recoil",
+        "name": "Arm recoil",
+        "how": "Fold the arms for 5 seconds, pull them straight, then let go. Note the angle the elbows spring back to.",
+        "options": [
+          {
+            "score": 0,
+            "label": "180°"
+          },
+          {
+            "score": 1,
+            "label": "140–180°"
+          },
+          {
+            "score": 2,
+            "label": "110–140°"
+          },
+          {
+            "score": 3,
+            "label": "90–110°"
+          },
+          {
+            "score": 4,
+            "label": "Under 90°"
+          }
+        ]
+      },
+      {
+        "id": "popliteal",
+        "name": "Popliteal angle",
+        "how": "Hold the thigh against the belly, then straighten the lower leg. Note the angle behind the knee.",
+        "options": [
+          {
+            "score": -1,
+            "label": "180°"
+          },
+          {
+            "score": 0,
+            "label": "160°"
+          },
+          {
+            "score": 1,
+            "label": "140°"
+          },
+          {
+            "score": 2,
+            "label": "120°"
+          },
+          {
+            "score": 3,
+            "label": "100°"
+          },
+          {
+            "score": 4,
+            "label": "90°"
+          },
+          {
+            "score": 5,
+            "label": "Under 90°"
+          }
+        ]
+      },
+      {
+        "id": "scarf",
+        "name": "Scarf sign",
+        "how": "Draw one hand across the chest toward the opposite shoulder. Note where the elbow lands against the midline.",
+        "options": [
+          {
+            "score": -1,
+            "label": "Elbow reaches toward the opposite shoulder"
+          },
+          {
+            "score": 0,
+            "label": "Elbow past the opposite armpit line"
+          },
+          {
+            "score": 1,
+            "label": "Elbow between the midline and the opposite armpit line"
+          },
+          {
+            "score": 2,
+            "label": "Elbow at the midline"
+          },
+          {
+            "score": 3,
+            "label": "Elbow short of the midline"
+          },
+          {
+            "score": 4,
+            "label": "Elbow stays on its own side"
+          }
+        ]
+      },
+      {
+        "id": "heel",
+        "name": "Heel to ear",
+        "how": "Draw the foot toward the ear on the same side without forcing. Note how close it gets and how straight the knee stays.",
+        "options": [
+          {
+            "score": -1,
+            "label": "Heel reaches the ear, leg straight"
+          },
+          {
+            "score": 0,
+            "label": "Heel near the ear, leg nearly straight"
+          },
+          {
+            "score": 1,
+            "label": "Knee starts to bend"
+          },
+          {
+            "score": 2,
+            "label": "Knee bent more, foot further from the head"
+          },
+          {
+            "score": 3,
+            "label": "Knee bent, foot well short of the head"
+          },
+          {
+            "score": 4,
+            "label": "Knee bent to about 90°, foot far from the head"
+          }
+        ]
+      }
+    ],
+    "physical": [
+      {
+        "id": "skin",
+        "name": "Skin",
+        "options": [
+          {
+            "score": -1,
+            "label": "Sticky, friable, transparent"
+          },
+          {
+            "score": 0,
+            "label": "Gelatinous, red, translucent"
+          },
+          {
+            "score": 1,
+            "label": "Smooth pink, visible veins"
+          },
+          {
+            "score": 2,
+            "label": "Superficial peeling and/or rash, few veins"
+          },
+          {
+            "score": 3,
+            "label": "Cracking, pale areas, rare veins"
+          },
+          {
+            "score": 4,
+            "label": "Parchment, deep cracking, no vessels"
+          },
+          {
+            "score": 5,
+            "label": "Leathery, cracked, wrinkled"
+          }
+        ]
+      },
+      {
+        "id": "lanugo",
+        "name": "Lanugo",
+        "options": [
+          {
+            "score": -1,
+            "label": "None"
+          },
+          {
+            "score": 0,
+            "label": "Sparse"
+          },
+          {
+            "score": 1,
+            "label": "Abundant"
+          },
+          {
+            "score": 2,
+            "label": "Thinning"
+          },
+          {
+            "score": 3,
+            "label": "Bald areas"
+          },
+          {
+            "score": 4,
+            "label": "Mostly bald"
+          }
+        ]
+      },
+      {
+        "id": "plantar",
+        "name": "Plantar surface",
+        "options": [
+          {
+            "score": -2,
+            "label": "Heel to toe under 40 mm"
+          },
+          {
+            "score": -1,
+            "label": "Heel to toe 40–50 mm"
+          },
+          {
+            "score": 0,
+            "label": "Over 50 mm, no crease"
+          },
+          {
+            "score": 1,
+            "label": "Faint red marks"
+          },
+          {
+            "score": 2,
+            "label": "Anterior transverse crease only"
+          },
+          {
+            "score": 3,
+            "label": "Creases on the front two-thirds"
+          },
+          {
+            "score": 4,
+            "label": "Creases over the entire sole"
+          }
+        ]
+      },
+      {
+        "id": "breast",
+        "name": "Breast",
+        "options": [
+          {
+            "score": -1,
+            "label": "Imperceptible"
+          },
+          {
+            "score": 0,
+            "label": "Barely perceptible"
+          },
+          {
+            "score": 1,
+            "label": "Flat areola, no bud"
+          },
+          {
+            "score": 2,
+            "label": "Stippled areola, 1–2 mm bud"
+          },
+          {
+            "score": 3,
+            "label": "Raised areola, 3–4 mm bud"
+          },
+          {
+            "score": 4,
+            "label": "Full areola, 5–10 mm bud"
+          }
+        ]
+      },
+      {
+        "id": "eye",
+        "name": "Eye/ear",
+        "options": [
+          {
+            "score": -2,
+            "label": "Lids fused tightly"
+          },
+          {
+            "score": -1,
+            "label": "Lids fused loosely"
+          },
+          {
+            "score": 0,
+            "label": "Lids open; pinna flat, stays folded"
+          },
+          {
+            "score": 1,
+            "label": "Slightly curved pinna; soft, slow recoil"
+          },
+          {
+            "score": 2,
+            "label": "Well-curved pinna; soft but ready recoil"
+          },
+          {
+            "score": 3,
+            "label": "Formed and firm, instant recoil"
+          },
+          {
+            "score": 4,
+            "label": "Thick cartilage, ear stiff"
+          }
+        ]
+      }
+    ],
+    "genitals": {
+      "name": "Genitals",
+      "types": [
+        {
+          "id": "scrotal",
+          "label": "Scrotum and testes",
+          "options": [
+            {
+              "score": -1,
+              "label": "Scrotum flat, smooth"
+            },
+            {
+              "score": 0,
+              "label": "Scrotum empty, faint rugae"
+            },
+            {
+              "score": 1,
+              "label": "Testes in upper canal, rare rugae"
+            },
+            {
+              "score": 2,
+              "label": "Testes descending, few rugae"
+            },
+            {
+              "score": 3,
+              "label": "Testes down, good rugae"
+            },
+            {
+              "score": 4,
+              "label": "Testes pendulous, deep rugae"
+            }
+          ]
+        },
+        {
+          "id": "labial",
+          "label": "Labia and clitoris",
+          "options": [
+            {
+              "score": -1,
+              "label": "Clitoris prominent, labia flat"
+            },
+            {
+              "score": 0,
+              "label": "Prominent clitoris, small labia minora"
+            },
+            {
+              "score": 1,
+              "label": "Prominent clitoris, enlarging minora"
+            },
+            {
+              "score": 2,
+              "label": "Majora and minora equally prominent"
+            },
+            {
+              "score": 3,
+              "label": "Majora large, minora small"
+            },
+            {
+              "score": 4,
+              "label": "Majora cover clitoris and minora"
+            }
+          ]
+        }
+      ]
+    },
+    "accuracyNote": "In the original study the New Ballard Score was within 2 weeks of dates for most babies.",
+    "source": [
+      "Ballard JL, Khoury JC, Wedig K, Wang L, Eilers-Walsman BL, Lipp R. New Ballard Score, expanded to include extremely premature infants. J Pediatr 1991;119(3):417–423."
+    ]
+  },
+
   // Bishop score (Tiney, Dec 10 2026): same layout as LATCH, plus the common modified-Bishop adjustments and what the total means.
   // Criteria: Bishop (1964). Bands approved by Tiney: 0-6 Unfavorable, 7 Borderline, 8 or more Favorable (on the adjusted total).
   bishop: {
