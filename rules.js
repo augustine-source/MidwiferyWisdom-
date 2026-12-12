@@ -1710,7 +1710,7 @@ const PEP_RULES = {
 
   dueDate: {
     title: "Due date calculator",
-    ownership: "© 2026 Augustine Colebrook. This tool's design and content are proprietary.",   // above Clear, first part only (sources show with each method), Tiney Dec 12 2026
+    ownership: "© 2026 Augustine Colebrook. This tool's design and content are proprietary. It applies published, evidence-based methods.",   // above Clear, no "see sources" (sources show with each method), Tiney Dec 12 2026
     intro: "Shows the due date by each method side by side, with the evidence. Advisory only: you choose the due date and record it in your charting.",
     gestationDays: 280,          // LMP to due date
     conceptionToDue: 266,        // conception or ovulation to due date
