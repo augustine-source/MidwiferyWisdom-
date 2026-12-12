@@ -74,6 +74,9 @@
   .ctx-btn.ctx-on { background: #c0392b; }
   .ctx-table { width: 100%; border-collapse: collapse; }
   /* Labor progress (Tiney, Dec 11 2026) */
+  .in-slide { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
+  .in-slide input[type=range] { width: 100%; height: 36px; accent-color: #4b2d6f; }
+  .in-slide-ends { display: flex; justify-content: space-between; font-weight: 400; font-size: .85rem; color: var(--muted); }
   .in-mean { stroke: var(--deep, #4b2d6f); stroke-width: 2; }
   .in-today { stroke: #e9468b; stroke-width: 2; stroke-dasharray: 4 3; }
   .in-k-m { color: #4b2d6f; font-weight: 700; } .in-k-t { color: #e9468b; font-weight: 700; }
@@ -326,10 +329,10 @@
 </nav>
 
 <!-- VERSION: stamp-version.sh changes this on every save, so phones fetch the new files instead of old saved copies -->
-<script>window.APP_VERSION = "20261212033905";</script>
-<script src="rules.js?v=20261212033905"></script>
-<script src="engine.js?v=20261212033905"></script>
-<script src="app.js?v=20261212033905"></script>
+<script>window.APP_VERSION = "20261212034035";</script>
+<script src="rules.js?v=20261212034035"></script>
+<script src="engine.js?v=20261212034035"></script>
+<script src="app.js?v=20261212034035"></script>
 <script>
   // If this page is an old saved copy, load the newest version.
   // Checks when the page opens and each time she comes back to the app (switching back from another app or tab).

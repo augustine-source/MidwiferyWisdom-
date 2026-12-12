@@ -2669,7 +2669,9 @@ function renderIntakeTool() {
         ? `<div class="row2"><label>Pounds<input type="number" inputmode="numeric" min="0" max="20" data-in="lb" value="${esc(inp.lb ?? "")}"></label>
            <label>Ounces<input type="number" inputmode="decimal" min="0" max="15.9" step="0.1" data-in="oz" value="${esc(inp.oz ?? "")}"></label></div>`
         : `<label>Kilograms<input type="number" inputmode="decimal" min="0" max="9" step="0.01" data-in="kg" value="${esc(inp.kg ?? "")}"></label>`}</fieldset>
-      ${inp.per === "feed" ? `<p class="lp-lab"><strong>Feeds a day</strong></p><div class="chips row">${I.feeds.map(f => `<label><input type="radio" name="in-feeds" value="${f}" ${String(inp.feeds) === String(f) ? "checked" : ""}><span>${f}</span></label>`).join("")}</div>` : ""}
+      ${inp.per === "feed" ? `<label class="in-slide"><span>Feeds a day: <strong id="in-feeds-val">${inp.feeds ? esc(inp.feeds) : "slide to choose"}</strong></span>
+        <input type="range" id="in-feeds" min="${I.feeds[0]}" max="${I.feeds[I.feeds.length - 1]}" step="1" value="${esc(inp.feeds || Math.round((I.feeds[0] + I.feeds[I.feeds.length - 1]) / 2))}">
+        <span class="in-slide-ends"><span>${I.feeds[0]}</span><span>${I.feeds[I.feeds.length - 1]}</span></span></label>` : ""}
     </div>
     <div class="card stack" id="in-result"></div>
     <div class="card stack"><h2>Growth</h2><p class="muted">To check this baby's weight against growth curves for breastfed newborns, use Newt.</p>
@@ -2694,7 +2696,7 @@ function renderIntakeTool() {
     if (hours === null || !w) { box.innerHTML = `<h2>Normal intake</h2><p class="muted">Enter the date and time of birth and today's weight.</p>`; return; }
     const day = Math.floor(hours / 24) + 1;
     if (day > I.maxDay) { box.innerHTML = `<h2>Normal intake</h2><p class="muted">This tool covers the first 8 weeks (56 days).</p>`; return; }
-    if (perFeed && !feeds) { box.innerHTML = `<h2>Normal intake</h2><p class="muted">Tap how many feeds a day.</p>`; return; }
+    if (perFeed && !feeds) { box.innerHTML = `<h2>Normal intake</h2><p class="muted">Slide to choose how many feeds a day.</p>`; return; }
     const band = I.bands.find(b => day >= b.from && day <= b.to), div = perFeed ? feeds : 1, unitWord = perFeed ? "per feed" : "a day";
     const lo = band.lo * w / div, hi = band.hi * w / div, mean = band.mean * w / div;
     const abm = hours < 96 ? I.abm.find(a => hours < a.hours) : null;
@@ -2710,7 +2712,9 @@ function renderIntakeTool() {
       <p class="muted small">${esc(I.note)}</p>`;
   };
   view.querySelectorAll("[data-in]").forEach(i => i.oninput = () => { inp[i.dataset.in] = i.value; draw(); });
-  view.querySelectorAll('input[name="in-feeds"]').forEach(r => r.onchange = () => { inp.feeds = r.value; draw(); });
+  // The slider counts only once she moves it (no assumed number of feeds).
+  const sl = document.getElementById("in-feeds");
+  if (sl) sl.oninput = () => { inp.feeds = sl.value; document.getElementById("in-feeds-val").textContent = sl.value; draw(); };
   view.querySelectorAll('input[name="in-v"], input[name="in-per"]').forEach(r => r.onchange = () => { inp[r.name === "in-v" ? "vUnit" : "per"] = r.value; renderIntakeTool(); });
   view.querySelectorAll('input[name="in-w"]').forEach(r => r.onchange = () => {
     // Switching converts what she typed (lb + oz <-> kg).
