@@ -1427,6 +1427,7 @@ const PEP_RULES = {
     kentNote: "From about day 11, milk supply usually reaches at least 440 mL a day, the lower limit of normal for established lactation (Kent, Gardner & Geddes 2016).",
     newtUrl: "https://newbornweight.org",
     newtLabel: "Check weight on Newt, the free Newborn Weight Tool ›",
+    ownership: "© 2026 Augustine Colebrook. This tool's design and content are proprietary. It applies published, evidence-based methods (see sources above).",   // under the sources, Tiney Dec 12 2026
     source: [
       { text: "Kellams A, et al. ABM Clinical Protocol #3: Supplementary Feedings in the Healthy Term Breastfed Neonate, Revised 2017. Breastfeed Med 2017;12(4):188–198.", doi: "10.1089/bfm.2017.29038.ajk" },
       { text: "Yeung CHT, Fong S, Malik PRV, Edginton AN. Quantifying breast milk intake by term and preterm infants for input into paediatric physiologically based pharmacokinetic models. Matern Child Nutr 2020;16(2):e12938.", doi: "10.1111/mcn.12938" },

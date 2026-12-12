@@ -2677,6 +2677,7 @@ function renderIntakeTool() {
     <div class="card stack"><h2>Growth</h2><p class="muted">To check this baby's weight against growth curves for breastfed newborns, use Newt.</p>
       <p><a href="${esc(I.newtUrl)}" target="_blank" rel="noopener" class="small-link">${esc(I.newtLabel)}</a></p></div>
     ${I.source.map(x => `<p class="muted small-link">${esc(x.text)} <a class="small-link" href="https://doi.org/${esc(x.doi)}" target="_blank" rel="noopener">doi:${esc(x.doi)}</a></p>`).join("")}
+    <p class="muted small-link">${esc(I.ownership)}</p>
     <button class="ghost" id="in-clear" type="button">Clear</button>`;
   const kg = () => {
     if (lb) { if ((inp.lb ?? "") === "" && (inp.oz ?? "") === "") return null; const g = ((+inp.lb || 0) * 16 + (+inp.oz || 0)) * I.gramsPerOunce; return g ? g / 1000 : null; }
