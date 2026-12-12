@@ -2147,6 +2147,7 @@ function renderDueDateTool() {
         <label>Date measured<input type="date" data-in="fundalDate" max="${today()}" value="${esc(inp.fundalDate || today())}"></label></div></fieldset>
     </div>
     <div class="card" id="edd-results"></div>
+    <p class="muted small-link">${esc(D.ownership)}</p>
     <button class="ghost" id="edd-clear" type="button" style="width:100%">Clear</button>` + disclaimer();
   const drawResults = () => {
     const { out, notes } = eddResults(eddInput), box = document.getElementById("edd-results");
