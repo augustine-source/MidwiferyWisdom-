@@ -1422,7 +1422,7 @@ const PEP_RULES = {
       { hours: 72, label: "48–72 hours", lo: 15, hi: 30 },
       { hours: 96, label: "72–96 hours", lo: 30, hi: 60 }
     ],
-    feeds: [6, 7, 8, 9, 10, 11, 12, 13, 14],
+    feeds: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17],
     note: "These amounts come from healthy, exclusively breastfed babies. Feeding should follow the baby's cues, and weight gain is what shows a baby is getting enough.",
     kentNote: "From about day 11, milk supply usually reaches at least 440 mL a day, the lower limit of normal for established lactation (Kent, Gardner & Geddes 2016).",
     newtUrl: "https://newbornweight.org",
