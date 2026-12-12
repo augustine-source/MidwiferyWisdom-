@@ -790,7 +790,7 @@ const PEP_RULES = {
   },
   // ---------- Exploring: "My path" on Progress (wording approved by Tiney, Dec 9 2026; docs/exploring-copy.md) ----------
   myPath: {
-    mapUrl: "",
+    mapUrl: "https://www.midwiferywisdomcollective.com/consult-with-augustine/cpm-licensing-map",   // MWC's CPM licensing map (Tiney, Dec 12 2026)
     // Last drop-down in My midwifery pathway (Log): the one pathway she has chosen. Next steps show in
     // Progress → Decisions made. Next-step wording drafted by Claude, edited and approved by Tiney (Dec 9 2026).
     chosen: {
