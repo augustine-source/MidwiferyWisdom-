@@ -1392,6 +1392,48 @@ const PEP_RULES = {
     ]
   },
 
+  // Newborn Intake & Growth Graph (Tiney, Dec 12 2026). Normal breast milk intake for a healthy, exclusively breastfed
+  // term baby's age and weight, first 8 weeks. Growth is checked on Newt (link out; its curves are not recreated).
+  // Ranges: mean ± 2 SD (Tiney chose the wider range), pooled from Yeung 2020 Appendix B (exclusively breastfed term infants,
+  // studies with more than 1 infant), mL per kg per day. First 4 days also show ABM Protocol #3 Table 2 (per feed).
+  intake: {
+    title: "Newborn Intake & Growth Graph",
+    intro: "Normal breast milk intake for a healthy, exclusively breastfed baby, by age and weight, for the first 8 weeks. Nothing is saved.",
+    mlPerOz: 29.5735,
+    gramsPerOunce: 28.349523125,
+    maxDay: 56,
+    // day ranges (day 1 = first 24 hours); mL per kg per day
+    bands: [
+      { from: 1, to: 1, label: "Day 1", mean: 7, lo: 0, hi: 24 },
+      { from: 2, to: 2, label: "Day 2", mean: 26, lo: 0, hi: 69 },
+      { from: 3, to: 3, label: "Day 3", mean: 69, lo: 0, hi: 142 },
+      { from: 4, to: 4, label: "Day 4", mean: 109, lo: 31, hi: 188 },
+      { from: 5, to: 5, label: "Day 5", mean: 126, lo: 42, hi: 210 },
+      { from: 6, to: 7, label: "Days 6–7", mean: 139, lo: 65, hi: 212 },
+      { from: 8, to: 14, label: "Week 2", mean: 157, lo: 89, hi: 224 },
+      { from: 15, to: 28, label: "Weeks 3–4", mean: 167, lo: 107, hi: 227 },
+      { from: 29, to: 42, label: "Weeks 5–6", mean: 154, lo: 93, hi: 214 },
+      { from: 43, to: 56, label: "Weeks 7–8", mean: 138, lo: 93, hi: 183 }
+    ],
+    // ABM Protocol #3 (2017) Table 2: average reported colostrum intakes, mL per feed
+    abm: [
+      { hours: 24, label: "First 24 hours", lo: 2, hi: 10 },
+      { hours: 48, label: "24–48 hours", lo: 5, hi: 15 },
+      { hours: 72, label: "48–72 hours", lo: 15, hi: 30 },
+      { hours: 96, label: "72–96 hours", lo: 30, hi: 60 }
+    ],
+    feeds: [6, 7, 8, 9, 10, 11, 12, 13, 14],
+    note: "These amounts come from healthy, exclusively breastfed babies. Feeding should follow the baby's cues, and weight gain is what shows a baby is getting enough.",
+    kentNote: "From about day 11, milk supply usually reaches at least 440 mL a day, the lower limit of normal for established lactation (Kent, Gardner & Geddes 2016).",
+    newtUrl: "https://newbornweight.org",
+    newtLabel: "Check weight on Newt, the free Newborn Weight Tool ›",
+    source: [
+      { text: "Kellams A, et al. ABM Clinical Protocol #3: Supplementary Feedings in the Healthy Term Breastfed Neonate, Revised 2017. Breastfeed Med 2017;12(4):188–198.", doi: "10.1089/bfm.2017.29038.ajk" },
+      { text: "Yeung CHT, Fong S, Malik PRV, Edginton AN. Quantifying breast milk intake by term and preterm infants for input into paediatric physiologically based pharmacokinetic models. Matern Child Nutr 2020;16(2):e12938.", doi: "10.1111/mcn.12938" },
+      { text: "Kent JC, Gardner H, Geddes DT. Breastmilk production in the first 4 weeks after birth of term infants. Nutrients 2016;8(12):756.", doi: "10.3390/nu8120756" }
+    ]
+  },
+
   // CCHD pulse oximetry screening (Tiney, Dec 10 2026), following the AAP 2025 clinical report (Pediatrics 155(1):e2024069667),
   // as summarized on state algorithm cards (e.g. Texas DSHS). Nothing saved.
   cchd: {

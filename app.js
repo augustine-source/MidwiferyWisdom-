@@ -1995,6 +1995,7 @@ function renderLearn() {
   if (["apgar", "latch", "bishop", "silverman"].includes(learnState.step)) return renderScoreTool(learnState.step);
   if (learnState.step === "epds") return renderEpdsTool();
   if (learnState.step === "weight") return renderWeightTool();
+  if (learnState.step === "intake") return renderIntakeTool();
   if (learnState.step === "cchd") return renderCchdTool();
   if (learnState.step === "ballard") return renderBallardTool();
   if (learnState.step === "jaundice") return renderJaundiceTool();
@@ -2011,7 +2012,7 @@ function renderLearn() {
     ${shows("studyCard") ? `<div class="card"><h2>Study tied to what you log</h2><p class="muted">Coming soon.</p></div>` : ""}
     ${shows("referenceCard") ? `<div class="card"><h2>Reference Materials</h2><p class="muted">Coming soon.</p></div>` : ""}
     ${shows("founding") ? businessCoursesHtml() : ""}
-    <div class="card"><details class="card-fold" id="bedside" ${bedsideOpen ? "open" : ""}><summary><h2>Digital Tools</h2></summary><div class="stack"><h3 class="tool-group">Maternal</h3><button class="ghost" id="open-edd" type="button">${esc(R.dueDate.title)} ›</button><button class="ghost" id="open-epds" type="button">${esc(R.epds.title)} ›</button><button class="ghost" id="open-latch" type="button">${esc(R.latch.title)} ›</button><button class="ghost" id="open-pe" type="button">${esc(R.preeclampsia.title)} ›</button><button class="ghost" id="open-hem" type="button">${esc(R.hemorrhage.title)} ›</button><button class="ghost" id="open-fht" type="button">${esc(R.fht.title)} ›</button><h3 class="tool-group">Labor &amp; birth</h3><button class="ghost" id="open-bishop" type="button">${esc(R.bishop.title)} ›</button><button class="ghost" id="open-ctx" type="button">${esc(R.contractions.title)} ›</button><button class="ghost" id="open-labor" type="button">${esc(R.labor.title)} ›</button><button class="ghost" id="open-ebl" type="button">${esc(R.bloodLoss.title)} ›</button><h3 class="tool-group">Neonatal</h3><button class="ghost" id="open-apgar" type="button">${esc(R.apgar.title)} ›</button><button class="ghost" id="open-silverman" type="button">${esc(R.silverman.title)} ›</button><button class="ghost" id="open-ballard" type="button">${esc(R.ballard.title)} ›</button><button class="ghost" id="open-weight" type="button">${esc(R.weightLoss.title)} ›</button><button class="ghost" id="open-cchd" type="button">${esc(R.cchd.title)} ›</button><button class="ghost" id="open-jaundice" type="button">${esc(R.jaundice.title)} ›</button><p class="muted">More tools coming soon.</p></div></details></div>
+    <div class="card"><details class="card-fold" id="bedside" ${bedsideOpen ? "open" : ""}><summary><h2>Digital Tools</h2></summary><div class="stack"><h3 class="tool-group">Maternal</h3><button class="ghost" id="open-edd" type="button">${esc(R.dueDate.title)} ›</button><button class="ghost" id="open-epds" type="button">${esc(R.epds.title)} ›</button><button class="ghost" id="open-latch" type="button">${esc(R.latch.title)} ›</button><button class="ghost" id="open-pe" type="button">${esc(R.preeclampsia.title)} ›</button><button class="ghost" id="open-hem" type="button">${esc(R.hemorrhage.title)} ›</button><button class="ghost" id="open-fht" type="button">${esc(R.fht.title)} ›</button><h3 class="tool-group">Labor &amp; birth</h3><button class="ghost" id="open-bishop" type="button">${esc(R.bishop.title)} ›</button><button class="ghost" id="open-ctx" type="button">${esc(R.contractions.title)} ›</button><button class="ghost" id="open-labor" type="button">${esc(R.labor.title)} ›</button><button class="ghost" id="open-ebl" type="button">${esc(R.bloodLoss.title)} ›</button><h3 class="tool-group">Neonatal</h3><button class="ghost" id="open-apgar" type="button">${esc(R.apgar.title)} ›</button><button class="ghost" id="open-silverman" type="button">${esc(R.silverman.title)} ›</button><button class="ghost" id="open-ballard" type="button">${esc(R.ballard.title)} ›</button><button class="ghost" id="open-weight" type="button">${esc(R.weightLoss.title)} ›</button><button class="ghost" id="open-intake" type="button">${esc(R.intake.title)} ›</button><button class="ghost" id="open-cchd" type="button">${esc(R.cchd.title)} ›</button><button class="ghost" id="open-jaundice" type="button">${esc(R.jaundice.title)} ›</button><p class="muted">More tools coming soon.</p></div></details></div>
     <div class="card" id="lib-card"><details class="library"><summary>${esc(lib.title)}</summary>
       <p class="muted">${lib.books.length} books in ${topics.length} topics. ${MARKS_LEGEND}</p>
       <input type="search" id="lib-search" placeholder="Search by title or author" aria-label="Search the library">
@@ -2037,6 +2038,7 @@ function renderLearn() {
   view.querySelector("#open-ballard").onclick = () => { learnState = { step: "ballard" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-silverman").onclick = () => { learnState = { step: "silverman" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-weight").onclick = () => { learnState = { step: "weight" }; renderLearn(); window.scrollTo(0, 0); };
+  view.querySelector("#open-intake").onclick = () => { learnState = { step: "intake" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-bishop").onclick = () => { learnState = { step: "bishop" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-latch").onclick = () => { learnState = { step: "latch" }; renderLearn(); window.scrollTo(0, 0); };
   view.querySelector("#open-epds").onclick = () => { learnState = { step: "epds" }; renderLearn(); window.scrollTo(0, 0); };
@@ -2649,6 +2651,95 @@ function renderContractionTimer() {
 // ---------- Digital Tools: labor progress (Tiney, Dec 11 2026) ----------
 // One labor at a time, kept on the phone until Clear (times and findings only; no client details).
 // { guide, parity: "first"|"later", start, full, push: "YYYY-MM-DDTHH:MM", exams: [{ id, t, dil, station, pos, flex, sync, membranes, caput, moulding }] }
+// ===== Newborn Intake & Growth Graph (Tiney, Dec 12 2026) =====
+// Normal breast milk intake (mean ± 2 SD, mL/kg/day) for the baby's age and weight; growth is a link out to Newt. Memory only.
+let intakeInput = { wUnit: "lb", vUnit: "oz", per: "day" };
+function renderIntakeTool() {
+  const I = R.intake, inp = intakeInput, lb = inp.wUnit === "lb", oz = inp.vUnit === "oz";
+  const radios = (name, key, opts) => `<div class="chips row">${opts.map(([v, t]) => `<label><input type="radio" name="${name}" value="${v}" ${inp[key] === v ? "checked" : ""}><span>${t}</span></label>`).join("")}</div>`;
+  view.innerHTML = `<button class="back" id="back">‹ Back</button><h1>${esc(I.title)}</h1><p class="muted">${esc(I.intro)}</p>
+    <div class="card stack">
+      ${radios("in-w", "wUnit", [["lb", "lb + oz"], ["kg", "kg"]])}
+      ${radios("in-v", "vUnit", [["oz", "oz"], ["ml", "mL"]])}
+      ${radios("in-per", "per", [["day", "Per day"], ["feed", "Per feed"]])}
+      <div class="row2"><label>Date of birth<input type="date" data-in="bDate" max="${today()}" value="${esc(inp.bDate || "")}"></label>
+      <label>Time of birth<input type="time" data-in="bTime" value="${esc(inp.bTime || "")}"></label></div>
+      <p id="in-age" class="muted"></p>
+      <fieldset><span class="q">Today's weight</span>${lb
+        ? `<div class="row2"><label>Pounds<input type="number" inputmode="numeric" min="0" max="20" data-in="lb" value="${esc(inp.lb ?? "")}"></label>
+           <label>Ounces<input type="number" inputmode="decimal" min="0" max="15.9" step="0.1" data-in="oz" value="${esc(inp.oz ?? "")}"></label></div>`
+        : `<label>Kilograms<input type="number" inputmode="decimal" min="0" max="9" step="0.01" data-in="kg" value="${esc(inp.kg ?? "")}"></label>`}</fieldset>
+      ${inp.per === "feed" ? `<p class="lp-lab"><strong>Feeds a day</strong></p><div class="chips row">${I.feeds.map(f => `<label><input type="radio" name="in-feeds" value="${f}" ${String(inp.feeds) === String(f) ? "checked" : ""}><span>${f}</span></label>`).join("")}</div>` : ""}
+    </div>
+    <div class="card stack" id="in-result"></div>
+    <div class="card stack"><h2>Growth</h2><p class="muted">To check this baby's weight against growth curves for breastfed newborns, use Newt.</p>
+      <p><a href="${esc(I.newtUrl)}" target="_blank" rel="noopener" class="small-link">${esc(I.newtLabel)}</a></p></div>
+    <div class="card"><h2>Sources</h2>${I.source.map(x => `<p class="muted small">${esc(x.text)} <a class="small-link" href="https://doi.org/${esc(x.doi)}" target="_blank" rel="noopener">doi:${esc(x.doi)}</a></p>`).join("")}</div>
+    <button class="ghost" id="in-clear" type="button">Clear</button>`;
+  const kg = () => {
+    if (lb) { if ((inp.lb ?? "") === "" && (inp.oz ?? "") === "") return null; const g = ((+inp.lb || 0) * 16 + (+inp.oz || 0)) * I.gramsPerOunce; return g ? g / 1000 : null; }
+    return (inp.kg ?? "") === "" || !+inp.kg ? null : +inp.kg;
+  };
+  const num = ml => oz ? String(Math.round(ml / I.mlPerOz * 10) / 10) : String(Math.round(ml)), u = oz ? "oz" : "mL";
+  const vol = ml => `${num(ml)} ${u}`, range = (a, b) => `${num(a)}–${num(b)} ${u}`;
+  const draw = () => {
+    const ageBox = document.getElementById("in-age"), box = document.getElementById("in-result");
+    let hours = null;
+    if (inp.bDate && inp.bTime) { hours = (Date.now() - new Date(`${inp.bDate}T${inp.bTime}`).getTime()) / 36e5; }
+    if (hours !== null) {
+      if (hours < 0) { ageBox.textContent = "The birth time is in the future."; hours = null; }
+      else { const d = Math.floor(hours / 24), h = Math.floor(hours % 24); ageBox.textContent = `Age: ${d ? `${d} day${d === 1 ? "" : "s"} ` : ""}${h} hour${h === 1 ? "" : "s"} (day ${d + 1}).`; }
+    } else ageBox.textContent = "";
+    const w = kg(), feeds = +inp.feeds || null, perFeed = inp.per === "feed";
+    if (hours === null || !w) { box.innerHTML = `<h2>Normal intake</h2><p class="muted">Enter the date and time of birth and today's weight.</p>`; return; }
+    const day = Math.floor(hours / 24) + 1;
+    if (day > I.maxDay) { box.innerHTML = `<h2>Normal intake</h2><p class="muted">This tool covers the first 8 weeks (56 days).</p>`; return; }
+    if (perFeed && !feeds) { box.innerHTML = `<h2>Normal intake</h2><p class="muted">Tap how many feeds a day.</p>`; return; }
+    const band = I.bands.find(b => day >= b.from && day <= b.to), div = perFeed ? feeds : 1, unitWord = perFeed ? "per feed" : "a day";
+    const lo = band.lo * w / div, hi = band.hi * w / div, mean = band.mean * w / div;
+    const abm = hours < 96 ? I.abm.find(a => hours < a.hours) : null;
+    let abmHtml = "";
+    if (abm) abmHtml = perFeed
+      ? `<p><strong>Colostrum, ${esc(abm.label.toLowerCase())}:</strong> ${range(abm.lo, abm.hi)} per feed (ABM average reported intakes).</p>`
+      : `<p><strong>Colostrum, ${esc(abm.label.toLowerCase())}:</strong> ${range(abm.lo, abm.hi)} per feed (ABM average reported intakes). Tap Per feed and the number of feeds to compare.</p>`;
+    box.innerHTML = `<h2>Normal intake</h2>
+      <p class="epds-total">${range(lo, hi)}</p><p class="muted" style="margin-top:-8px">normal range ${unitWord}</p>
+      <p>Average ${vol(mean)} ${unitWord}. ${esc(band.label)}, ${Math.round(w * 100) / 100} kg${perFeed ? `, ${feeds} feeds a day` : ""}.</p>
+      ${abmHtml}${day >= 11 && day <= 28 ? `<p class="muted small">${esc(I.kentNote)}</p>` : ""}
+      ${intakeGraph(I, w, day, div, vol, unitWord)}
+      <p class="muted small">${esc(I.note)}</p>`;
+  };
+  view.querySelectorAll("[data-in]").forEach(i => i.oninput = () => { inp[i.dataset.in] = i.value; draw(); });
+  view.querySelectorAll('input[name="in-feeds"]').forEach(r => r.onchange = () => { inp.feeds = r.value; draw(); });
+  view.querySelectorAll('input[name="in-v"], input[name="in-per"]').forEach(r => r.onchange = () => { inp[r.name === "in-v" ? "vUnit" : "per"] = r.value; renderIntakeTool(); });
+  view.querySelectorAll('input[name="in-w"]').forEach(r => r.onchange = () => {
+    // Switching converts what she typed (lb + oz <-> kg).
+    const k = kg();
+    if (k) { if (r.value === "kg") inp.kg = String(Math.round(k * 100) / 100); else { const o = k * 1000 / I.gramsPerOunce; inp.lb = String(Math.floor(o / 16)); inp.oz = String(Math.round((o % 16) * 10) / 10); } }
+    inp.wUnit = r.value; renderIntakeTool();
+  });
+  document.getElementById("back").onclick = () => { learnState = { step: "home" }; renderLearn(); };
+  document.getElementById("in-clear").onclick = () => { intakeInput = { wUnit: inp.wUnit, vUnit: inp.vUnit, per: inp.per }; renderIntakeTool(); };
+  draw();
+}
+// The normal range band across the 8 weeks for this baby's weight, with today marked.
+function intakeGraph(I, w, day, div, vol, unitWord) {
+  const W = 340, H = 200, L = 44, Rr = 10, T = 12, B = 30, max = Math.max(...I.bands.map(b => b.hi)) * w / div;
+  const x = d => L + (d - 1) / I.maxDay * (W - L - Rr), y = v => T + (1 - v / max) * (H - T - B);
+  let band = "", mean = "";
+  I.bands.forEach(b => {
+    band += `<rect class="lp-range" x="${x(b.from)}" y="${y(b.hi * w / div)}" width="${x(b.to + 1) - x(b.from)}" height="${y(b.lo * w / div) - y(b.hi * w / div)}"/>`;
+    mean += `<line class="in-mean" x1="${x(b.from)}" x2="${x(b.to + 1)}" y1="${y(b.mean * w / div)}" y2="${y(b.mean * w / div)}"/>`;
+  });
+  let ticks = "";
+  [1, 8, 15, 22, 29, 36, 43, 50, 57].forEach((d, i) => { ticks += `<text class="lp-xlab" x="${x(d)}" y="${H - 12}" text-anchor="middle">${i ? `${i}w` : "0"}</text>`; });
+  for (let k = 0; k <= 4; k++) { const v = max * k / 4; ticks += `<line class="lp-grid" x1="${L}" x2="${W - Rr}" y1="${y(v)}" y2="${y(v)}"/><text class="lp-ylab" x="${L - 4}" y="${y(v) + 3}" text-anchor="end">${vol(v).replace(/ (oz|mL)$/, "")}</text>`; }
+  const tx = x(day + 0.5);
+  return `<svg viewBox="0 0 ${W} ${H}" class="lp-svg" role="img" aria-label="Normal intake range over 8 weeks">${ticks}${band}${mean}
+    <line class="in-today" x1="${tx}" x2="${tx}" y1="${T}" y2="${H - B}"/><text class="lp-note" x="${Math.min(tx + 3, W - 40)}" y="${T + 10}">today</text></svg>
+    <p class="muted small lp-key"><span class="lp-k-r">■</span> normal range, ${vol(0).split(" ")[1]} ${unitWord} &nbsp; <span class="in-k-m">—</span> average &nbsp; <span class="in-k-t">|</span> today</p>`;
+}
+
 const LAB_KEY = "mwa:v1:labor";
 const loadLab = () => { try { return Object.assign({ guide: "who", parity: null, start: "", full: "", push: "", exams: [] }, JSON.parse(localStorage.getItem(LAB_KEY)) || {}); } catch { return { guide: "who", parity: null, start: "", full: "", push: "", exams: [] }; } };
 const saveLab = l => localStorage.setItem(LAB_KEY, JSON.stringify(l));
