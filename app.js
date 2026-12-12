@@ -4046,7 +4046,7 @@ const JOURNAL = {
   ],
   quarterMonths: 3,
   quarterlyFormUrl: "forms/narm-quarterly-evaluation-2021.pdf",
-  sampleAgreementUrl: "",   // PLACEHOLDER: link to the sample agreement download on MWC's website (not built yet). While empty, the app shows "coming soon".
+  sampleAgreementUrl: "https://www.midwiferywisdomcollective.com/consult-with-augustine/preceptor-apprenticeship-agreement",   // MWC's sample agreement page (Tiney, Dec 12 2026). If emptied, the app shows "coming soon".
   accountabilityUrl: "https://info.narm.org/article/63-preceptor-student-accountability",
   policyUrl: "https://narm.org/wp-content/uploads/2026/01/Preceptor-student-Accountability-Policy-Updated-12626.pdf"
 };
