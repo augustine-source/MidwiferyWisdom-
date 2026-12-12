@@ -2379,6 +2379,7 @@ function renderHemorrhageTool() {
     <div class="card stack" id="h-result"></div>
     <div class="card"><details class="card-fold" open><summary><h2>${esc(H.toleranceTitle)}</h2></summary>
       <p class="muted">${esc(H.toleranceIntro)}</p><ul class="cchd-steps">${H.tolerance.map(t => `<li>${esc(t)}</li>`).join("")}</ul></details></div>
+    <p class="muted small-link">${esc(H.ownership)}</p>
     ${[].concat(R.hemorrhage.source || []).map(x => `<p class="muted small-link">${esc(x)}</p>`).join("")}
     <button class="ghost" id="h-clear" type="button">Clear</button>`;
   const draw = () => {
@@ -2916,6 +2917,7 @@ function renderLaborTool() {
       <label>Pushing began<input type="datetime-local" data-when="push" value="${esc(l.push || "")}"></label>
       <div class="lp-chips"><button type="button" class="lp-chip" data-now="full">Fully dilated now</button><button type="button" class="lp-chip" data-now="push">Pushing now</button></div></div>
     <div class="card"><details class="card-fold" open><summary><h2>Please read</h2></summary><ol class="cchd-steps">${LB.disclaimers.map(t => `<li>${esc(t)}</li>`).join("")}</ol></details></div>
+    <p class="muted small-link">${esc(LB.ownership)}</p>
     ${LB.source.map(t => `<p class="muted small-link">${esc(t)}</p>`).join("")}
     <button class="ghost" id="lp-clear" type="button">Clear this labor</button>`;
   window.scrollTo(0, y);

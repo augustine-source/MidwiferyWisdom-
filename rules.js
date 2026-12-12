@@ -1554,6 +1554,7 @@ const PEP_RULES = {
   hemorrhage: {
     source: ["Kennedy A, Haynes SL, Shelton CL. Maternal body weight and estimated circulating blood volume: a review and practical nonlinear approach. Br J Anaesth 2022;129(5):716–725."],   // journal sources added Dec 11 2026 (Tiney's sources rule)
     title: "Hemorrhage risk",
+    ownership: "© 2026 Augustine Colebrook. This tool's design and content are proprietary. It applies published, evidence-based methods (see sources below).",   // just above the sources, Tiney Dec 12 2026
     intro: "Know the client's numbers before the birth. Nothing is saved.",
     mlPerKg: 100,
     lbPerKg: 2.2,
@@ -1590,6 +1591,7 @@ const PEP_RULES = {
   // Guide documents that aren't books or journals (Queensland, Victoria, WA, NICE) are named without links (Tiney's exception).
   labor: {
     title: "Labor progress",
+    ownership: "© 2026 Augustine Colebrook. This tool's design and content are proprietary. It applies published, evidence-based methods (see sources below).",   // just above the sources, Tiney Dec 12 2026
     intro: "Plot checks as you go, or enter them afterward. Kept on this phone until you tap Clear.",
     guides: {
       who: { name: "WHO / FIGO", active: 5, method: "percm", limits: { 5: 6, 6: 5, 7: 3, 8: 2.5, 9: 2 },
