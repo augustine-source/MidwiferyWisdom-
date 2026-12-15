@@ -2899,9 +2899,9 @@ function renderLaborTool() {
       <details class="card-fold" style="margin-top:10px"><summary><span class="muted small">About this guide</span></summary><p class="muted small">${esc(G.about)}</p></details></div>
     <div class="card stack" id="lp-form"><h2>${labEditId ? "Edit check" : "Add a check"}</h2>
       <label>Time<input type="datetime-local" id="lp-t" value="${esc(labDraft.t || "")}"></label>
-      <p class="lp-lab">Dilation (cm)</p><div class="lp-chips">${[0,1,2,3,4,5,6,7,8,9,10].map(v => chip("dil", v)).join("")}</div>
+      <p class="lp-lab">Dilation (cm)</p><div class="lp-chips lp-cols6">${[0,1,2,3,4,5,6,7,8,9,10].map(v => chip("dil", v)).join("")}</div>
       <details class="card-fold" ${["station","pos","flex","sync","membranes","caput","moulding"].some(k => labDraft[k]) ? "open" : ""}><summary><span>More findings (optional)</span></summary>
-        <p class="lp-lab">Station</p><div class="lp-chips">${[-3,-2,-1,0,1,2,3].map(v => chip("station", v, v > 0 ? "+" + v : String(v))).join("")}</div>
+        <p class="lp-lab">Station</p><div class="lp-chips lp-cols7">${[-3,-2,-1,0,1,2,3].map(v => chip("station", v, v > 0 ? "+" + v : String(v))).join("")}</div>
         <p class="lp-lab">Position</p><div class="lp-chips">${LB.positions.map(v => chip("pos", v)).join("")}</div>
         <p class="lp-lab">Flexion</p><div class="lp-chips">${["Flexed", "Deflexed"].map(v => chip("flex", v)).join("")}</div>
         <p class="lp-lab">Synclitism</p><div class="lp-chips">${["Synclitic", "Anterior asynclitic", "Posterior asynclitic"].map(v => chip("sync", v)).join("")}</div>

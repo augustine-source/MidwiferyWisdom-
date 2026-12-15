@@ -83,8 +83,10 @@
   .lp-guides { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 14px; }
   .lp-guide, .lp-chip { background: var(--card); color: var(--accent); border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: .95rem; font-weight: 600; }
   .lp-guide.on, .lp-chip.on { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .lp-chips { display: flex; flex-wrap: wrap; gap: 6px; } .lp-chips .lp-chip { min-width: 44px; }
-  #lp-t { display: block; width: 100%; box-sizing: border-box; font: inherit; font-size: 1.15rem; padding: 12px; min-height: 52px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; }
+  .lp-chips { display: flex; flex-wrap: wrap; gap: 6px; } .lp-chips .lp-chip { min-width: 44px; flex: 1 1 auto; }   /* rows fill the card width (Tiney, Dec 15 2026) */
+  .lp-chips.lp-cols6 { display: grid; grid-template-columns: repeat(6, 1fr); } .lp-chips.lp-cols7 { display: grid; grid-template-columns: repeat(7, 1fr); }
+  .lp-chips.lp-cols6 .lp-chip, .lp-chips.lp-cols7 .lp-chip { min-width: 0; padding-left: 0; padding-right: 0; }
+  #lp-t { display: block; width: 100%; max-width: 100%; min-width: 0; -webkit-appearance: none; appearance: none; box-sizing: border-box; font: inherit; font-size: 1.15rem; padding: 12px; min-height: 52px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; }
   #lp-form label, .lp-about label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: .95rem; }
   .lp-lab { margin: 10px 0 4px; font-weight: 600; font-size: .95rem; }
   .lp-graph { padding: 10px; } .lp-svg { width: 100%; height: auto; display: block; }
@@ -329,10 +331,10 @@
 </nav>
 
 <!-- VERSION: stamp-version.sh changes this on every save, so phones fetch the new files instead of old saved copies -->
-<script>window.APP_VERSION = "20261212050727";</script>
-<script src="rules.js?v=20261212050727"></script>
-<script src="engine.js?v=20261212050727"></script>
-<script src="app.js?v=20261212050727"></script>
+<script>window.APP_VERSION = "20261215033057";</script>
+<script src="rules.js?v=20261215033057"></script>
+<script src="engine.js?v=20261215033057"></script>
+<script src="app.js?v=20261215033057"></script>
 <script>
   // If this page is an old saved copy, load the newest version.
   // Checks when the page opens and each time she comes back to the app (switching back from another app or tab).
