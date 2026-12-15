@@ -2900,7 +2900,7 @@ function renderLaborTool() {
       <label>Fully dilated${!l.full && full ? ` <span class="muted small">(from the 10 cm check)</span>` : ""}<input type="datetime-local" data-when="full" value="${esc(l.full || full || "")}"></label>
       <label>Pushing began<input type="datetime-local" data-when="push" value="${esc(l.push || "")}"></label>
       <div class="lp-chips"><button type="button" class="lp-chip" data-now="full">Fully dilated now</button><button type="button" class="lp-chip" data-now="push">Pushing now</button></div>
-      ${startH !== null ? `<p class="muted small">Labor began ${labClock(l.start)} (${labDur(startH)} ago).</p>` : ""}${summary}<p class="muted small">On the chart, active labor is estimated to start where the dilation and station lines cross.</p></div>
+      ${summary}</div>
     <div class="card stack" id="lp-form"><h2>${labEditId ? "Edit check" : "Add a check"}</h2>
       <label>Time<input type="datetime-local" id="lp-t" value="${esc(labDraft.t || "")}"></label>
       <p class="lp-lab">Dilation (cm)</p><div class="lp-chips lp-cols6">${[0,1,2,3,4,5,6,7,8,9,10].map(v => chip("dil", v)).join("")}</div>
@@ -2915,6 +2915,7 @@ function renderLaborTool() {
       </details>
       <div class="row2"><button type="button" class="primary" id="lp-save">${labEditId ? "Save changes" : "Add check"}</button><button type="button" class="ghost" id="lp-cancel">${labEditId ? "Cancel" : "Clear form"}</button></div></div>
     <div class="card"><h2>${esc(G.name)} reading</h2>
+      <p class="muted small">On the chart, active labor is estimated to start where the dilation and station lines cross.</p>
       <div class="lp-graph">${labPartogram(l)}</div>
       <div class="cchd-result cchd-${["slow", "confirmed", "earlier"].includes(reading.key) ? "repeat" : "pass"}">${esc(reading.text)}</div>
       ${sec ? `<p style="margin:10px 0 0">${esc(sec.text)}</p>` : ""}
