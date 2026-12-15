@@ -2083,7 +2083,7 @@ function eddResults(inp) {
     if (inp.nichols && inp.firstBaby) {
       const first = inp.firstBaby === "yes";
       rows.push({ id: "nichols" + tag, label: D.nichols.label + (tag ? " (bleeding date as LMP)" : ""), edd: addDays(addDays(addMonthsClamped(lmp, D.nichols.months), first ? D.nichols.firstBabyDays : D.nichols.laterBabyDays), cycleAdj),
-        notes: [extraNote, `${first ? "First baby" : "Later baby"}: LMP + 1 year − 2 months − ${first ? "14" : "18"} days.${adjText}`] });
+        notes: [extraNote, `${first ? "Primip" : "Multip"}: LMP + 1 year − 2 months − ${first ? "14" : "18"} days.${adjText}`] });
     }
     return rows;
   };
@@ -2132,7 +2132,7 @@ function renderDueDateTool() {
         <label><input type="checkbox" data-in="naegele" ${inp.naegele ? "checked" : ""}><span>${esc(D.naegele.label)}</span></label>
         <label><input type="checkbox" data-in="nichols" ${inp.nichols ? "checked" : ""}><span>${esc(D.nichols.label)}</span></label>
       </div>
-      ${inp.nichols ? `<fieldset><span class="q">Is this the client's first baby?</span><div class="chips row">${["yes", "no"].map(v => `<label><input type="radio" name="firstBaby" data-in="firstBaby" value="${v}" ${inp.firstBaby === v ? "checked" : ""}><span>${v === "yes" ? "Yes" : "No"}</span></label>`).join("")}</div></fieldset>` : ""}
+      ${inp.nichols ? `<fieldset><span class="q">Primip or multip?</span><div class="chips row">${["yes", "no"].map(v => `<label><input type="radio" name="firstBaby" data-in="firstBaby" value="${v}" ${inp.firstBaby === v ? "checked" : ""}><span>${v === "yes" ? "Primip" : "Multip"}</span></label>`).join("")}</div></fieldset>` : ""}
       <details class="domain" ${Object.values(cons).some(Boolean) ? "open" : ""}><summary>Considerations</summary><div class="chips">${D.considerations.map(consRow).join("")}</div></details>
     </div>
     <div class="card stack">

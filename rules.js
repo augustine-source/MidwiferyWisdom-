@@ -1368,7 +1368,7 @@ const PEP_RULES = {
       { id: "preeclampsia", label: "Preeclampsia", points: 1 },
       { id: "vaginalBirths", label: "Previous vaginal births (+1 each)", points: 1, count: true },
       { id: "postdates", label: "Post-dates", points: -1 },
-      { id: "firstBaby", label: "First baby or non-labor VBAC", points: -1 },
+      { id: "firstBaby", label: "Primip or non-labor VBAC", points: -1 },
       { id: "prom", label: "Rupture of membranes before labor", points: -1 }
     ],
     bands: [
@@ -1719,7 +1719,7 @@ const PEP_RULES = {
     // Nichols' Rule (named by Tiney, Dec 10 2026; formerly called Wood's rule): Carol Wood Nichols, "Postdate Pregnancy, Part II", Journal of Nurse-Midwifery, 1985.
     // First baby: LMP + 1 year − 2 months − 14 days; later babies: − 18 days. Confirmed by Tiney, Dec 10 2026.
     nichols: { months: 10, firstBabyDays: -14, laterBabyDays: -18, label: "Nichols' Rule",
-      source: "Nichols CW, Postdate Pregnancy Part II, Journal of Nurse-Midwifery, 1985. First baby: LMP + 1 year − 2 months − 14 days; later babies: − 18 days" },
+      source: "Nichols CW, Postdate Pregnancy Part II, Journal of Nurse-Midwifery, 1985. Primips: LMP + 1 year − 2 months − 14 days; multips: − 18 days" },
     // Both LMP rules move later or earlier by the days her usual cycle is longer or shorter than 28.
     standardCycle: 28,
     // Considerations (Tiney, Dec 10 2026). "date" ones change a date; "reliability" ones make the LMP less reliable;
