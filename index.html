@@ -331,10 +331,10 @@
 </nav>
 
 <!-- VERSION: stamp-version.sh changes this on every save, so phones fetch the new files instead of old saved copies -->
-<script>window.APP_VERSION = "20261215040230";</script>
-<script src="rules.js?v=20261215040230"></script>
-<script src="engine.js?v=20261215040230"></script>
-<script src="app.js?v=20261215040230"></script>
+<script>window.APP_VERSION = "20261215040801";</script>
+<script src="rules.js?v=20261215040801"></script>
+<script src="engine.js?v=20261215040801"></script>
+<script src="app.js?v=20261215040801"></script>
 <script>
   // If this page is an old saved copy, load the newest version.
   // Checks when the page opens and each time she comes back to the app (switching back from another app or tab).
@@ -344,9 +344,11 @@
       .then(r => r.json())
       .then(j => {
         if (!j.version || j.version === window.APP_VERSION) return;
-        const flag = "mwa-reloaded-" + j.version;
-        if (sessionStorage.getItem(flag)) return;   // never loop
-        const go = () => { sessionStorage.setItem(flag, "1"); location.replace(location.pathname + "?v=" + encodeURIComponent(j.version) + location.hash); };
+        // Loop guard: skip only if this same version was tried in the last minute. An older guard (sessionStorage,
+        // forever) left phones stuck on the old version when the reload failed for lack of signal (Dec 15 2026).
+        const last = JSON.parse(localStorage.getItem("mwa-update-try") || "{}");
+        if (last.v === j.version && Date.now() - last.at < 60000) return;
+        const go = () => { localStorage.setItem("mwa-update-try", JSON.stringify({ v: j.version, at: Date.now() })); location.replace(location.pathname + "?v=" + encodeURIComponent(j.version) + location.hash); };
         const busy = document.querySelector("#view form, #view #f201-save");
         if (!busy) return go();
         if (document.getElementById("update-bar")) return;
