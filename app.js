@@ -2899,7 +2899,6 @@ function renderLaborTool() {
       <label>Labor began<input type="datetime-local" data-when="start" value="${esc(l.start || "")}"></label>
       <label>Fully dilated${!l.full && full ? ` <span class="muted small">(from the 10 cm check)</span>` : ""}<input type="datetime-local" data-when="full" value="${esc(l.full || full || "")}"></label>
       <label>Pushing began<input type="datetime-local" data-when="push" value="${esc(l.push || "")}"></label>
-      <div class="lp-chips"><button type="button" class="lp-chip" data-now="full">Fully dilated now</button><button type="button" class="lp-chip" data-now="push">Pushing now</button></div>
       ${summary}</div>
     <div class="card stack" id="lp-form"><h2>${labEditId ? "Edit check" : "Add a check"}</h2>
       <label>Time<input type="datetime-local" id="lp-t" value="${esc(labDraft.t || "")}"></label>
@@ -2932,7 +2931,6 @@ function renderLaborTool() {
   view.querySelectorAll("[data-guide]").forEach(b => b.onclick = () => { const m = loadLab(); m.guide = b.dataset.guide; saveLab(m); redraw(); });
   view.querySelectorAll("[data-parity]").forEach(b => b.onclick = () => { const m = loadLab(); m.parity = m.parity === b.dataset.parity ? null : b.dataset.parity; saveLab(m); redraw(); });
   view.querySelectorAll("[data-when]").forEach(i => i.onchange = () => { const m = loadLab(); m[i.dataset.when] = i.value; saveLab(m); redraw(); });
-  view.querySelectorAll("[data-now]").forEach(b => b.onclick = () => { const m = loadLab(); m[b.dataset.now] = labNowStr(); saveLab(m); redraw(); });
   document.getElementById("lp-t").onchange = e => { labDraft.t = e.target.value; };
   view.querySelectorAll(".lp-chip[data-f]").forEach(b => b.onclick = () => {
     const f = b.dataset.f, v = b.dataset.v; labDraft[f] = String(labDraft[f] ?? "") === v ? null : v; redraw(); });
