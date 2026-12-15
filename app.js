@@ -2813,8 +2813,8 @@ function labSecond(l) {
   const h = labHours(Date.now() - labT(from)), mark = l.parity ? S[l.parity] : null;
   const what = S.clock === "full" ? "since full dilation" : "since pushing began";
   let text = `Second stage: ${labDur(h)} ${what}.`;
-  if (mark) text += h >= mark ? ` Past this guide's ${mark}-hour mark for ${l.parity === "first" ? "a first baby" : "a later baby"}.` : ` This guide's mark for ${l.parity === "first" ? "a first baby" : "a later baby"}: ${mark} hours.`;
-  else text += ` This guide's marks: ${S.first} hours (first baby), ${S.later} hours (later babies). Choose first or later baby above to compare.`;
+  if (mark) text += h >= mark ? ` Past this guide's ${mark}-hour mark for ${l.parity === "first" ? "a primip" : "a multip"}.` : ` This guide's mark for ${l.parity === "first" ? "a primip" : "a multip"}: ${mark} hours.`;
+  else text += ` This guide's marks: ${S.first} hours (primip), ${S.later} hours (multips). Choose primip or multip above to compare.`;
   return { text: text + (S.note ? ` ${S.note}` : ""), past: mark !== null && h >= mark };
 }
 function labPartogram(l) {
@@ -2876,8 +2876,8 @@ function renderLaborTool() {
   if (firstH !== null && l.parity) {
     const passed = LB.mana[l.parity].filter(m => firstH >= m.hours).pop();
     mana = passed ? `<li><strong>Community evidence:</strong> ${esc(passed.text)}</li>`
-      : `<li><strong>Community evidence:</strong> First stage ${labDur(firstH)} so far${full ? " (to full dilation)" : ""}. MANA Stats marks for ${l.parity === "first" ? "a first baby: about 21 and 24 hours" : "a later baby: 12 hours"}.</li>`;
-  } else if (l.start && !l.parity) mana = `<li class="muted">Choose first or later baby below to see the community-birth markers.</li>`;
+      : `<li><strong>Community evidence:</strong> First stage ${labDur(firstH)} so far${full ? " (to full dilation)" : ""}. MANA Stats marks for ${l.parity === "first" ? "a primip: about 21 and 24 hours" : "a multip: 12 hours"}.</li>`;
+  } else if (l.start && !l.parity) mana = `<li class="muted">Choose primip or multip above to see the community-birth markers.</li>`;
   const sec = labSecond(l), reading = labReading(l);
   const pushH = l.push ? labHours(Date.now() - labT(l.push)) : null;
   const aabc = pushH !== null && l.parity && pushH >= LB.aabc[l.parity] ? `<li><strong>Community evidence:</strong> Pushing ${labDur(pushH)}, past ${LB.aabc[l.parity]} hours. ${esc(LB.aabc.text)}</li>` : "";
