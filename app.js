@@ -2924,7 +2924,7 @@ function renderLaborTool() {
       <details class="card-fold" style="margin-top:10px"><summary><span class="muted small">About this guide</span></summary><p class="muted small">${esc(G.about)}</p></details></div>
     ${rows ? `<div class="card"><details class="card-fold" id="lp-checks" ${labChecksOpen ? "open" : ""}><summary><h2>Checks</h2></summary><ul class="plain lp-list">${rows}</ul></details></div>` : ""}
     <p class="muted small-link">${esc(LB.ownership)}</p>
-    ${LB.source.map(x => `<p class="muted small-link">${x.doi ? `<a class="small-link" href="https://doi.org/${esc(x.doi)}" target="_blank" rel="noopener">${esc(x.text)}</a>` : esc(x.text)}</p>`).join("")}
+    ${[["Sources", LB.source], ["Guidelines", LB.guidelines]].map(([h, list]) => `<p class="small-link lp-src-h"><strong>${h}</strong></p>` + list.map(x => `<p class="muted small-link">${x.doi ? `<a class="small-link" href="https://doi.org/${esc(x.doi)}" target="_blank" rel="noopener">${esc(x.text)}</a>` : esc(x.text)}</p>`).join("")).join("")}
     <button class="ghost" id="lp-clear" type="button">Clear this labor</button>`;
   window.scrollTo(0, y);
   const redraw = () => renderLaborTool();

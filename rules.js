@@ -1623,21 +1623,25 @@ const PEP_RULES = {
     // Sources (Tiney, Dec 15 2026): short lines on the page in alphabetical order (no drop-down); journal articles link to their DOI
     // (all checked live). Guideline documents are named without links (Tiney's exception).
     source: [
-      { text: "ACOG Clinical Practice Guideline No. 8, 2024. Obstet Gynecol.", doi: "10.1097/AOG.0000000000005447" },
-      { text: "FIGO position statement, 2025. Int J Gynaecol Obstet.", doi: "10.1002/ijgo.70151" },
-      { text: "King Edward Memorial Hospital (Western Australia). Labour: first stage and management of delay (guideline)." },
-      { text: "Lee L et al. (SOGC No. 336), 2016. J Obstet Gynaecol Can.", doi: "10.1016/j.jogc.2016.04.093" },
       { text: "Malvasi A et al., 2022. Diagnostics.", doi: "10.3390/diagnostics12122998" },
-      { text: "National Institute for Health and Care Excellence (NICE), 2023. Intrapartum care (NG235) (guideline)." },
       { text: "Neal JL et al., 2010. J Midwifery Womens Health.", doi: "10.1016/j.jmwh.2009.08.004" },
-      { text: "New Zealand Ministry of Health, 2023. Guidelines for Consultation with Obstetric and Related Medical Services (Referral Guidelines)." },
       { text: "Niemczyk NA, Ren D, Stapleton SR, 2022. BMC Pregnancy Childbirth.", doi: "10.1186/s12884-022-04421-8" },
       { text: "Oladapo OT et al., 2018. PLoS Med.", doi: "10.1371/journal.pmed.1002492" },
-      { text: "Queensland Clinical Guidelines. Normal birth (guideline)." },
-      { text: "Safer Care Victoria, 2019. Active first stage of labour; Second stage of labour (guidelines)." },
       { text: "Tilden EL et al. (MANA Stats), 2026. JAMA Netw Open.", doi: "10.1001/jamanetworkopen.2026.48148" },
-      { text: "WHO, 2018. Intrapartum care for a positive childbirth experience (guideline)." },
       { text: "Zhang J et al., 2010. Obstet Gynecol.", doi: "10.1097/AOG.0b013e3181fdef6e" }
+    ],
+    // Guidelines under their own heading (Tiney, Dec 15 2026): same format for each, Organization, year. Title. Journal.
+    // Those published in a journal link to their DOI (checked live). Years left off where not confirmed (KEMH, Queensland).
+    guidelines: [
+      { text: "American College of Obstetricians and Gynecologists (ACOG), 2024. First and second stage labor management (Clinical Practice Guideline No. 8). Obstet Gynecol.", doi: "10.1097/AOG.0000000000005447" },
+      { text: "International Federation of Gynecology and Obstetrics (FIGO), 2025. Position statement on the use of the WHO labor care guide versus the partograph. Int J Gynaecol Obstet.", doi: "10.1002/ijgo.70151" },
+      { text: "King Edward Memorial Hospital (Western Australia). Labour: first stage and management of delay." },
+      { text: "National Institute for Health and Care Excellence (NICE), 2023. Intrapartum care (NG235)." },
+      { text: "New Zealand Ministry of Health, 2023. Guidelines for Consultation with Obstetric and Related Medical Services (Referral Guidelines)." },
+      { text: "Queensland Clinical Guidelines. Normal birth." },
+      { text: "Safer Care Victoria, 2019. Active first stage of labour; Second stage of labour." },
+      { text: "Society of Obstetricians and Gynaecologists of Canada (SOGC), 2016. Management of spontaneous labour at term in healthy women (Guideline No. 336). J Obstet Gynaecol Can.", doi: "10.1016/j.jogc.2016.04.093" },
+      { text: "World Health Organization (WHO), 2018. Intrapartum care for a positive childbirth experience." }
     ]
   },
 
