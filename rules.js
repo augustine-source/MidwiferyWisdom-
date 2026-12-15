@@ -1631,14 +1631,14 @@ const PEP_RULES = {
       { text: "Zhang J et al., 2010. Obstet Gynecol.", doi: "10.1097/AOG.0b013e3181fdef6e" }
     ],
     // Guidelines under their own heading (Tiney, Dec 15 2026): same format for each, Organization, year. Title. Journal.
-    // Those published in a journal link to their DOI (checked live). KEMH year checked on its PDF Dec 15 2026 (version 2, approved Apr 2025). Queensland: first published 2012, current version 2022 (Tiney read it on the QCG page, Dec 15 2026).
+    // Those published in a journal link to their DOI (checked live). KEMH year checked on its PDF Dec 15 2026 (version 2, approved Apr 2025). Queensland Normal birth: last amended July 2023, review Dec 2027 (Tiney read it on the QCG page, Dec 15 2026).
     guidelines: [
       { text: "American College of Obstetricians and Gynecologists (ACOG), 2024. First and second stage labor management (Clinical Practice Guideline No. 8). Obstet Gynecol.", doi: "10.1097/AOG.0000000000005447" },
       { text: "International Federation of Gynecology and Obstetrics (FIGO), 2025. Position statement on the use of the WHO labor care guide versus the partograph. Int J Gynaecol Obstet.", doi: "10.1002/ijgo.70151" },
       { text: "King Edward Memorial Hospital (Western Australia), 2025. Labour: first stage and management of delay." },
       { text: "National Institute for Health and Care Excellence (NICE), 2023. Intrapartum care (NG235)." },
       { text: "New Zealand Ministry of Health, 2023. Guidelines for Consultation with Obstetric and Related Medical Services (Referral Guidelines)." },
-      { text: "Queensland Clinical Guidelines, 2022. Normal birth." },
+      { text: "Queensland Clinical Guidelines, 2023. Normal birth." },
       { text: "Safer Care Victoria, 2019. Active first stage of labour; Second stage of labour." },
       { text: "Society of Obstetricians and Gynaecologists of Canada (SOGC), 2016. Management of spontaneous labour at term in healthy women (Guideline No. 336). J Obstet Gynaecol Can.", doi: "10.1016/j.jogc.2016.04.093" },
       { text: "World Health Organization (WHO), 2018. Intrapartum care for a positive childbirth experience." }
