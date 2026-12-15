@@ -2819,7 +2819,7 @@ function labSecond(l) {
 }
 function labPartogram(l) {
   const G = R.labor.guides[l.guide], ex = labSorted(l), W = 340, H = 230, L = 26, Rr = 26, T = 10, B = 24;
-  const times = [...ex.map(e => labT(e.t)), labT(l.start), labT(labFullTime(l)), labT(l.push)].filter(x => x);
+  const times = [...ex.map(e => labT(e.t)), labT(l.start), labT(l.active), labT(labFullTime(l)), labT(l.push)].filter(x => x);
   if (!times.length) return `<p class="muted">Your checks will be plotted here.</p>`;
   const t0 = Math.min(...times), span = Math.max(8, Math.ceil(labHours(Math.max(...times) - t0) + 1));
   const x = t => L + (labHours(t - t0) / span) * (W - L - Rr), yD = d => T + (10 - d) / 10 * (H - T - B), yS = s => yD(6 - s * 4 / 3); // station falls as the baby descends; 0 station lines up with 6 cm, -3 with 10 cm, +3 with 2 cm
@@ -2847,8 +2847,10 @@ function labPartogram(l) {
     st.forEach(e => { const cx = x(labT(e.t)), cy = yS(+e.station); g += `<path class="lp-sdot" d="M${cx - 4},${cy + 3}L${cx + 4},${cy + 3}L${cx},${cy - 4}Z"/>`; }); }
   if (dx.length) { g += `<path class="lp-dline" d="${dx.map((e, i) => `${i ? "L" : "M"}${x(labT(e.t))},${yD(+e.dil)}`).join("")}"/>`;
     dx.forEach(e => { g += `<circle class="lp-ddot" cx="${x(labT(e.t))}" cy="${yD(+e.dil)}" r="3.2"/>`; }); }
+  // Active labor began (Tiney, Dec 15 2026): a small × on the time axis, to compare with where the lines cross.
+  if (l.active) { const ax = x(labT(l.active)), ay = yD(0); g += `<path class="lp-active" d="M${ax - 4},${ay - 4}L${ax + 4},${ay + 4}M${ax - 4},${ay + 4}L${ax + 4},${ay - 4}"/>`; }
   return `<svg class="lp-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Partogram">${g}</svg>
-    <p class="muted small lp-key"><span class="lp-k-d">●</span> dilation (cm, left) &nbsp; <span class="lp-k-s">▲</span> station (right) &nbsp; <span class="lp-k-r">■</span> ${esc(G.name)} expected range</p>`;
+    <p class="muted small lp-key"><span class="lp-k-d">●</span> dilation (cm, left) &nbsp; <span class="lp-k-s">▲</span> station (right) &nbsp; <span class="lp-k-r">■</span> ${esc(G.name)} expected range${l.active ? ` &nbsp; <span class="lp-k-a">×</span> active labor began` : ""}</p>`;
 }
 function labFindings(l) {
   const ex = labSorted(l).reverse(), pick = k => ex.find(e => e[k]);
@@ -2896,7 +2898,8 @@ function renderLaborTool() {
     <div class="lp-guides">${Object.entries(LB.guides).map(([k, g]) => `<button type="button" class="lp-guide ${l.guide === k ? "on" : ""}" data-guide="${k}">${esc(g.name)}</button>`).join("")}</div>
     <div class="card stack lp-about"><h2>This labor</h2>
       <div class="lp-chips"><button type="button" class="lp-chip ${l.parity === "first" ? "on" : ""}" data-parity="first">Primip</button><button type="button" class="lp-chip ${l.parity === "later" ? "on" : ""}" data-parity="later">Multip</button></div>
-      <label>Labor began<input type="datetime-local" data-when="start" value="${esc(l.start || "")}"></label>
+      <label>Contractions began<input type="datetime-local" data-when="start" value="${esc(l.start || "")}"></label>
+      <label>Active labor began<input type="datetime-local" data-when="active" value="${esc(l.active || "")}"></label>
       <label>Fully dilated${!l.full && full ? ` <span class="muted small">(from the 10 cm check)</span>` : ""}<input type="datetime-local" data-when="full" value="${esc(l.full || full || "")}"></label>
       <label>Pushing began<input type="datetime-local" data-when="push" value="${esc(l.push || "")}"></label>
       ${summary}</div>
