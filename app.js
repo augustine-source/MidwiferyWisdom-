@@ -2858,7 +2858,8 @@ function labFindings(l) {
   return parts.length ? parts.join(", ") : null;
 }
 // Fold state for Please read and Checks (both start closed, Tiney Dec 15 2026); kept while the tool is open.
-let labReadOpen = false, labChecksOpen = false;
+let labReadOpen = false, labChecksOpen = false, labGlOpen = false;   // Guidelines card starts closed too (Tiney, Dec 15 2026)
+const labRef = x => `<p class="muted small-link">${x.doi ? `<a class="small-link" href="https://doi.org/${esc(x.doi)}" target="_blank" rel="noopener">${esc(x.text)}</a>` : esc(x.text)}</p>`;
 function renderLaborTool() {
   const LB = R.labor, l = loadLab(), G = LB.guides[l.guide];
   if (!labDraft) labDraft = { t: labNowStr() };
@@ -2923,12 +2924,14 @@ function renderLaborTool() {
       ${sec ? `<p style="margin:10px 0 0">${esc(sec.text)}</p>` : ""}
       <details class="card-fold" style="margin-top:10px"><summary><span class="muted small">About this guide</span></summary><p class="muted small">${esc(G.about)}</p></details></div>
     ${rows ? `<div class="card"><details class="card-fold" id="lp-checks" ${labChecksOpen ? "open" : ""}><summary><h2>Checks</h2></summary><ul class="plain lp-list">${rows}</ul></details></div>` : ""}
+    <div class="card"><details class="card-fold" id="lp-gl" ${labGlOpen ? "open" : ""}><summary><h2>Guidelines</h2></summary>${LB.guidelines.map(labRef).join("")}</details></div>
     <p class="muted small-link">${esc(LB.ownership)}</p>
-    ${[["Sources", LB.source], ["Guidelines", LB.guidelines]].map(([h, list]) => `<p class="small-link lp-src-h"><strong>${h}</strong></p>` + list.map(x => `<p class="muted small-link">${x.doi ? `<a class="small-link" href="https://doi.org/${esc(x.doi)}" target="_blank" rel="noopener">${esc(x.text)}</a>` : esc(x.text)}</p>`).join("")).join("")}
+    <p class="small-link lp-src-h"><strong>Sources</strong></p>${LB.source.map(labRef).join("")}
     <button class="ghost" id="lp-clear" type="button">Clear this labor</button>`;
   window.scrollTo(0, y);
   const redraw = () => renderLaborTool();
   document.getElementById("lp-read").ontoggle = e => { labReadOpen = e.target.open; };
+  document.getElementById("lp-gl").ontoggle = e => { labGlOpen = e.target.open; };
   const chk = document.getElementById("lp-checks"); if (chk) chk.ontoggle = e => { labChecksOpen = e.target.open; };
   document.getElementById("back").onclick = () => { learnState = { step: "home" }; renderLearn(); };
   view.querySelectorAll("[data-guide]").forEach(b => b.onclick = () => { const m = loadLab(); m.guide = b.dataset.guide; saveLab(m); redraw(); });
