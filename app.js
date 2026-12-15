@@ -2895,7 +2895,7 @@ function renderLaborTool() {
     <div class="card"><details class="card-fold" id="lp-read" ${labReadOpen ? "open" : ""}><summary><h2>Please read</h2></summary><ol class="cchd-steps">${LB.disclaimers.map(t => `<li>${esc(t)}</li>`).join("")}</ol></details></div>
     <div class="lp-guides">${Object.entries(LB.guides).map(([k, g]) => `<button type="button" class="lp-guide ${l.guide === k ? "on" : ""}" data-guide="${k}">${esc(g.name)}</button>`).join("")}</div>
     <div class="card stack lp-about"><h2>This labor</h2>
-      <p class="lp-lab">Baby</p><div class="lp-chips"><button type="button" class="lp-chip ${l.parity === "first" ? "on" : ""}" data-parity="first">First baby</button><button type="button" class="lp-chip ${l.parity === "later" ? "on" : ""}" data-parity="later">Has given birth before</button></div>
+      <div class="lp-chips"><button type="button" class="lp-chip ${l.parity === "first" ? "on" : ""}" data-parity="first">Primip</button><button type="button" class="lp-chip ${l.parity === "later" ? "on" : ""}" data-parity="later">Multip</button></div>
       <label>Labor began<input type="datetime-local" data-when="start" value="${esc(l.start || "")}"></label>
       <label>Fully dilated${!l.full && full ? ` <span class="muted small">(from the 10 cm check)</span>` : ""}<input type="datetime-local" data-when="full" value="${esc(l.full || full || "")}"></label>
       <label>Pushing began<input type="datetime-local" data-when="push" value="${esc(l.push || "")}"></label>
