@@ -1620,20 +1620,20 @@ const PEP_RULES = {
       "The guides differ. Choose the one that fits where you practice; you can switch anytime.",
       "This tool is for teaching and reference only. The midwife's own interpretation is required, and all clinical decisions are the midwife's responsibility."
     ],
-    // Sources (Tiney, Dec 15 2026): short lines in a closed "Sources" drop-down; journal articles link to their DOI
+    // Sources (Tiney, Dec 15 2026): short lines on the page in alphabetical order (no drop-down); journal articles link to their DOI
     // (all checked live). Guideline documents are named without links (Tiney's exception).
     source: [
-      { text: "Zhang J et al., 2010. Obstet Gynecol.", doi: "10.1097/AOG.0b013e3181fdef6e" },
       { text: "ACOG Clinical Practice Guideline No. 8, 2024. Obstet Gynecol.", doi: "10.1097/AOG.0000000000005447" },
-      { text: "Oladapo OT et al., 2018. PLoS Med.", doi: "10.1371/journal.pmed.1002492" },
       { text: "FIGO position statement, 2025. Int J Gynaecol Obstet.", doi: "10.1002/ijgo.70151" },
+      { text: "Guidelines: NICE NG235 (2023); Safer Care Victoria (2019); KEMH, WA; Queensland Clinical Guidelines; NZ Referral Guidelines (2023)." },
       { text: "Lee L et al. (SOGC No. 336), 2016. J Obstet Gynaecol Can.", doi: "10.1016/j.jogc.2016.04.093" },
-      { text: "Neal JL et al., 2010. J Midwifery Womens Health.", doi: "10.1016/j.jmwh.2009.08.004" },
-      { text: "Tilden EL et al. (MANA Stats), 2026. JAMA Netw Open.", doi: "10.1001/jamanetworkopen.2026.48148" },
-      { text: "Niemczyk NA, Ren D, Stapleton SR, 2022. BMC Pregnancy Childbirth.", doi: "10.1186/s12884-022-04421-8" },
       { text: "Malvasi A et al., 2022. Diagnostics.", doi: "10.3390/diagnostics12122998" },
+      { text: "Neal JL et al., 2010. J Midwifery Womens Health.", doi: "10.1016/j.jmwh.2009.08.004" },
+      { text: "Niemczyk NA, Ren D, Stapleton SR, 2022. BMC Pregnancy Childbirth.", doi: "10.1186/s12884-022-04421-8" },
+      { text: "Oladapo OT et al., 2018. PLoS Med.", doi: "10.1371/journal.pmed.1002492" },
+      { text: "Tilden EL et al. (MANA Stats), 2026. JAMA Netw Open.", doi: "10.1001/jamanetworkopen.2026.48148" },
       { text: "WHO, 2018. Intrapartum care for a positive childbirth experience (guideline)." },
-      { text: "Guidelines: NICE NG235 (2023); Safer Care Victoria (2019); KEMH, WA; Queensland Clinical Guidelines; NZ Referral Guidelines (2023)." }
+      { text: "Zhang J et al., 2010. Obstet Gynecol.", doi: "10.1097/AOG.0b013e3181fdef6e" }
     ]
   },
 

@@ -2858,7 +2858,7 @@ function labFindings(l) {
   return parts.length ? parts.join(", ") : null;
 }
 // Fold state for Please read and Checks (both start closed, Tiney Dec 15 2026); kept while the tool is open.
-let labReadOpen = false, labChecksOpen = false, labSrcOpen = false;
+let labReadOpen = false, labChecksOpen = false;
 function renderLaborTool() {
   const LB = R.labor, l = loadLab(), G = LB.guides[l.guide];
   if (!labDraft) labDraft = { t: labNowStr() };
@@ -2924,13 +2924,11 @@ function renderLaborTool() {
       <details class="card-fold" style="margin-top:10px"><summary><span class="muted small">About this guide</span></summary><p class="muted small">${esc(G.about)}</p></details></div>
     ${rows ? `<div class="card"><details class="card-fold" id="lp-checks" ${labChecksOpen ? "open" : ""}><summary><h2>Checks</h2></summary><ul class="plain lp-list">${rows}</ul></details></div>` : ""}
     <p class="muted small-link">${esc(LB.ownership)}</p>
-    <div class="card"><details class="card-fold" id="lp-src" ${labSrcOpen ? "open" : ""}><summary><h2>Sources</h2></summary>
-      ${LB.source.map(x => `<p class="muted small-link">${x.doi ? `<a class="small-link" href="https://doi.org/${esc(x.doi)}" target="_blank" rel="noopener">${esc(x.text)}</a>` : esc(x.text)}</p>`).join("")}</details></div>
+    ${LB.source.map(x => `<p class="muted small-link">${x.doi ? `<a class="small-link" href="https://doi.org/${esc(x.doi)}" target="_blank" rel="noopener">${esc(x.text)}</a>` : esc(x.text)}</p>`).join("")}
     <button class="ghost" id="lp-clear" type="button">Clear this labor</button>`;
   window.scrollTo(0, y);
   const redraw = () => renderLaborTool();
   document.getElementById("lp-read").ontoggle = e => { labReadOpen = e.target.open; };
-  document.getElementById("lp-src").ontoggle = e => { labSrcOpen = e.target.open; };
   const chk = document.getElementById("lp-checks"); if (chk) chk.ontoggle = e => { labChecksOpen = e.target.open; };
   document.getElementById("back").onclick = () => { learnState = { step: "home" }; renderLearn(); };
   view.querySelectorAll("[data-guide]").forEach(b => b.onclick = () => { const m = loadLab(); m.guide = b.dataset.guide; saveLab(m); redraw(); });
