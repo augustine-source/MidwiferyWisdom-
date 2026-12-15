@@ -2855,6 +2855,8 @@ function labFindings(l) {
   const parts = [["pos", v => v], ["flex", v => v.toLowerCase()], ["sync", v => v.toLowerCase()]].map(([k, f]) => { const e = pick(k); return e ? f(e[k]) : null; }).filter(Boolean);
   return parts.length ? parts.join(", ") : null;
 }
+// Fold state for Please read and Checks (both start closed, Tiney Dec 15 2026); kept while the tool is open.
+let labReadOpen = false, labChecksOpen = false;
 function renderLaborTool() {
   const LB = R.labor, l = loadLab(), G = LB.guides[l.guide];
   if (!labDraft) labDraft = { t: labNowStr() };
@@ -2890,13 +2892,15 @@ function renderLaborTool() {
   }).join("");
   const y = window.scrollY;
   view.innerHTML = `<button class="back" id="back">‹ Back</button><h1>${esc(LB.title)}</h1><p class="muted">${esc(LB.intro)}</p>
+    <div class="card"><details class="card-fold" id="lp-read" ${labReadOpen ? "open" : ""}><summary><h2>Please read</h2></summary><ol class="cchd-steps">${LB.disclaimers.map(t => `<li>${esc(t)}</li>`).join("")}</ol></details></div>
     <div class="lp-guides">${Object.entries(LB.guides).map(([k, g]) => `<button type="button" class="lp-guide ${l.guide === k ? "on" : ""}" data-guide="${k}">${esc(g.name)}</button>`).join("")}</div>
-    <div class="card"><h2>This labor so far</h2>${startH !== null ? `<p class="muted small" style="margin-top:-6px">Labor began ${labClock(l.start)} (${labDur(startH)} ago).</p>` : ""}${summary}<p class="muted small">On the chart, active labor is estimated to start where the dilation and station lines cross.</p></div>
-    <div class="card lp-graph">${labPartogram(l)}</div>
-    <div class="card"><h2>${esc(G.name)} reading</h2>
-      <div class="cchd-result cchd-${["slow", "confirmed", "earlier"].includes(reading.key) ? "repeat" : "pass"}">${esc(reading.text)}</div>
-      ${sec ? `<p style="margin:10px 0 0">${esc(sec.text)}</p>` : ""}
-      <details class="card-fold" style="margin-top:10px"><summary><span class="muted small">About this guide</span></summary><p class="muted small">${esc(G.about)}</p></details></div>
+    <div class="card stack lp-about"><h2>This labor</h2>
+      <p class="lp-lab">Baby</p><div class="lp-chips"><button type="button" class="lp-chip ${l.parity === "first" ? "on" : ""}" data-parity="first">First baby</button><button type="button" class="lp-chip ${l.parity === "later" ? "on" : ""}" data-parity="later">Has given birth before</button></div>
+      <label>Labor began<input type="datetime-local" data-when="start" value="${esc(l.start || "")}"></label>
+      <label>Fully dilated${!l.full && full ? ` <span class="muted small">(from the 10 cm check)</span>` : ""}<input type="datetime-local" data-when="full" value="${esc(l.full || full || "")}"></label>
+      <label>Pushing began<input type="datetime-local" data-when="push" value="${esc(l.push || "")}"></label>
+      <div class="lp-chips"><button type="button" class="lp-chip" data-now="full">Fully dilated now</button><button type="button" class="lp-chip" data-now="push">Pushing now</button></div>
+      ${startH !== null ? `<p class="muted small">Labor began ${labClock(l.start)} (${labDur(startH)} ago).</p>` : ""}${summary}<p class="muted small">On the chart, active labor is estimated to start where the dilation and station lines cross.</p></div>
     <div class="card stack" id="lp-form"><h2>${labEditId ? "Edit check" : "Add a check"}</h2>
       <label>Time<input type="datetime-local" id="lp-t" value="${esc(labDraft.t || "")}"></label>
       <p class="lp-lab">Dilation (cm)</p><div class="lp-chips lp-cols6">${[0,1,2,3,4,5,6,7,8,9,10].map(v => chip("dil", v)).join("")}</div>
@@ -2910,19 +2914,19 @@ function renderLaborTool() {
         <p class="lp-lab">Moulding</p><div class="lp-chips">${["0", "+", "++", "+++"].map(v => chip("moulding", v)).join("")}</div>
       </details>
       <div class="row2"><button type="button" class="primary" id="lp-save">${labEditId ? "Save changes" : "Add check"}</button><button type="button" class="ghost" id="lp-cancel">${labEditId ? "Cancel" : "Clear form"}</button></div></div>
-    ${rows ? `<div class="card"><h2>Checks</h2><ul class="plain lp-list">${rows}</ul></div>` : ""}
-    <div class="card stack lp-about"><h2>About this labor</h2>
-      <p class="lp-lab">Baby</p><div class="lp-chips"><button type="button" class="lp-chip ${l.parity === "first" ? "on" : ""}" data-parity="first">First baby</button><button type="button" class="lp-chip ${l.parity === "later" ? "on" : ""}" data-parity="later">Has given birth before</button></div>
-      <label>Labor began<input type="datetime-local" data-when="start" value="${esc(l.start || "")}"></label>
-      <label>Fully dilated${!l.full && full ? ` <span class="muted small">(from the 10 cm check)</span>` : ""}<input type="datetime-local" data-when="full" value="${esc(l.full || full || "")}"></label>
-      <label>Pushing began<input type="datetime-local" data-when="push" value="${esc(l.push || "")}"></label>
-      <div class="lp-chips"><button type="button" class="lp-chip" data-now="full">Fully dilated now</button><button type="button" class="lp-chip" data-now="push">Pushing now</button></div></div>
-    <div class="card"><details class="card-fold" open><summary><h2>Please read</h2></summary><ol class="cchd-steps">${LB.disclaimers.map(t => `<li>${esc(t)}</li>`).join("")}</ol></details></div>
+    <div class="card"><h2>${esc(G.name)} reading</h2>
+      <div class="lp-graph">${labPartogram(l)}</div>
+      <div class="cchd-result cchd-${["slow", "confirmed", "earlier"].includes(reading.key) ? "repeat" : "pass"}">${esc(reading.text)}</div>
+      ${sec ? `<p style="margin:10px 0 0">${esc(sec.text)}</p>` : ""}
+      <details class="card-fold" style="margin-top:10px"><summary><span class="muted small">About this guide</span></summary><p class="muted small">${esc(G.about)}</p></details></div>
+    ${rows ? `<div class="card"><details class="card-fold" id="lp-checks" ${labChecksOpen ? "open" : ""}><summary><h2>Checks</h2></summary><ul class="plain lp-list">${rows}</ul></details></div>` : ""}
     <p class="muted small-link">${esc(LB.ownership)}</p>
     ${LB.source.map(t => `<p class="muted small-link">${esc(t)}</p>`).join("")}
     <button class="ghost" id="lp-clear" type="button">Clear this labor</button>`;
   window.scrollTo(0, y);
   const redraw = () => renderLaborTool();
+  document.getElementById("lp-read").ontoggle = e => { labReadOpen = e.target.open; };
+  const chk = document.getElementById("lp-checks"); if (chk) chk.ontoggle = e => { labChecksOpen = e.target.open; };
   document.getElementById("back").onclick = () => { learnState = { step: "home" }; renderLearn(); };
   view.querySelectorAll("[data-guide]").forEach(b => b.onclick = () => { const m = loadLab(); m.guide = b.dataset.guide; saveLab(m); redraw(); });
   view.querySelectorAll("[data-parity]").forEach(b => b.onclick = () => { const m = loadLab(); m.parity = m.parity === b.dataset.parity ? null : b.dataset.parity; saveLab(m); redraw(); });
