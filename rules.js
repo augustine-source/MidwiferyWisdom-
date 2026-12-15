@@ -1631,11 +1631,11 @@ const PEP_RULES = {
       { text: "Zhang J et al., 2010. Obstet Gynecol.", doi: "10.1097/AOG.0b013e3181fdef6e" }
     ],
     // Guidelines under their own heading (Tiney, Dec 15 2026): same format for each, Organization, year. Title. Journal.
-    // Those published in a journal link to their DOI (checked live). Years left off where not confirmed (KEMH, Queensland).
+    // Those published in a journal link to their DOI (checked live). KEMH year checked on its PDF Dec 15 2026 (version 2, approved Apr 2025). Queensland year not confirmed (site blocks automated access), so left off.
     guidelines: [
       { text: "American College of Obstetricians and Gynecologists (ACOG), 2024. First and second stage labor management (Clinical Practice Guideline No. 8). Obstet Gynecol.", doi: "10.1097/AOG.0000000000005447" },
       { text: "International Federation of Gynecology and Obstetrics (FIGO), 2025. Position statement on the use of the WHO labor care guide versus the partograph. Int J Gynaecol Obstet.", doi: "10.1002/ijgo.70151" },
-      { text: "King Edward Memorial Hospital (Western Australia). Labour: first stage and management of delay." },
+      { text: "King Edward Memorial Hospital (Western Australia), 2025. Labour: first stage and management of delay." },
       { text: "National Institute for Health and Care Excellence (NICE), 2023. Intrapartum care (NG235)." },
       { text: "New Zealand Ministry of Health, 2023. Guidelines for Consultation with Obstetric and Related Medical Services (Referral Guidelines)." },
       { text: "Queensland Clinical Guidelines. Normal birth." },
