@@ -1620,18 +1620,20 @@ const PEP_RULES = {
       "The guides differ. Choose the one that fits where you practice; you can switch anytime.",
       "This tool is for teaching and reference only. The midwife's own interpretation is required, and all clinical decisions are the midwife's responsibility."
     ],
+    // Sources (Tiney, Dec 15 2026): short lines in a closed "Sources" drop-down; journal articles link to their DOI
+    // (all checked live). Guideline documents are named without links (Tiney's exception).
     source: [
-      "Zhang J et al. Contemporary patterns of spontaneous labor with normal neonatal outcomes. Obstet Gynecol 2010;116(6):1281–1287.",
-      "ACOG Clinical Practice Guideline No. 8: First and second stage labor management. Obstet Gynecol 2024;143(1):144–162.",
-      "World Health Organization. WHO recommendations: intrapartum care for a positive childbirth experience. Geneva: WHO; 2018.",
-      "Oladapo OT et al. Progression of the first stage of spontaneous labour: a prospective cohort study in two sub-Saharan African countries. PLoS Med 2018;15(1):e1002492.",
-      "FIGO position statement on the use of the WHO labor care guide versus the partograph. Int J Gynecol Obstet 2025.",
-      "Lee L et al. Management of spontaneous labour at term in healthy women (SOGC Guideline No. 336). J Obstet Gynaecol Can 2016.",
-      "Neal JL et al. \"Active labor\" duration and dilation rates among low-risk, nulliparous women with spontaneous labor onset: a systematic review. J Midwifery Womens Health 2010.",
-      "Duration of first stage of labor with minimal intervention and perinatal outcomes (MANA Stats). JAMA Netw Open 2026.",
-      "Niemczyk NA, Ren D, Stapleton SR. Associations between prolonged second stage of labor and maternal and neonatal outcomes in freestanding birth centers. BMC Pregnancy Childbirth 2022.",
-      "Asynclitism and its ultrasonographic rediscovery in labor room to date: a systematic review. Diagnostics 2022;12(12):2998.",
-      "Guideline documents: NICE NG235 Intrapartum care (2023); Safer Care Victoria, Active first stage and Second stage of labour (2019); KEMH (WA), Labour: first stage and management of delay; Queensland Clinical Guidelines, Normal birth; NZ Ministry of Health, Guidelines for Consultation with Obstetric and Related Medical Services (Referral Guidelines) (2023)."
+      { text: "Zhang J et al., 2010. Obstet Gynecol.", doi: "10.1097/AOG.0b013e3181fdef6e" },
+      { text: "ACOG Clinical Practice Guideline No. 8, 2024. Obstet Gynecol.", doi: "10.1097/AOG.0000000000005447" },
+      { text: "Oladapo OT et al., 2018. PLoS Med.", doi: "10.1371/journal.pmed.1002492" },
+      { text: "FIGO position statement, 2025. Int J Gynaecol Obstet.", doi: "10.1002/ijgo.70151" },
+      { text: "Lee L et al. (SOGC No. 336), 2016. J Obstet Gynaecol Can.", doi: "10.1016/j.jogc.2016.04.093" },
+      { text: "Neal JL et al., 2010. J Midwifery Womens Health.", doi: "10.1016/j.jmwh.2009.08.004" },
+      { text: "Tilden EL et al. (MANA Stats), 2026. JAMA Netw Open.", doi: "10.1001/jamanetworkopen.2026.48148" },
+      { text: "Niemczyk NA, Ren D, Stapleton SR, 2022. BMC Pregnancy Childbirth.", doi: "10.1186/s12884-022-04421-8" },
+      { text: "Malvasi A et al., 2022. Diagnostics.", doi: "10.3390/diagnostics12122998" },
+      { text: "WHO, 2018. Intrapartum care for a positive childbirth experience (guideline)." },
+      { text: "Guidelines: NICE NG235 (2023); Safer Care Victoria (2019); KEMH, WA; Queensland Clinical Guidelines; NZ Referral Guidelines (2023)." }
     ]
   },
 
